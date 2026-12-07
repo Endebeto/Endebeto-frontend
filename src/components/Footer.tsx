@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import type { ReactNode } from "react";
-import { Send, Globe, Camera, Radio } from "lucide-react";
+import { ArrowRight, Globe, Camera, Radio } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 
@@ -132,25 +132,18 @@ const Footer = () => {
             </ul>
           </div>
 
-          {/* Newsletter */}
+          {/* Travel help */}
           <div className="col-span-2 md:col-span-1">
-            <h4 className="font-headline font-bold text-primary text-xs md:text-sm mb-2 md:mb-4">Newsletter</h4>
-            <p className="text-xs text-on-surface-variant mb-3 hidden md:block">
-              Get curated heritage stories in your inbox.
+            <h4 className="font-headline font-bold text-primary text-xs md:text-sm mb-2 md:mb-4">Need a hand planning?</h4>
+            <p className="text-xs text-on-surface-variant mb-3 max-w-[18rem] leading-relaxed">
+              Ask us about choosing an experience or getting ready for your visit.
             </p>
-            <div className="flex gap-2">
-              <input
-                type="email"
-                placeholder="Your email"
-                className="flex-1 min-w-0 text-xs bg-white dark:bg-zinc-800 border border-outline-variant/40 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary/30"
-              />
-              <button
-                type="button"
-                className="bg-primary text-white rounded-lg px-3 py-2 shrink-0 hover:bg-primary/90 transition-colors"
-              >
-                <Send className="h-3.5 w-3.5" />
-              </button>
-            </div>
+            <a
+              href="mailto:support@endebeto.com?subject=Help%20planning%20my%20visit"
+              className="inline-flex min-h-10 items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-white transition-[background-color,transform] hover:-translate-y-0.5 hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            >
+              Talk to our team <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+            </a>
           </div>
         </div>
       </div>

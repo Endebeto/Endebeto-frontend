@@ -18,13 +18,15 @@ import { REVIEW_BANNER_HEIGHT_PX } from "@/components/reviewPendingBannerConstan
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/BrandLogo";
 
-const Navbar = () => {
+const Navbar = ({ revealOnHover = false }: { revealOnHover?: boolean }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const isActive = (path: string) => location.pathname === path;
   const { theme, toggle } = useTheme();
   const { user, isAuthenticated, loading, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hoverRevealActive, setHoverRevealActive] = useState(true);
+  const [headerFocusActive, setHeaderFocusActive] = useState(false);
   const [reviewBannerVisible, setReviewBannerVisible] = useState(false);
   const isLanding = location.pathname === "/";
   const [navFilled, setNavFilled] = useState(!isLanding);
@@ -92,6 +94,25 @@ const Navbar = () => {
     };
   }, [showPromo, reviewBannerVisible]);
 
+  useEffect(() => {
+    if (!revealOnHover || !window.matchMedia("(hover: hover)").matches) return;
+
+    const updateVisibility = (event: PointerEvent) => {
+      const headerHeight =
+        Number.parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue(
+            "--header-stack",
+          ),
+        ) || 52;
+      setHoverRevealActive(menuOpen || event.clientY <= headerHeight);
+    };
+
+    window.addEventListener("pointermove", updateVisibility, {
+      passive: true,
+    });
+    return () => window.removeEventListener("pointermove", updateVisibility);
+  }, [menuOpen, revealOnHover]);
+
   const handleSignOut = () => {
     logout();
     navigate("/login");
@@ -112,7 +133,26 @@ const Navbar = () => {
 
   return (
     <>
-      <header className="fixed top-0 z-50 w-full bg-transparent">
+      <header
+        className={cn(
+          "fixed top-0 z-50 w-full bg-transparent transition-[opacity,transform] duration-200 ease-out",
+          revealOnHover &&
+            !hoverRevealActive &&
+            !headerFocusActive &&
+            !menuOpen &&
+            "-translate-y-full opacity-0 pointer-events-none",
+        )}
+        onFocusCapture={() => setHeaderFocusActive(true)}
+        onBlurCapture={(event) => {
+          const nextTarget = event.relatedTarget;
+          if (
+            !(nextTarget instanceof Node) ||
+            !event.currentTarget.contains(nextTarget)
+          ) {
+            setHeaderFocusActive(false);
+          }
+        }}
+      >
         <nav
           className={cn(
             "w-full transition-[background-color,backdrop-filter,box-shadow,border-color] duration-300 ease-out",
@@ -217,14 +257,13 @@ const Navbar = () => {
                       <Link
                         to="/login"
                         className={cn(
-                          "inline-flex items-center justify-center gap-1.5 rounded-full font-headline text-sm font-semibold transition-[transform,box-shadow,background-color,border-color] duration-200",
+                          "inline-flex items-center justify-center rounded-full px-2 py-2 font-headline text-sm font-semibold underline decoration-transparent underline-offset-4 transition-[color,text-decoration-color] duration-200 hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-transparent",
                           navFilled
-                            ? "bg-primary px-4 py-2 text-primary-foreground shadow-md shadow-primary/20 hover:bg-primary/92 hover:shadow-lg active:scale-[0.98]"
-                            : "border border-white/45 bg-white/15 px-4 py-2 text-white backdrop-blur-md ring-1 ring-inset ring-white/25 drop-shadow-sm hover:bg-white/25 hover:ring-white/35",
+                            ? "text-slate-700 hover:text-primary dark:text-zinc-200 dark:hover:text-white"
+                            : "text-white/90 drop-shadow-sm hover:text-white",
                         )}
                       >
-                        <LogIn className="h-[0.9375rem] w-[0.9375rem] shrink-0 opacity-95" aria-hidden />
-                        Sign In
+                        Sign in
                       </Link>
                     )}
                   </div>

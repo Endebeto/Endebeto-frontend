@@ -39,27 +39,27 @@ export function ProfileMobileMenu({
 }) {
   return (
     <div className="px-4 pt-5 pb-10 space-y-4">
-      <div className="bg-primary rounded-2xl p-5 flex items-center gap-4 shadow-lg shadow-primary/20">
+      <div className="rounded-[1.4rem] border border-[#e3e1d5] bg-white p-5 flex items-center gap-4 shadow-[0_12px_32px_rgba(49,53,38,0.06)] dark:border-white/10 dark:bg-[#202623]">
         <UserAvatar
           name={displayName || "User"}
           photo={userPhoto}
-          className="w-14 h-14 rounded-2xl bg-white/15 border-2 border-white/20"
-          initialsClassName="text-white text-xl font-black"
+          className="w-14 h-14 rounded-2xl bg-[#eef0e7] border-2 border-white dark:border-white/10"
+          initialsClassName="text-primary text-xl font-black"
           imgClassName="w-full h-full object-cover"
           alt=""
         />
         <div className="min-w-0">
-          <p className="font-headline font-extrabold text-white text-base truncate">
+          <p className="font-headline font-extrabold text-primary text-base truncate dark:text-white">
             {displayName}
           </p>
-          <p className="text-white/60 text-xs mt-0.5">{userEmail}</p>
-          <span className="inline-block mt-1.5 bg-white/15 text-white/90 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+          <p className="text-on-surface-variant text-xs mt-0.5 dark:text-zinc-400">{userEmail}</p>
+          <span className="inline-block mt-1.5 bg-[#f4e9de] text-[#8e4b2f] text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
             {isAdmin ? "Administrator" : isHost ? "Superhost" : "Traveler"}
           </span>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-[#2d3133] rounded-2xl shadow-sm overflow-hidden">
+      <div className="rounded-[1.4rem] border border-[#e3e1d5] bg-white shadow-[0_12px_32px_rgba(49,53,38,0.06)] overflow-hidden dark:border-white/10 dark:bg-[#202623]">
         {PROFILE_NAV_META.map((item, i) => (
           <button
             key={item.id}
@@ -67,18 +67,18 @@ export function ProfileMobileMenu({
             onClick={() => onSelectTab(item.id)}
             className={`flex items-center gap-3 w-full px-4 py-4 text-left transition-colors hover:bg-surface-container-low dark:hover:bg-zinc-700 ${
               i < PROFILE_NAV_META.length - 1
-                ? "border-b border-outline-variant/10 dark:border-zinc-700"
+                ? "border-b border-[#eeede6] dark:border-zinc-700"
                 : ""
             }`}
           >
-            <div className="w-8 h-8 rounded-xl bg-primary/10 dark:bg-primary/20 flex items-center justify-center text-primary dark:text-green-400 shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-[#eef0e7] dark:bg-white/10 flex items-center justify-center text-primary dark:text-green-400 shrink-0">
               {TAB_ICONS[item.id]}
             </div>
             <span className="flex-1 font-headline font-semibold text-sm text-on-surface dark:text-white flex items-center gap-1.5 flex-wrap">
               {item.label}
               {item.id === "notifications" && (
                 <span className="text-[9px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-400 bg-amber-100/90 dark:bg-amber-900/40 px-1.5 py-0.5 rounded-md">
-                  Soon
+                  Unavailable
                 </span>
               )}
             </span>
@@ -88,7 +88,7 @@ export function ProfileMobileMenu({
       </div>
 
       {(isHost || isAdmin) && (
-        <div className="bg-white dark:bg-[#2d3133] rounded-2xl shadow-sm overflow-hidden">
+        <div className="rounded-[1.4rem] border border-[#e3e1d5] bg-white shadow-[0_12px_32px_rgba(49,53,38,0.06)] overflow-hidden dark:border-white/10 dark:bg-[#202623]">
           <p className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest px-4 pt-3 pb-1">
             Portals
           </p>
@@ -97,7 +97,7 @@ export function ProfileMobileMenu({
               to="/admin"
               className="flex items-center gap-3 w-full px-4 py-4 transition-colors hover:bg-surface-container-low dark:hover:bg-zinc-700 border-t border-outline-variant/10 dark:border-zinc-700"
             >
-              <div className="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-[#f4e9de] dark:bg-amber-900/30 flex items-center justify-center text-[#a14f2e] dark:text-amber-400 shrink-0">
                 <LayoutDashboard className="h-4 w-4" />
               </div>
               <span className="flex-1 font-headline font-semibold text-sm text-on-surface dark:text-white">
@@ -111,7 +111,7 @@ export function ProfileMobileMenu({
               to="/host-dashboard"
               className="flex items-center gap-3 w-full px-4 py-4 transition-colors hover:bg-surface-container-low dark:hover:bg-zinc-700 border-t border-outline-variant/10 dark:border-zinc-700"
             >
-              <div className="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-green-400 shrink-0">
+              <div className="w-8 h-8 rounded-xl bg-[#eef0e7] dark:bg-emerald-900/30 flex items-center justify-center text-primary dark:text-green-400 shrink-0">
                 <Compass className="h-4 w-4" />
               </div>
               <span className="flex-1 font-headline font-semibold text-sm text-on-surface dark:text-white">
@@ -123,7 +123,7 @@ export function ProfileMobileMenu({
         </div>
       )}
 
-      <div className="bg-white dark:bg-[#2d3133] rounded-2xl shadow-sm overflow-hidden">
+      <div className="rounded-[1.4rem] border border-[#e3e1d5] bg-white shadow-[0_12px_32px_rgba(49,53,38,0.06)] overflow-hidden dark:border-white/10 dark:bg-[#202623]">
         <button
           type="button"
           onClick={onSignOut}

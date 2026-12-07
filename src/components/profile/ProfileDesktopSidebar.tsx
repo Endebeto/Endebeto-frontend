@@ -38,7 +38,7 @@ export function ProfileDesktopSidebar({
 }) {
   return (
     <aside className="w-56 shrink-0">
-      <div className="sticky top-16 bg-white dark:bg-[#2d3133] rounded-2xl shadow-sm p-4">
+      <div className="sticky top-20 rounded-[1.4rem] border border-[#e3e1d5] bg-white p-4 shadow-[0_12px_32px_rgba(49,53,38,0.06)] dark:border-white/10 dark:bg-[#202623]">
         <div className="flex items-center gap-3 mb-5 px-1">
           <UserAvatar
             name={displayName || "User"}
@@ -64,8 +64,8 @@ export function ProfileDesktopSidebar({
               onClick={() => onSelectTab(item.id)}
               className={`flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-sm font-headline font-semibold transition-all ${
                 activeTab === item.id
-                  ? "bg-primary/8 text-primary dark:bg-primary/15"
-                  : "text-on-surface-variant hover:bg-surface-container dark:hover:bg-zinc-700 hover:translate-x-0.5"
+                  ? "bg-[#eef0e7] text-[#3e4934] dark:bg-white/10 dark:text-white"
+                  : "text-on-surface-variant hover:bg-[#f5f4ee] dark:hover:bg-zinc-700"
               }`}
             >
               {TAB_ICONS[item.id]}
@@ -73,7 +73,7 @@ export function ProfileDesktopSidebar({
                 {item.label}
                 {item.id === "notifications" && (
                   <span className="text-[9px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-400 bg-amber-100/90 dark:bg-amber-900/40 px-1.5 py-0.5 rounded-md">
-                    Soon
+                    Unavailable
                   </span>
                 )}
               </span>
@@ -89,7 +89,7 @@ export function ProfileDesktopSidebar({
             {isAdmin && (
               <Link
                 to="/admin"
-                className="flex items-center gap-2.5 px-3 py-2.5 w-full rounded-xl text-sm font-headline font-semibold text-primary dark:text-green-400 hover:bg-primary/8 dark:hover:bg-primary/15 transition-all hover:translate-x-0.5"
+                className="flex items-center gap-2.5 px-3 py-2.5 w-full rounded-xl text-sm font-headline font-semibold text-primary dark:text-green-400 hover:bg-[#f5f4ee] dark:hover:bg-white/10 transition-colors"
               >
                 <LayoutDashboard className="h-4 w-4" />
                 Admin Dashboard
@@ -98,7 +98,7 @@ export function ProfileDesktopSidebar({
             {isHost && !isAdmin && (
               <Link
                 to="/host-dashboard"
-                className="flex items-center gap-2.5 px-3 py-2.5 w-full rounded-xl text-sm font-headline font-semibold text-primary dark:text-green-400 hover:bg-primary/8 dark:hover:bg-primary/15 transition-all hover:translate-x-0.5"
+                className="flex items-center gap-2.5 px-3 py-2.5 w-full rounded-xl text-sm font-headline font-semibold text-primary dark:text-green-400 hover:bg-[#f5f4ee] dark:hover:bg-white/10 transition-colors"
               >
                 <Compass className="h-4 w-4" />
                 Host Dashboard
