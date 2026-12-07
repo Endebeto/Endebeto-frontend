@@ -17,6 +17,28 @@ html {
   display: none;
 }
 
+@keyframes hero-cta-glow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(244, 189, 80, 0.55);
+  }
+  75% {
+    box-shadow: 0 0 0 10px rgba(244, 189, 80, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(244, 189, 80, 0);
+  }
+}
+
+.hero-cta-glow {
+  animation: hero-cta-glow 900ms ease-out 500ms 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-cta-glow {
+    animation: none;
+  }
+}
+
 @layer base {
   :root {
     /* Fixed header height: Navbar sets --header-stack for nav + optional promo + optional review banner */

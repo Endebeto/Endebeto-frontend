@@ -4,7 +4,6 @@ import {
   Bell,
   BookOpen,
   Camera,
-  Compass,
   Eye,
   EyeOff,
   Key,
@@ -76,11 +75,19 @@ export function ProfileContentView({
     setDeletePassword,
   } = c;
 
+  const hasProfileChanges = Boolean(
+    user &&
+      (name.trim() !== user.name ||
+        phone.trim() !== (user.phone ?? "") ||
+        (user.hostStatus === "approved" &&
+          hostStory.trim() !== (user.hostStory ?? ""))),
+  );
+
   return (
     <div className="space-y-6">
       {activeTab === "personal" && (
         <>
-          <section className="bg-white dark:bg-[#2d3133] rounded-2xl p-6 shadow-sm">
+          <section className="rounded-[1.4rem] border border-[#e3e1d5] bg-white p-6 shadow-[0_12px_32px_rgba(49,53,38,0.06)] dark:border-white/10 dark:bg-[#202623]">
             <div className="flex justify-between items-start mb-6">
               <div>
                 <h2 className="font-headline font-extrabold text-xl text-primary mb-0.5">
@@ -90,10 +97,6 @@ export function ProfileContentView({
                   Update your photo and personal details.
                 </p>
               </div>
-              <span className="bg-tertiary-container text-on-tertiary-container text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full flex items-center gap-1">
-                <Compass className="h-3 w-3 shrink-0" aria-hidden />
-                Traveler
-              </span>
             </div>
 
             <input
@@ -205,20 +208,22 @@ export function ProfileContentView({
               </div>
             </div>
 
-            <div className="flex justify-end mt-5">
-              <button
-                type="button"
-                disabled={savingProfile}
-                onClick={handleSaveProfile}
-                className="bg-primary text-white font-headline font-bold text-sm px-5 py-2.5 rounded-xl hover:scale-[0.99] transition-transform shadow-md shadow-primary/20 disabled:opacity-60 inline-flex items-center gap-2"
-              >
-                {savingProfile && <Loader2 className="h-4 w-4 animate-spin" />}
-                Save Changes
-              </button>
-            </div>
+            {hasProfileChanges && (
+              <div className="flex justify-end mt-5">
+                <button
+                  type="button"
+                  disabled={savingProfile}
+                  onClick={handleSaveProfile}
+                  className="bg-[#bc6039] text-white font-headline font-bold text-sm px-5 py-2.5 rounded-full hover:bg-[#a94e2e] transition-colors shadow-sm disabled:opacity-60 inline-flex items-center gap-2"
+                >
+                  {savingProfile && <Loader2 className="h-4 w-4 animate-spin" />}
+                  Save Changes
+                </button>
+              </div>
+            )}
           </section>
 
-          <section className="bg-white dark:bg-[#2d3133] rounded-2xl p-6 shadow-sm">
+          <section className="rounded-[1.4rem] border border-[#e3e1d5] bg-white p-6 shadow-[0_12px_32px_rgba(49,53,38,0.06)] dark:border-white/10 dark:bg-[#202623]">
             <h2 className="font-headline font-extrabold text-lg text-primary mb-4">
               Linked Accounts
             </h2>
@@ -353,7 +358,7 @@ export function ProfileContentView({
 
       {activeTab === "security" && (
         <>
-          <section className="bg-white dark:bg-[#2d3133] rounded-2xl p-6 shadow-sm">
+          <section className="rounded-[1.4rem] border border-[#e3e1d5] bg-white p-6 shadow-[0_12px_32px_rgba(49,53,38,0.06)] dark:border-white/10 dark:bg-[#202623]">
             <div className="flex items-center gap-2 mb-5">
               <Key className="h-4 w-4 text-on-tertiary-container" />
               <h2 className="font-headline font-extrabold text-lg text-primary">
@@ -415,7 +420,7 @@ export function ProfileContentView({
                   type="button"
                   disabled={savingPassword}
                   onClick={handleUpdatePassword}
-                  className="bg-primary text-white font-headline font-bold text-sm px-5 py-2.5 rounded-xl hover:scale-[0.99] transition-transform shadow-md shadow-primary/20 disabled:opacity-60 inline-flex items-center gap-2"
+                  className="bg-[#bc6039] text-white font-headline font-bold text-sm px-5 py-2.5 rounded-full hover:bg-[#a94e2e] transition-colors shadow-sm disabled:opacity-60 inline-flex items-center gap-2"
                 >
                   {savingPassword && <Loader2 className="h-4 w-4 animate-spin" />}
                   Update Password
@@ -424,7 +429,7 @@ export function ProfileContentView({
             )}
           </section>
 
-          <section className="bg-white dark:bg-[#2d3133] rounded-2xl p-6 shadow-sm relative overflow-hidden">
+          <section className="rounded-[1.4rem] border border-[#e3e1d5] bg-white p-6 shadow-[0_12px_32px_rgba(49,53,38,0.06)] relative overflow-hidden dark:border-white/10 dark:bg-[#202623]">
             <div
               className="absolute inset-0 bg-background/40 dark:bg-black/20 pointer-events-none z-[1]"
               aria-hidden
@@ -447,7 +452,7 @@ export function ProfileContentView({
             </div>
           </section>
 
-          <section className="bg-white dark:bg-[#2d3133] rounded-2xl p-6 shadow-sm relative overflow-hidden">
+          <section className="rounded-[1.4rem] border border-[#e3e1d5] bg-white p-6 shadow-[0_12px_32px_rgba(49,53,38,0.06)] relative overflow-hidden dark:border-white/10 dark:bg-[#202623]">
             <div
               className="absolute inset-0 bg-background/40 dark:bg-black/20 pointer-events-none z-[1]"
               aria-hidden
@@ -461,7 +466,7 @@ export function ProfileContentView({
                 </h2>
               </div>
               <p className="text-xs text-on-surface-variant opacity-55 pointer-events-none select-none mb-2">
-                See where you&apos;re signed in and sign out elsewhere when we add this.
+                Manage active sessions and sign out of other devices.
               </p>
               <div className="space-y-3 opacity-50 pointer-events-none select-none">
                 <div className="flex items-center justify-between p-3 bg-surface-container-low rounded-xl">
@@ -471,10 +476,10 @@ export function ProfileContentView({
                     </div>
                     <div>
                       <p className="font-headline font-bold text-sm text-primary">
-                        This device — preview
+                        This device
                       </p>
                       <p className="text-[11px] text-on-surface-variant">
-                        Device list coming soon
+                        Device management is unavailable.
                       </p>
                     </div>
                   </div>
@@ -489,7 +494,7 @@ export function ProfileContentView({
       )}
 
       {activeTab === "notifications" && (
-        <section className="bg-white dark:bg-[#2d3133] rounded-2xl p-6 shadow-sm relative overflow-hidden">
+        <section className="rounded-[1.4rem] border border-[#e3e1d5] bg-white p-6 shadow-[0_12px_32px_rgba(49,53,38,0.06)] relative overflow-hidden dark:border-white/10 dark:bg-[#202623]">
           <div
             className="absolute inset-0 bg-background/35 dark:bg-black/15 pointer-events-none z-[1]"
             aria-hidden
@@ -500,8 +505,7 @@ export function ProfileContentView({
             </h2>
             <ProfileComingSoonBanner className="mb-5" />
             <p className="text-xs text-on-surface-variant mb-4 opacity-70">
-              Choose how we reach you about bookings, messages, and updates. Controls below
-              are a preview only.
+              Notification settings are unavailable right now.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pointer-events-none select-none opacity-55">
               {[
@@ -545,7 +549,7 @@ export function ProfileContentView({
       )}
 
       {activeTab === "bookings" && (
-        <section className="bg-white dark:bg-[#2d3133] rounded-2xl p-6 shadow-sm">
+        <section className="rounded-[1.4rem] border border-[#e3e1d5] bg-white p-6 shadow-[0_12px_32px_rgba(49,53,38,0.06)] dark:border-white/10 dark:bg-[#202623]">
           <div className="flex items-center justify-between mb-5 gap-4">
             <div>
               <h2 className="font-headline font-extrabold text-xl text-primary mb-0.5">

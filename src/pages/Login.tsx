@@ -13,6 +13,7 @@ import { getFriendlyErrorMessage } from "@/lib/errors";
 import { API_BASE_URL } from "@/lib/config";
 import { resolveFrom, saveOAuthRedirect } from "@/lib/redirect";
 import { BrandLogo } from "@/components/BrandLogo";
+import Navbar from "@/components/Navbar";
 
 const Login = () => {
   const { login, isAuthenticated } = useAuth();
@@ -78,13 +79,15 @@ const Login = () => {
   };
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
+    <>
+      <Navbar revealOnHover />
+      <div className="grid min-h-dvh lg:grid-cols-2">
       {/* ── Side image (left on desktop) ── */}
-      <div className="hidden lg:block relative min-h-0">
+      <div className="relative hidden min-h-dvh lg:block">
         <img
           src={authSideImage}
           alt="Ethiopian coffee ceremony and culture"
-          className="h-full min-h-screen w-full object-cover"
+          className="absolute inset-0 h-full w-full object-cover"
           loading="eager"
           decoding="async"
         />
@@ -97,16 +100,16 @@ const Login = () => {
       </div>
 
       {/* ── Form (right on desktop) ── */}
-      <div className="flex flex-col items-center justify-center px-8 py-12 lg:px-16 bg-background">
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-background px-6 pb-4 pt-[calc(var(--header-stack,52px)+1rem)] lg:px-16 lg:py-6">
         <div className="flex flex-col items-center text-center">
-          <BrandLogo variant="stacked" className="justify-center" />
+          <BrandLogo variant="horizontal" className="justify-center" />
         </div>
 
-        <div className="mt-10 w-full max-w-sm">
+        <div className="mt-5 w-full max-w-sm">
           <h1 className="font-headline font-extrabold text-2xl text-primary mb-1">
             Welcome back
           </h1>
-          <p className="text-on-surface-variant text-sm mb-8">
+          <p className="text-on-surface-variant text-sm mb-5">
             Sign in to continue exploring Ethiopia's hidden gems.
           </p>
 
@@ -116,7 +119,7 @@ const Login = () => {
             </div>
           )}
 
-          <form className="space-y-4" onSubmit={handleSubmit}>
+          <form className="space-y-3" onSubmit={handleSubmit}>
             <div>
               <label
                 htmlFor="email"
@@ -184,7 +187,7 @@ const Login = () => {
             </button>
           </form>
 
-          <div className="flex items-center gap-3 my-5">
+          <div className="flex items-center gap-3 my-4">
             <div className="h-px flex-1 bg-outline-variant/40" />
             <span className="text-xs text-on-surface-variant">
               or continue with
@@ -220,7 +223,7 @@ const Login = () => {
             </a>
           </div>
 
-          <p className="mt-7 text-center text-xs text-on-surface-variant">
+          <p className="mt-5 text-center text-xs text-on-surface-variant">
             Don't have an account?{" "}
             <Link
               to="/signup"
@@ -232,7 +235,8 @@ const Login = () => {
           </p>
         </div>
       </div>
-    </div>
+      </div>
+    </>
   );
 };
 

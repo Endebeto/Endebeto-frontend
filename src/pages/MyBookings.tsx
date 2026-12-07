@@ -16,7 +16,7 @@ import {
   History,
   Loader2,
   ShieldCheck,
-  Sparkles,
+  Compass,
   Star,
   XCircle,
   Megaphone,
@@ -742,12 +742,12 @@ export default function MyBookings() {
   const { upcoming, past } = partitionBookings(bookings);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#faf9f5] text-[#292d25] dark:bg-[#171d1a] dark:text-white">
       <Navbar />
-      <main className="pt-14 pb-20 max-w-3xl mx-auto px-3 sm:px-4">
+      <main className="mx-auto max-w-5xl px-4 pb-20 pt-[calc(var(--header-stack)+1.5rem)] sm:px-6 lg:px-8">
         <Link
           to="/profile"
-          className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:opacity-80 mt-5 sm:mt-6 mb-3 sm:mb-4 min-h-11 sm:min-h-0 -ml-1 px-1 rounded-lg active:bg-primary/5"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#59624e] hover:text-[#a94e2e] mb-5 min-h-11 -ml-1 px-1 rounded-lg dark:text-zinc-300"
         >
           <ArrowLeft className="h-4 w-4 shrink-0" />
           Back to profile
@@ -778,10 +778,10 @@ export default function MyBookings() {
           </div>
         )}
 
-        <div className="bg-white dark:bg-[#2d3133] rounded-2xl p-4 sm:p-6 shadow-sm border border-outline-variant/10 dark:border-zinc-600/40">
+        <div className="rounded-[1.4rem] border border-[#e3e1d5] bg-white p-4 shadow-[0_12px_32px_rgba(49,53,38,0.06)] dark:border-white/10 dark:bg-[#202623] sm:p-7">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-5 sm:mb-6">
             <div className="min-w-0">
-              <h1 className="font-headline font-extrabold text-xl sm:text-2xl text-primary tracking-tight">
+              <h1 className="font-headline font-extrabold text-2xl sm:text-3xl text-primary tracking-tight">
                 My Bookings
               </h1>
               <p className="text-on-surface-variant text-sm mt-1.5 leading-snug">
@@ -798,9 +798,9 @@ export default function MyBookings() {
             </div>
             <Link
               to="/experiences"
-              className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl border-2 border-primary/25 bg-primary/5 dark:bg-primary/10 px-4 py-3 sm:py-2 text-sm font-bold text-primary hover:bg-primary/10 dark:hover:bg-primary/15 transition-colors min-h-11 sm:min-h-0 w-full sm:w-auto text-center active:scale-[0.99]"
+              className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full border border-[#d8d7c9] bg-transparent px-5 py-3 sm:py-2 text-sm font-bold text-primary hover:border-primary hover:bg-[#f5f4ee] dark:border-white/20 dark:hover:bg-white/10 transition-colors min-h-11 sm:min-h-0 w-full sm:w-auto text-center"
             >
-              <Sparkles className="h-4 w-4 shrink-0 opacity-80" />
+              <Compass className="h-4 w-4 shrink-0 opacity-80" />
               Browse experiences
             </Link>
           </div>
