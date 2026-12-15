@@ -127,12 +127,11 @@ export function PayoutAccountCard({
       onEditingChange(false);
     },
     onError: (err: unknown) => {
-      toast.error(
-        getFriendlyErrorMessage(
-          err,
-          "Could not save payout account. Please try again.",
-        ),
-      );
+      const message = getFriendlyErrorMessage(err, "Could not save payout account. Please try again.");
+      if (message.toLowerCase().includes("too many incorrect codes")) {
+        setOtp("");
+        toast.error(`${message} Request a new code to continue.`);
+      } else toast.error(message);
     },
   });
 
@@ -158,12 +157,12 @@ export function PayoutAccountCard({
     <section
       ref={sectionRef}
       id="payout-account"
-      className="scroll-mt-28 mb-12 bg-white dark:bg-zinc-900 rounded-2xl shadow-sm border border-outline-variant/15 dark:border-zinc-700 p-6 sm:p-8"
+      className="scroll-mt-28 mb-12 bg-white dark:bg-night-900 rounded-2xl shadow-sm border border-outline-variant/15 dark:border-night-700 p-6 sm:p-8"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div className="flex items-center gap-2">
-          <Landmark className="h-4 w-4 text-primary dark:text-green-400" />
-          <h2 className="font-headline font-bold text-base text-on-surface dark:text-white">
+          <Landmark className="h-4 w-4 text-primary dark:text-mint-400" />
+          <h2 className="font-headline font-bold text-base text-on-surface dark:text-night-100">
             Payout account
           </h2>
         </div>
@@ -195,7 +194,7 @@ export function PayoutAccountCard({
       {isLoading ? (
         <Loader2 className="h-5 w-5 animate-spin text-primary" />
       ) : isError || !account ? (
-        <div className="text-sm text-on-surface-variant dark:text-zinc-400">
+        <div className="text-sm text-on-surface-variant dark:text-night-400">
           Could not load your payout account.{" "}
           <button
             type="button"
@@ -208,7 +207,7 @@ export function PayoutAccountCard({
       ) : editing ? (
         <form onSubmit={handleSubmit} className="grid gap-4 max-w-lg" noValidate>
           {account.hasAccount && (
-            <p className="text-xs text-on-surface-variant dark:text-zinc-400">
+            <p className="text-xs text-on-surface-variant dark:text-night-400">
               Changing your payout account pauses withdrawals for a short
               security hold period.
             </p>
@@ -280,7 +279,7 @@ export function PayoutAccountCard({
           )}
 
           {requiresOtp && (
-            <div className="grid gap-2 p-3.5 rounded-xl bg-surface-container-low dark:bg-zinc-800 border border-outline-variant/30 dark:border-zinc-700">
+            <div className="grid gap-2 p-3.5 rounded-xl bg-surface-container-low dark:bg-night-800 border border-outline-variant/30 dark:border-night-700">
               <div className="flex items-center justify-between gap-2">
                 <Label htmlFor="payout-otp" className="text-xs font-semibold">
                   Email verification code
@@ -291,7 +290,7 @@ export function PayoutAccountCard({
                   size="sm"
                   onClick={() => sendOtpMutation.mutate()}
                   disabled={sendOtpMutation.isPending || otpCooldown > 0}
-                  className="h-7 text-xs font-semibold text-primary dark:text-green-400"
+                  className="h-7 text-xs font-semibold text-primary dark:text-mint-400"
                 >
                   {sendOtpMutation.isPending ? (
                     <>
@@ -307,9 +306,9 @@ export function PayoutAccountCard({
                   )}
                 </Button>
               </div>
-              <p className="text-[11px] text-on-surface-variant dark:text-zinc-400">
+              <p className="text-[11px] text-on-surface-variant dark:text-night-400">
                 To protect your account, we&apos;ll send a 6-digit verification code to{" "}
-                <strong className="text-on-surface dark:text-white">
+                <strong className="text-on-surface dark:text-night-100">
                   {user?.email}
                 </strong>
                 .
@@ -357,26 +356,26 @@ export function PayoutAccountCard({
       ) : account.hasAccount ? (
         <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
           <div>
-            <dt className="text-xs uppercase tracking-widest text-on-surface-variant dark:text-zinc-400">
+            <dt className="text-xs uppercase tracking-widest text-on-surface-variant dark:text-night-400">
               Bank
             </dt>
-            <dd className="font-semibold text-on-surface dark:text-white mt-1">
+            <dd className="font-semibold text-on-surface dark:text-night-100 mt-1">
               {account.bankName ?? "—"}
             </dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-widest text-on-surface-variant dark:text-zinc-400">
+            <dt className="text-xs uppercase tracking-widest text-on-surface-variant dark:text-night-400">
               Account holder
             </dt>
-            <dd className="font-semibold text-on-surface dark:text-white mt-1">
+            <dd className="font-semibold text-on-surface dark:text-night-100 mt-1">
               {account.accountName ?? "—"}
             </dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-widest text-on-surface-variant dark:text-zinc-400">
+            <dt className="text-xs uppercase tracking-widest text-on-surface-variant dark:text-night-400">
               Account number
             </dt>
-            <dd className="font-mono font-semibold text-on-surface dark:text-white mt-1">
+            <dd className="font-mono font-semibold text-on-surface dark:text-night-100 mt-1">
               {account.accountNumberMasked ??
                 (account.accountNumberLast4
                   ? `•••• ${account.accountNumberLast4}`
@@ -384,13 +383,13 @@ export function PayoutAccountCard({
             </dd>
           </div>
           {account.updatedAt && (
-            <p className="sm:col-span-3 text-xs text-on-surface-variant dark:text-zinc-400">
+            <p className="sm:col-span-3 text-xs text-on-surface-variant dark:text-night-400">
               Last updated {fmtDateTime(account.updatedAt)}
             </p>
           )}
         </dl>
       ) : (
-        <p className="text-sm text-on-surface-variant dark:text-zinc-400">
+        <p className="text-sm text-on-surface-variant dark:text-night-400">
           No payout account saved yet. Add one to withdraw your earnings.
         </p>
       )}

@@ -5,6 +5,7 @@ import {
 } from "./errors";
 import { logger } from "./logger";
 import { API_BASE_URL } from "./config";
+import { clearSessionHint } from "./sessionHint";
 
 declare module "axios" {
   interface InternalAxiosRequestConfig {
@@ -61,6 +62,17 @@ export const NO_REFRESH_PATHS = [
   "/users/updateMyPassword",
 ];
 
+/**
+ * True only for the `GET /users/me` session probe itself, not for
+ * `/users/me/payout-account` and other sub-resources (which must still fire
+ * `auth:expired` when the refresh fails). Ignores a query string and an
+ * absolute base URL.
+ */
+export function isSessionProbeUrl(url: string): boolean {
+  const path = url.split(/[?#]/, 1)[0].replace(/\/+$/, "");
+  return path === "/users/me" || path.endsWith("/api/v1/users/me");
+}
+
 // Response interceptor: normalise errors, attempt token refresh on 401.
 api.interceptors.response.use(
   (response) => response,
@@ -70,7 +82,7 @@ api.interceptors.response.use(
     const originalConfig = error.config as InternalAxiosRequestConfig;
 
     // Log only to our dev-only logger — production builds silence it.
-    const isSessionProbe = url.includes("/users/me");
+    const isSessionProbe = isSessionProbeUrl(url);
     const isSessionProbe401 = status === 401 && isSessionProbe;
     if (!isSessionProbe401) {
       logger.error("[api]", url, status);
@@ -145,7 +157,7 @@ api.interceptors.response.use(
  * we get a client-side transition (no full page reload, history preserved).
  */
 function redirectToLogin(sessionMessage?: string) {
-  localStorage.removeItem("user");
+  clearSessionHint();
   window.dispatchEvent(
     new CustomEvent<{ message?: string }>("auth:expired", {
       detail: sessionMessage ? { message: sessionMessage } : undefined,

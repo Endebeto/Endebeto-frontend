@@ -17,6 +17,11 @@ import {
   parseExperiencesUrlSearch,
   serializeExperiencesUrl,
 } from "@/lib/experiencesBrowseUrl";
+import {
+  getExperienceCollection,
+  isExperienceCollectionSlug,
+  type ExperienceCollectionSlug,
+} from "@/lib/experienceCollections";
 import { mergeHostAndCatalogCategories } from "@/lib/hostExperienceCategories";
 import { normalizeApiList } from "@/lib/normalizeApiList";
 import {
@@ -33,46 +38,26 @@ export function useExperiencesBrowse() {
   const [urlHydrationDone, setUrlHydrationDone] = useState(false);
 
   const [sortBy, setSortBy] = useState("Newest First");
-  const [sortOpen, setSortOpen] = useState(false);
   const [locationQ, setLocationQ] = useState("");
   const [category, setCategory] = useState("");
+  const [collection, setCollection] = useState<ExperienceCollectionSlug | null>(null);
   const [minPrice, setMinPrice] = useState(0);
   const [maxPriceFilter, setMaxPriceFilter] = useState(0);
   const [minRating, setMinRating] = useState(0);
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [filterSheetSide, setFilterSheetSide] = useState<"bottom" | "right">(
-    "bottom",
-  );
-
-  const sortRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
-    const apply = () => setFilterSheetSide(mq.matches ? "right" : "bottom");
-    apply();
-    mq.addEventListener("change", apply);
-    return () => mq.removeEventListener("change", apply);
-  }, []);
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      const t = e.target as Node;
-      if (sortRef.current?.contains(t)) return;
-      setSortOpen(false);
-    };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, []);
-
   const applyUrlToState = useCallback((p: URLSearchParams) => {
     const s = parseExperiencesUrlSearch(p, 10_000);
+    // Older builds wrote the 10,000 ETB fallback as if it were a selected cap.
+    const legacyDefaultMax =
+      p.get("maxPrice") === "10000" && Array.from(p.keys()).length === 1;
     setSortBy(s.sortBy);
     setLocationQ(s.locationQ);
     setCategory(s.category);
+    setCollection(isExperienceCollectionSlug(s.collection) ? s.collection : null);
     setMinPrice(s.minPrice);
-    if (s.maxPrice > 0) {
+    if (s.maxPrice > 0 && !legacyDefaultMax) {
       setMaxPriceFilter(s.maxPrice);
     } else {
       setMaxPriceFilter(0);
@@ -117,19 +102,12 @@ export function useExperiencesBrowse() {
   const categoryOptions = useMemo(() => {
     const raw = catalogCategoriesRes?.data?.data?.data;
     const base = mergeHostAndCatalogCategories(raw);
-    const c = category.trim();
-    if (c && !base.includes(c)) return [...base, c];
-    return base;
+    const selected = category.trim();
+    return selected && !base.includes(selected) ? [...base, selected] : base;
   }, [catalogCategoriesRes, category]);
 
   const catalogMaxPrice = priceBoundsRes?.data?.data?.data?.maxPrice ?? 10_000;
   const catalogMax = catalogMaxPrice > 0 ? catalogMaxPrice : 10_000;
-
-  useEffect(() => {
-    if (catalogMax > 0 && maxPriceFilter === 0) {
-      setMaxPriceFilter(catalogMax);
-    }
-  }, [catalogMax, maxPriceFilter]);
 
   useEffect(() => {
     if (!urlSyncReady.current) return;
@@ -138,6 +116,7 @@ export function useExperiencesBrowse() {
         sortBy,
         locationQ,
         category,
+        collection: collection ?? "",
         minPrice,
         maxPrice: maxPriceFilter,
         minRating,
@@ -154,6 +133,7 @@ export function useExperiencesBrowse() {
     sortBy,
     locationQ,
     category,
+    collection,
     minPrice,
     maxPriceFilter,
     minRating,
@@ -216,6 +196,7 @@ export function useExperiencesBrowse() {
         }),
       ),
     initialPageParam: 1,
+    staleTime: 60_000,
     getNextPageParam: (lastResponse, allPages) => {
       const { items, total } = normalizeApiList<Experience>(lastResponse.data);
       const loaded = allPages.reduce(
@@ -242,12 +223,14 @@ export function useExperiencesBrowse() {
 
   const locationActive = locationQ.trim() !== "";
   const categoryActive = category.trim() !== "";
+  const collectionActive = collection !== null;
+  const sortActive = sortBy !== "Newest First";
   const priceActive =
     minPrice > 0 || (maxPriceFilter > 0 && maxPriceFilter < catalogMax);
   const ratingActive = minRating > 0;
   const dateActive = dateFrom !== "" || dateTo !== "";
   const anyActive =
-    locationActive || categoryActive || priceActive || ratingActive || dateActive;
+    locationActive || categoryActive || collectionActive || sortActive || priceActive || ratingActive || dateActive;
   const showSummaryBar = anyActive;
   const narrowFiltersCount = [
     locationActive,
@@ -258,14 +241,16 @@ export function useExperiencesBrowse() {
   ].filter(Boolean).length;
 
   const clearAll = useCallback(() => {
+    setSortBy("Newest First");
     setLocationQ("");
     setCategory("");
+    setCollection(null);
     setMinPrice(0);
-    setMaxPriceFilter(catalogMax);
+    setMaxPriceFilter(0);
     setMinRating(0);
     setDateFrom("");
     setDateTo("");
-  }, [catalogMax]);
+  }, []);
 
   const showListSkeletons = !urlHydrationDone || (isLoading && !infiniteData);
   const noMatches = !showListSkeletons && totalCount === 0;
@@ -276,13 +261,14 @@ export function useExperiencesBrowse() {
     pageSize: EXPERIENCES_BROWSE_PAGE_SIZE,
     sortBy,
     setSortBy,
-    sortOpen,
-    setSortOpen,
-    sortRef,
     locationQ,
     setLocationQ,
     category,
     setCategory,
+    collection,
+    setCollection,
+    collectionActive,
+    collectionTitle: getExperienceCollection(collection)?.title ?? "",
     minPrice,
     setMinPrice,
     maxPriceFilter,
@@ -295,7 +281,6 @@ export function useExperiencesBrowse() {
     setDateTo,
     filtersOpen,
     setFiltersOpen,
-    filterSheetSide,
     catalogMax,
     pageItems,
     totalCount,
@@ -305,6 +290,7 @@ export function useExperiencesBrowse() {
     hasNextPage: Boolean(hasNextPage),
     locationActive,
     categoryActive,
+    sortActive,
     priceActive,
     ratingActive,
     dateActive,

@@ -2,6 +2,34 @@ import typography from "@tailwindcss/typography";
 import type { Config } from "tailwindcss";
 import tailwindcssAnimate from "tailwindcss-animate";
 
+/**
+ * Dark-theme ramps (values live in src/index.css as RGB channels so opacity
+ * modifiers like `dark:bg-night-800/40` work). Use these in `dark:` classes
+ * instead of Tailwind's zinc/green so dark mode stays on-brand:
+ *   night: brand-tinted neutrals (950 page → 900 card → 800 raised → 700 border; 400 secondary text, 100 primary text)
+ *   mint:  brand emerald for dark surfaces (400 = brand text/icons, 600 = fill with white text)
+ */
+const ramp = (name: string, steps: number[]) =>
+  Object.fromEntries(steps.map((s) => [s, `rgb(var(--${name}-${s}) / <alpha-value>)`]));
+const RAMP_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 850, 900, 950];
+
+/**
+ * Theme tokens are hex values in CSS variables, which Tailwind 3 can't apply an
+ * opacity modifier to (`bg-primary/10` used to compile to nothing). Mix with
+ * transparent instead, so `bg-primary/10`, `border-outline-variant/20`, etc. work.
+ */
+type ColorFn = (o: { opacityValue?: string }) => string;
+const token =
+  (name: string): ColorFn =>
+  ({ opacityValue }) => {
+    if (opacityValue === undefined || opacityValue === "1" || opacityValue.startsWith("var(")) {
+      return `var(--${name})`;
+    }
+    const n = Number(opacityValue);
+    const pct = Number.isFinite(n) ? `${+(n * 100).toFixed(2)}%` : `calc(${opacityValue} * 100%)`;
+    return `color-mix(in srgb, var(--${name}) ${pct}, transparent)`;
+  };
+
 export default {
   darkMode: ["class"],
   content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
@@ -22,71 +50,79 @@ export default {
         label: ["Inter", "system-ui", "sans-serif"],
       },
       colors: {
-        border: "var(--border)",
-        input: "var(--input)",
-        ring: "var(--ring)",
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        night: ramp("night", RAMP_STEPS),
+        mint: ramp("mint", RAMP_STEPS.filter((s) => s !== 850)),
+        border: token("border"),
+        input: token("input"),
+        ring: token("ring"),
+        background: token("background"),
+        foreground: token("foreground"),
         primary: {
-          DEFAULT: "var(--primary)",
-          foreground: "var(--primary-foreground)",
-          container: "var(--primary-container)",
+          DEFAULT: token("primary"),
+          foreground: token("primary-foreground"),
+          container: token("primary-container"),
         },
         secondary: {
-          DEFAULT: "var(--secondary)",
-          foreground: "var(--secondary-foreground)",
-          container: "var(--secondary-container)",
+          DEFAULT: token("secondary"),
+          foreground: token("secondary-foreground"),
+          container: token("secondary-container"),
         },
-        "on-primary-container": "var(--on-primary-container)",
-        "on-secondary-container": "var(--on-secondary-container)",
-        "tertiary-container": "var(--tertiary-container)",
-        "on-tertiary-container": "var(--on-tertiary-container)",
-        "tertiary-fixed": "var(--tertiary-fixed)",
-        "on-tertiary-fixed": "var(--on-tertiary-fixed)",
-        "surface-container-low": "var(--surface-container-low)",
-        "surface-container": "var(--surface-container)",
-        "surface-container-lowest": "var(--surface-container-lowest)",
-        "on-surface-variant": "var(--on-surface-variant)",
-        "outline-variant": "var(--outline-variant)",
+        "on-primary-container": token("on-primary-container"),
+        "on-secondary-container": token("on-secondary-container"),
+        "tertiary-container": token("tertiary-container"),
+        "on-tertiary-container": token("on-tertiary-container"),
+        "tertiary-fixed": token("tertiary-fixed"),
+        "on-tertiary-fixed": token("on-tertiary-fixed"),
+        "surface-container-low": token("surface-container-low"),
+        "surface-container": token("surface-container"),
+        "surface-container-lowest": token("surface-container-lowest"),
+        "on-surface-variant": token("on-surface-variant"),
+        "outline-variant": token("outline-variant"),
         destructive: {
-          DEFAULT: "var(--destructive)",
-          foreground: "var(--destructive-foreground)",
+          DEFAULT: token("destructive"),
+          foreground: token("destructive-foreground"),
         },
         muted: {
-          DEFAULT: "var(--muted)",
-          foreground: "var(--muted-foreground)",
+          DEFAULT: token("muted"),
+          foreground: token("muted-foreground"),
         },
         accent: {
-          DEFAULT: "var(--accent)",
-          foreground: "var(--accent-foreground)",
+          DEFAULT: token("accent"),
+          foreground: token("accent-foreground"),
         },
         popover: {
-          DEFAULT: "var(--popover)",
-          foreground: "var(--popover-foreground)",
+          DEFAULT: token("popover"),
+          foreground: token("popover-foreground"),
         },
         card: {
-          DEFAULT: "var(--card)",
-          foreground: "var(--card-foreground)",
+          DEFAULT: token("card"),
+          foreground: token("card-foreground"),
         },
-        rating: "var(--rating)",
+        rating: token("rating"),
         heritage: {
-          DEFAULT: "var(--badge-heritage)",
-          foreground: "var(--badge-heritage-foreground)",
+          DEFAULT: token("badge-heritage"),
+          foreground: token("badge-heritage-foreground"),
         },
         certified: {
-          DEFAULT: "var(--badge-certified)",
-          foreground: "var(--badge-certified-foreground)",
+          DEFAULT: token("badge-certified"),
+          foreground: token("badge-certified-foreground"),
         },
         sidebar: {
-          DEFAULT: "var(--sidebar-background)",
-          foreground: "var(--sidebar-foreground)",
-          primary: "var(--sidebar-primary)",
-          "primary-foreground": "var(--sidebar-primary-foreground)",
-          accent: "var(--sidebar-accent)",
-          "accent-foreground": "var(--sidebar-accent-foreground)",
-          border: "var(--sidebar-border)",
-          ring: "var(--sidebar-ring)",
+          DEFAULT: token("sidebar-background"),
+          foreground: token("sidebar-foreground"),
+          primary: token("sidebar-primary"),
+          "primary-foreground": token("sidebar-primary-foreground"),
+          accent: token("sidebar-accent"),
+          "accent-foreground": token("sidebar-accent-foreground"),
+          border: token("sidebar-border"),
+          ring: token("sidebar-ring"),
         },
+      },
+      // Text uses of primary/destructive get their own variables: in dark mode the emerald
+      // *fill* is too dark to read as text, so text switches to mint (see .dark in index.css).
+      textColor: {
+        primary: { DEFAULT: token("text-primary"), container: token("text-primary-container") },
+        destructive: { DEFAULT: token("text-destructive") },
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -94,22 +130,12 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       keyframes: {
-        "accordion-down": {
-          from: { height: "0" },
-          to: { height: "var(--radix-accordion-content-height)" },
-        },
-        "accordion-up": {
-          from: { height: "var(--radix-accordion-content-height)" },
-          to: { height: "0" },
-        },
         "fade-in": {
           from: { opacity: "0", transform: "translateY(20px)" },
           to: { opacity: "1", transform: "translateY(0)" },
         },
       },
       animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
         "fade-in": "fade-in 0.6s ease-out forwards",
       },
     },

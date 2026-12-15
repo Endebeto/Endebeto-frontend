@@ -1,6 +1,12 @@
 import React, { useMemo, useState } from "react";
-import { Calendar as CalendarIcon, Clock, Users, Check, AlertCircle } from "lucide-react";
+import {
+  CalendarDays,
+  Check,
+  Clock3,
+  Users,
+} from "lucide-react";
 import type { ExperienceSlot } from "@/services/slots.service";
+import { formatSessionDate, formatSessionTime, sessionDateKey } from "@/lib/sessionTime";
 
 interface ExperienceSlotSelectorProps {
   slots: ExperienceSlot[];
@@ -11,13 +17,12 @@ interface ExperienceSlotSelectorProps {
   disabled?: boolean;
 }
 
-// Helper to get local YYYY-MM-DD date key from ISO string
-function getSlotLocalDateKey(isoString: string): string {
-  const d = new Date(isoString);
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+/** Calendar day of the session in Addis Ababa, so chips don't shift for visitors abroad. */
+const getSlotDateKey = (isoString: string) => sessionDateKey(isoString);
+
+/** Format an Addis "YYYY-MM-DD" key. Noon Addis time keeps the day stable in every zone. */
+function formatDate(dateKey: string, options: Intl.DateTimeFormatOptions) {
+  return formatSessionDate(`${dateKey}T12:00:00+03:00`, options);
 }
 
 export function ExperienceSlotSelector({
@@ -28,227 +33,244 @@ export function ExperienceSlotSelector({
   bookedSlotIds,
   disabled = false,
 }: ExperienceSlotSelectorProps) {
-  // Filter only upcoming bookable or open slots
-  const validSlots = useMemo(() => {
-    return slots.filter((s) => s.status === "open" || s.status === "full");
-  }, [slots]);
+  const validSlots = useMemo(
+    () => slots.filter((slot) => slot.status === "open" || slot.status === "full"),
+    [slots],
+  );
 
-  // Group slots by local date string YYYY-MM-DD
   const slotsByDate = useMemo(() => {
-    const map = new Map<string, ExperienceSlot[]>();
+    const grouped = new Map<string, ExperienceSlot[]>();
     validSlots.forEach((slot) => {
-      const dateKey = getSlotLocalDateKey(slot.startTime);
-      const list = map.get(dateKey) || [];
-      list.push(slot);
-      map.set(dateKey, list);
+      const dateKey = getSlotDateKey(slot.startTime);
+      const dateSlots = grouped.get(dateKey) ?? [];
+      dateSlots.push(slot);
+      grouped.set(dateKey, dateSlots);
     });
-    return map;
+    return grouped;
   }, [validSlots]);
 
-  const sortedDates = useMemo(() => {
-    return Array.from(slotsByDate.keys()).sort();
-  }, [slotsByDate]);
+  const sortedDates = useMemo(
+    () => Array.from(slotsByDate.keys()).sort(),
+    [slotsByDate],
+  );
 
-  // Active date selection tab
-  const [activeDate, setActiveDate] = useState<string>(() => {
-    if (selectedSlot) {
-      return getSlotLocalDateKey(selectedSlot.startTime);
-    }
-    return sortedDates[0] || "";
-  });
+  const [activeDate, setActiveDate] = useState(
+    () => selectedSlot ? getSlotDateKey(selectedSlot.startTime) : sortedDates[0] ?? "",
+  );
 
-  // Ensure active date is in sync if selectedSlot or sortedDates change
   React.useEffect(() => {
     if (selectedSlot) {
-      const slotDate = getSlotLocalDateKey(selectedSlot.startTime);
-      setActiveDate(slotDate);
-    } else if (!activeDate && sortedDates.length > 0) {
+      const selectedDate = getSlotDateKey(selectedSlot.startTime);
+      if (selectedDate !== activeDate) setActiveDate(selectedDate);
+    } else if (!slotsByDate.has(activeDate) && sortedDates.length > 0) {
       setActiveDate(sortedDates[0]);
     }
-  }, [selectedSlot, sortedDates]);
+  }, [activeDate, selectedSlot, slotsByDate, sortedDates]);
 
-  const activeDateSlots = useMemo(() => {
-    if (!activeDate) return [];
-    return slotsByDate.get(activeDate) || [];
-  }, [activeDate, slotsByDate]);
+  const activeDateSlots = slotsByDate.get(activeDate) ?? [];
+  if (validSlots.length === 0) return null;
 
-  if (validSlots.length === 0) {
-    return null;
-  }
-
-  const formatSlotTime = (isoString: string) => {
-    try {
-      const date = new Date(isoString);
-      return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-    } catch {
-      return "";
-    }
-  };
+  const activeSlots = activeDateSlots.filter(
+    (slot) => slot.isBookable || bookedSlotIds?.has(String(slot._id)),
+  );
+  const firstDate = sortedDates[0];
+  const lastDate = sortedDates[sortedDates.length - 1];
+  const firstMonth = firstDate
+    ? formatDate(firstDate, { month: "long", year: "numeric" })
+    : "Upcoming dates";
+  const lastMonth = lastDate
+    ? formatDate(lastDate, { month: "long", year: "numeric" })
+    : firstMonth;
+  const dateRangeLabel = firstMonth === lastMonth ? firstMonth : `${firstMonth} – ${lastMonth}`;
 
   return (
-    <div className="mb-4 space-y-3">
-      <div className="flex items-center justify-between">
-        <label className="text-xs font-bold text-on-surface-variant flex items-center gap-1.5">
-          <CalendarIcon className="h-3.5 w-3.5 text-primary" />
-          Select Date &amp; Time
-        </label>
-        {selectedSlot && (
-          <span className="text-[11px] font-semibold text-primary flex items-center gap-1">
-            <Check className="h-3 w-3" /> Slot selected
+    <section className="mb-5 space-y-4" aria-label="Choose a session">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/8 text-primary dark:bg-mint-400/10 dark:text-mint-400">
+            <CalendarDays className="h-[18px] w-[18px]" aria-hidden="true" />
           </span>
-        )}
+          <div className="min-w-0">
+            <h2 className="font-headline text-sm font-bold leading-tight text-on-surface dark:text-night-100">
+              Choose a session
+            </h2>
+            <p className="mt-0.5 text-xs text-on-surface-variant dark:text-night-400">
+              Pick a date, then a time
+            </p>
+          </div>
+        </div>
       </div>
 
-      {/* Date selector pills (horizontal scrollable) */}
-      <div className="flex gap-2 overflow-x-auto pb-1.5 scrollbar-thin scrollbar-thumb-outline-variant/30">
-        {sortedDates.map((dateStr) => {
-          const d = new Date(dateStr + "T12:00:00");
-          const isSelectedDate = activeDate === dateStr;
-          const dayName = d.toLocaleDateString("en-US", { weekday: "short" });
-          const dayNum = d.toLocaleDateString("en-US", { day: "numeric" });
-          const monthName = d.toLocaleDateString("en-US", { month: "short" });
-          const dateSlots = slotsByDate.get(dateStr) || [];
-          const hasBookable = dateSlots.some((s) => s.isBookable);
-          const isDateBooked = dateSlots.some((s) => bookedSlotIds?.has(String(s._id)));
-
-          return (
-            <button
-              key={dateStr}
-              type="button"
-              disabled={disabled}
-              onClick={() => {
-                setActiveDate(dateStr);
-                const unbooked = dateSlots.find(
-                  (s) => s.isBookable && !bookedSlotIds?.has(String(s._id)),
-                );
-                const target = unbooked || dateSlots.find((s) => s.isBookable) || dateSlots[0];
-                if (target) {
-                  onSelectSlot(target);
-                }
-              }}
-              className={`shrink-0 flex flex-col items-center justify-center py-2 px-3 rounded-xl border text-center transition-all ${
-                isSelectedDate
-                  ? "border-primary bg-primary/10 dark:bg-primary/20 text-primary font-bold shadow-sm"
-                  : "border-outline-variant/20 bg-surface-container-low dark:bg-zinc-800/60 text-on-surface hover:border-primary/40"
-              } ${!hasBookable && !isDateBooked ? "opacity-60" : ""}`}
-            >
-              <span className="text-[10px] uppercase font-bold tracking-wider opacity-75">
-                {dayName}
-              </span>
-              <span className="text-base font-extrabold font-headline leading-tight">
-                {dayNum}
-              </span>
-              <span className="text-[10px] opacity-75">{monthName}</span>
-              <span
-                className={`mt-1 text-[9px] px-1.5 py-0.5 rounded-full font-medium ${
-                  isDateBooked
-                    ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-bold"
-                    : hasBookable
-                    ? "bg-primary/15 text-primary"
-                    : "bg-red-500/15 text-red-500"
-                }`}
-              >
-                {isDateBooked
-                  ? "Attending"
-                  : `${dateSlots.length} ${dateSlots.length === 1 ? "slot" : "slots"}`}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Slot times for active date */}
-      <div className="space-y-2 pt-1">
-        <p className="text-[11px] font-medium text-on-surface-variant flex items-center gap-1">
-          <Clock className="h-3 w-3" />
-          Available times for{" "}
-          <span className="font-bold text-on-surface">
-            {new Date(activeDate + "T12:00:00").toLocaleDateString(undefined, {
-              month: "short",
-              day: "numeric",
-              weekday: "short",
-            })}
+      <div className="rounded-2xl border border-outline-variant/20 bg-surface-container-low/55 p-3 dark:border-night-800 dark:bg-night-800/35 sm:p-3.5">
+        <div className="mb-2.5 flex items-center justify-between gap-3">
+          <h3 className="text-xs font-semibold text-on-surface dark:text-night-100" aria-live="polite">
+            {dateRangeLabel}
+          </h3>
+          <span className="text-[11px] tabular-nums text-on-surface-variant dark:text-night-400">
+            {sortedDates.length} {sortedDates.length === 1 ? "date" : "dates"}
           </span>
-        </p>
+        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {activeDateSlots.map((slot) => {
-            const isChosen = selectedSlot?._id === slot._id;
-            const isBookedByMe = bookedSlotIds?.has(String(slot._id));
-            const startTimeFormatted = formatSlotTime(slot.startTime);
-            const endTimeFormatted = formatSlotTime(slot.endTime);
-            const isFull = slot.availableSpots <= 0 || slot.status === "full";
-            const isNotBookable = !slot.isBookable && !isBookedByMe;
+        <div
+          className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1 pb-1.5 scrollbar-thin scrollbar-thumb-outline-variant/40"
+          role="group"
+          aria-label="Available dates"
+        >
+          {sortedDates.map((dateKey) => {
+            const dateSlots = slotsByDate.get(dateKey) ?? [];
+            const isSelectedDate = activeDate === dateKey;
+            const availableSpots = dateSlots.reduce(
+              (total, slot) => total + (slot.isBookable ? Math.max(0, slot.availableSpots) : 0),
+              0,
+            );
+            const allFull = dateSlots.every(
+              (slot) => slot.status === "full" || slot.availableSpots <= 0,
+            );
+            const hasBookedSession = dateSlots.some((slot) => bookedSlotIds?.has(String(slot._id)));
+            const accessibleAvailability = availableSpots > 0
+              ? `${availableSpots} ${availableSpots === 1 ? "spot" : "spots"} available`
+              : hasBookedSession ? "you are booked"
+                : allFull ? "Sold out" : "Unavailable";
+            const selectedSlotForDate = dateSlots.find(
+              (slot) => slot.isBookable && slot.availableSpots > 0 && !bookedSlotIds?.has(String(slot._id)),
+            ) ?? dateSlots.find((slot) => bookedSlotIds?.has(String(slot._id)))
+              ?? dateSlots.find((slot) => slot.isBookable && slot.availableSpots > 0);
 
             return (
               <button
-                key={slot._id}
+                key={dateKey}
                 type="button"
-                disabled={disabled || isNotBookable}
-                onClick={() => onSelectSlot(slot)}
-                className={`relative flex flex-col p-2.5 rounded-xl border text-left transition-all ${
-                  isChosen
-                    ? "border-primary bg-primary/10 dark:bg-primary/20 ring-2 ring-primary/40 shadow-sm"
-                    : isBookedByMe
-                    ? "border-emerald-300 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/20 hover:border-emerald-500"
-                    : "border-outline-variant/25 bg-surface-container-low dark:bg-zinc-800/40 hover:border-primary/50"
-                } ${isNotBookable ? "opacity-50 cursor-not-allowed bg-zinc-100 dark:bg-zinc-800/20" : ""}`}
+                disabled={disabled || !selectedSlotForDate}
+                aria-pressed={isSelectedDate}
+                aria-label={`${formatDate(dateKey, {
+                  weekday: "long",
+                  month: "long",
+                  day: "numeric",
+                })}, ${accessibleAvailability}`}
+                onClick={() => {
+                  setActiveDate(dateKey);
+                  if (selectedSlotForDate) onSelectSlot(selectedSlotForDate);
+                }}
+                className={`group flex min-h-[92px] w-[84px] shrink-0 snap-start flex-col items-start justify-between rounded-xl border p-2.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:focus-visible:ring-offset-night-900 disabled:cursor-not-allowed ${
+                  isSelectedDate
+                    ? "border-primary bg-primary text-white shadow-sm dark:bg-mint-950/70 dark:text-mint-100"
+                    : "border-outline-variant/25 bg-white text-on-surface hover:border-primary/50 hover:bg-primary/[0.03] dark:border-night-700 dark:bg-night-900 dark:text-night-100 dark:hover:border-mint-500/50"
+                } ${!selectedSlotForDate ? "opacity-60" : ""}`}
               >
-                <div className="flex items-center justify-between w-full">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-on-surface dark:text-zinc-100">
-                      {startTimeFormatted}
-                      {endTimeFormatted ? ` – ${endTimeFormatted}` : ""}
-                    </span>
-                  </div>
-                  {isBookedByMe ? (
-                    <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-300 dark:border-emerald-800 flex items-center gap-1">
-                      <Check className="h-2.5 w-2.5" /> Booked
-                    </span>
-                  ) : isChosen ? (
-                    <span className="w-4 h-4 rounded-full bg-primary text-white flex items-center justify-center shrink-0">
-                      <Check className="h-2.5 w-2.5" />
-                    </span>
-                  ) : null}
-                </div>
-
-                <div className="flex items-center justify-between mt-1.5 text-[11px]">
-                  <span
-                    className={`flex items-center gap-1 font-medium ${
-                      isFull
-                        ? "text-red-500 font-bold"
-                        : slot.availableSpots <= 2
-                        ? "text-amber-600 dark:text-amber-400 font-bold"
-                        : "text-on-surface-variant"
-                    }`}
-                  >
-                    <Users className="h-3 w-3" />
-                    {isFull
-                      ? "Sold out"
-                      : `${slot.availableSpots} spot${
-                          slot.availableSpots === 1 ? "" : "s"
-                        } left`}
+                <span className={`text-[10px] font-bold uppercase tracking-[0.08em] ${
+                  isSelectedDate ? "text-white/75 dark:text-mint-200/75" : "text-on-surface-variant dark:text-night-400"
+                }`}>
+                  {formatDate(dateKey, { weekday: "short" })}
+                </span>
+                <span className="flex items-baseline gap-1 leading-none">
+                  <span className="font-headline text-[25px] font-extrabold tabular-nums tracking-tight">
+                    {formatDate(dateKey, { day: "numeric" })}
                   </span>
-
-                  {slot.price != null &&
-                  Number(slot.price) > 0 &&
-                  Number(slot.price) !== defaultPrice ? (
-                    <span className="font-bold text-primary">
-                      {Number(slot.price).toLocaleString()} ETB
-                    </span>
-                  ) : null}
-                </div>
-
-                {slot.note && (
-                  <p className="mt-1 text-[10px] text-on-surface-variant italic line-clamp-1">
-                    "{slot.note}"
-                  </p>
-                )}
+                  <span className={`text-[11px] font-medium ${
+                    isSelectedDate ? "text-white/80 dark:text-mint-200/80" : "text-on-surface-variant dark:text-night-400"
+                  }`}>
+                    {formatDate(dateKey, { month: "short" })}
+                  </span>
+                </span>
+                <span className={`text-[10px] font-semibold ${
+                  isSelectedDate ? "text-white/85 dark:text-mint-200" : availableSpots > 0 ? "text-primary dark:text-mint-400" : "text-on-surface-variant dark:text-night-500"
+                }`}>
+                  {availableSpots > 0
+                    ? `${availableSpots} ${availableSpots === 1 ? "spot" : "spots"}`
+                    : hasBookedSession ? "Booked"
+                      : allFull ? "Sold out" : "Unavailable"}
+                </span>
               </button>
             );
           })}
         </div>
+        {sortedDates.length > 4 && (
+          <p className="mt-1 text-right text-[10px] text-on-surface-variant dark:text-night-500">
+            Swipe to see all dates
+          </p>
+        )}
       </div>
-    </div>
+
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="flex items-center gap-2 text-xs font-semibold text-on-surface dark:text-night-100">
+            <Clock3 className="h-4 w-4 text-primary dark:text-mint-400" aria-hidden="true" />
+            {activeDate ? formatDate(activeDate, { weekday: "short", month: "short", day: "numeric" }) : "Session times"}
+          </h3>
+          <span className="text-[11px] text-on-surface-variant dark:text-night-400">
+            {activeSlots.length} {activeSlots.length === 1 ? "time" : "times"} available
+          </span>
+        </div>
+
+        {activeSlots.length > 0 ? (
+          <div className="grid grid-cols-1 gap-2">
+            {activeSlots.map((slot) => {
+              const isChosen = selectedSlot?._id === slot._id;
+              const isBookedByMe = bookedSlotIds?.has(String(slot._id));
+              const isFull = slot.availableSpots <= 0 || slot.status === "full";
+              const endTime = formatSessionTime(slot.endTime);
+              const startTime = formatSessionTime(slot.startTime, { withZone: !endTime });
+
+              return (
+                <button
+                  key={slot._id}
+                  type="button"
+                  disabled={disabled || (!slot.isBookable && !isBookedByMe)}
+                  aria-pressed={isChosen}
+                  onClick={() => onSelectSlot(slot)}
+                  className={`relative min-h-[76px] rounded-xl border p-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:focus-visible:ring-offset-night-900 disabled:cursor-not-allowed disabled:opacity-55 ${
+                    isChosen
+                      ? "border-primary bg-primary/[0.045] shadow-sm ring-1 ring-primary/35 dark:bg-mint-950/35 dark:ring-mint-500/40"
+                      : "border-outline-variant/25 bg-white hover:border-primary/40 hover:bg-surface-container-low/50 dark:border-night-700 dark:bg-night-900 dark:hover:border-mint-500/45"
+                  }`}
+                >
+                  <span className="flex items-start justify-between gap-2">
+                    <span className="min-w-0">
+                      <span className="block text-sm font-bold leading-snug text-on-surface dark:text-night-100">
+                        {startTime}{endTime ? ` – ${endTime}` : ""}
+                      </span>
+                      <span className={`mt-1 inline-flex items-center gap-1.5 text-xs font-medium ${
+                        isFull
+                          ? "text-on-surface-variant dark:text-night-400"
+                          : slot.availableSpots <= 2
+                            ? "text-amber-700 dark:text-amber-300"
+                            : "text-on-surface-variant dark:text-night-400"
+                      }`}>
+                        <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                        {isFull ? "Sold out" : `${slot.availableSpots} ${slot.availableSpots === 1 ? "spot" : "spots"} left`}
+                      </span>
+                    </span>
+                    {isBookedByMe ? (
+                      <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800 dark:bg-mint-950/70 dark:text-mint-300">
+                        Booked
+                      </span>
+                    ) : isChosen ? (
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-white dark:bg-mint-500 dark:text-night-950">
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                    ) : null}
+                  </span>
+
+                  {slot.price != null && Number(slot.price) > 0 && Number(slot.price) !== defaultPrice && (
+                    <span className="mt-1.5 block text-[11px] font-semibold text-primary dark:text-mint-400">
+                      {Number(slot.price).toLocaleString()} ETB per guest
+                    </span>
+                  )}
+                  {slot.note && (
+                    <span className="mt-1 block line-clamp-1 text-[11px] text-on-surface-variant dark:text-night-400">
+                      {slot.note}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="rounded-xl border border-outline-variant/20 bg-surface-container-low/55 px-3 py-3 text-xs text-on-surface-variant dark:border-night-800 dark:bg-night-800/35 dark:text-night-400">
+            No times are available for this date. Choose another date to see open sessions.
+          </p>
+        )}
+      </div>
+    </section>
   );
 }

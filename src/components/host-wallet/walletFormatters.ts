@@ -1,8 +1,5 @@
-export const etb = (cents: number) =>
-  (cents / 100).toLocaleString("en-ET", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+/** Amount without the currency label, e.g. "1,234.50". One implementation in lib/money. */
+export { formatEtbAmount as etb } from "@/lib/money";
 
 export const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", {
@@ -20,7 +17,7 @@ export const statusCfg: Record<string, { label: string; cls: string }> = {
   },
   paid: {
     label: "Paid",
-    cls: "bg-secondary-container text-on-secondary-fixed-variant dark:bg-emerald-900/40 dark:text-green-400",
+    cls: "bg-secondary-container text-on-secondary-fixed-variant dark:bg-mint-900/40 dark:text-mint-400",
   },
   failed: {
     label: "Failed",
@@ -28,7 +25,7 @@ export const statusCfg: Record<string, { label: string; cls: string }> = {
   },
   canceled: {
     label: "Cancelled",
-    cls: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400",
+    cls: "bg-zinc-100 text-zinc-600 dark:bg-night-800 dark:text-night-400",
   },
 };
 

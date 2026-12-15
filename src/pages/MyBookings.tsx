@@ -26,7 +26,6 @@ import { TaxInvoiceModal } from "@/components/tax-invoice/TaxInvoiceModal";
 import Navbar from "@/components/Navbar";
 import { MY_BOOKINGS_REVIEW_BANNER_QUERY_KEY } from "@/components/reviewPendingBannerConstants";
 import { bookingsService, type Booking } from "@/services/bookings.service";
-import { experiencesService } from "@/services/experiences.service";
 import { reviewsService } from "@/services/reviews.service";
 import {
   REVIEW_WINDOW_DAYS,
@@ -35,6 +34,8 @@ import {
 } from "@/lib/reviewEligibility";
 import { useAuth } from "@/context/AuthContext";
 import { cutoffLabel, etb } from "@/lib/cancellationPolicy";
+import { formatSessionDate, formatSessionDateTime, formatSessionTime } from "@/lib/sessionTime";
+import { formatShortDate } from "@/lib/formatDate";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -56,17 +57,12 @@ import {
 /** Page size for GET /bookings/me — use Load more for additional pages */
 const BOOKINGS_PAGE_SIZE = 10;
 
-function formatDate(iso?: string) {
-  if (!iso) return "—";
-  try {
-    return new Date(iso).toLocaleDateString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  } catch {
-    return "—";
-  }
+const formatDate = formatShortDate;
+
+/** Session date and time in Addis Ababa ("Sat, 14 Dec 2026 · 09:00 EAT"); falls back to the booking date. */
+function formatBookingWhen(b: Booking) {
+  if (!b.experienceDate) return formatDate(b.createdAt);
+  return formatSessionDateTime(b.experienceDate) || "—";
 }
 
 function experienceTitle(b: Booking) {
@@ -324,14 +320,12 @@ function ReviewCell({
   const exId = getExperienceId(booking);
   const eligible = userRole === "user" && canOfferReview(booking);
 
-  const { data: reviews, isLoading } = useQuery({
+  // U-M7: ask the API for the caller's own review instead of paging through all of them.
+  const { data: myReview, isLoading } = useQuery({
     queryKey: ["experience-reviews-mine", exId, userId],
     queryFn: async () => {
-      const res = await experiencesService.getReviews(exId, {
-        page: 1,
-        limit: 250,
-      });
-      return res.data.data.data;
+      const res = await reviewsService.getMine(exId);
+      return res.data.data.data ?? null;
     },
     enabled: Boolean(eligible && userId),
   });
@@ -343,8 +337,6 @@ function ReviewCell({
       <Loader2 className="h-4 w-4 animate-spin text-muted-foreground shrink-0" />
     );
   }
-
-  const myReview = reviews?.find((r) => r.user._id === userId);
 
   if (myReview) {
     return (
@@ -462,21 +454,21 @@ function CancelBookingDialog({
             <div className="w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center shrink-0">
               <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
             </div>
-            <DialogTitle className="text-base font-bold text-on-surface dark:text-white">
+            <DialogTitle className="text-base font-bold text-on-surface dark:text-night-100">
               Cancel this booking?
             </DialogTitle>
           </div>
           <DialogDescription asChild>
             <div className="space-y-3 pt-1">
-              <p className="text-sm text-on-surface-variant dark:text-zinc-400">
+              <p className="text-sm text-on-surface-variant dark:text-night-400">
                 You're about to cancel your booking for:
               </p>
-              <div className="p-3 bg-surface-container-low dark:bg-zinc-800 rounded-xl">
-                <p className="text-sm font-semibold text-on-surface dark:text-white">
+              <div className="p-3 bg-surface-container-low dark:bg-night-800 rounded-xl">
+                <p className="text-sm font-semibold text-on-surface dark:text-night-100">
                   {experienceTitle(booking)}
                 </p>
-                <p className="text-xs text-on-surface-variant dark:text-zinc-400 mt-0.5">
-                  {formatDate(booking.experienceDate ?? booking.createdAt)} ·{" "}
+                <p className="text-xs text-on-surface-variant dark:text-night-400 mt-0.5">
+                  {formatBookingWhen(booking)} ·{" "}
                   {booking.quantity} guest{booking.quantity > 1 ? "s" : ""}
                 </p>
               </div>
@@ -485,9 +477,9 @@ function CancelBookingDialog({
                   <Loader2 className="h-3.5 w-3.5 animate-spin" /> Checking your refund…
                 </div>
               ) : preview.kind === "guest_free" ? (
-                <div className="flex items-start gap-2 p-3 bg-emerald-50 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-800/50 rounded-xl">
-                  <ShieldCheck className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
-                  <p className="text-xs text-emerald-900 dark:text-emerald-200 leading-relaxed">
+                <div className="flex items-start gap-2 p-3 bg-emerald-50 dark:bg-mint-950/25 border border-emerald-200/80 dark:border-mint-800/50 rounded-xl">
+                  <ShieldCheck className="h-4 w-4 text-emerald-700 dark:text-mint-400 shrink-0 mt-0.5" />
+                  <p className="text-xs text-emerald-900 dark:text-mint-200 leading-relaxed">
                     <strong>You'll get back {etb(preview.refundCents)}</strong> of the{" "}
                     {etb(preview.paidCents)} you paid. The {etb(preview.chapaFeeCents)} payment
                     processing fee{preview.chapaFeeEstimated ? " (estimated)" : ""} isn't
@@ -500,7 +492,7 @@ function CancelBookingDialog({
                   <p className="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
                     <strong>This can't be undone, and you won't be refunded</strong>
                     {preview.freeCancelUntil
-                      ? ` — free cancellation ended ${new Date(preview.freeCancelUntil).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}.`
+                      ? ` — free cancellation ended ${formatSessionDate(preview.freeCancelUntil, { day: "numeric", month: "short" })}, ${formatSessionTime(preview.freeCancelUntil)}.`
                       : " — this booking has no free cancellation."}{" "}
                     Your spot will be offered to other guests.
                   </p>
@@ -557,12 +549,12 @@ function BookingCard({
 
   const statusStyle =
     booking.status === "upcoming"
-      ? "bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300"
+      ? "bg-primary/10 text-primary dark:bg-mint-900/30 dark:text-mint-300"
       : booking.status === "completed"
-        ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-green-400"
+        ? "bg-emerald-50 text-emerald-700 dark:bg-mint-900/30 dark:text-mint-400"
         : booking.status === "cancelled"
           ? "bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-400"
-          : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400";
+          : "bg-zinc-100 text-zinc-600 dark:bg-night-800 dark:text-night-400";
   const exId = getExperienceId(booking);
   const canCancel = booking.status === "upcoming";
   const suspended = isExperienceSuspended(booking);
@@ -583,7 +575,7 @@ function BookingCard({
           onClose={() => setShowCancel(false)}
         />
       )}
-      <li className="flex flex-col gap-3 p-3.5 sm:p-4 bg-surface-container-low dark:bg-zinc-800 rounded-xl sm:rounded-xl border border-outline-variant/10 dark:border-zinc-700/60 hover:border-outline-variant/25 transition-colors shadow-sm">
+      <li className="flex flex-col gap-3 p-3.5 sm:p-4 bg-surface-container-low dark:bg-night-800 rounded-xl sm:rounded-xl border border-outline-variant/10 dark:border-night-700/60 hover:border-outline-variant/25 transition-colors shadow-sm">
         {showSuspensionNotice && (
           <div className="w-full flex items-start gap-2 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
@@ -630,15 +622,15 @@ function BookingCard({
             to={`/experiences/${exId}`}
             className="flex flex-1 min-w-0 items-center gap-4 group"
           >
-            <div className="w-10 h-10 rounded-xl bg-primary/10 dark:bg-primary/20 flex items-center justify-center shrink-0">
-              <BookOpen className="h-4 w-4 text-primary dark:text-green-400" />
+            <div className="w-10 h-10 rounded-xl bg-primary/10 dark:bg-mint-400/15 flex items-center justify-center shrink-0">
+              <BookOpen className="h-4 w-4 text-primary dark:text-mint-400" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-on-surface dark:text-white truncate group-hover:text-primary transition-colors">
+              <p className="text-sm font-semibold text-on-surface dark:text-night-100 truncate group-hover:text-primary transition-colors">
                 {experienceTitle(booking)}
               </p>
-              <p className="text-xs text-on-surface-variant dark:text-zinc-400">
-                {formatDate(booking.experienceDate ?? booking.createdAt)} ·{" "}
+              <p className="text-xs text-on-surface-variant dark:text-night-400">
+                {formatBookingWhen(booking)} ·{" "}
                 {booking.quantity} guest
                 {booking.quantity > 1 ? "s" : ""}
                 {booking.paid ? " · Paid" : ""}
@@ -652,17 +644,17 @@ function BookingCard({
               </span>
               {booking.status === "cancelled" &&
                 (booking.cancelledBy === "host" || booking.refundStatus) && (
-                  <span className="text-[10px] font-semibold text-on-surface-variant dark:text-zinc-400 text-right">
+                  <span className="text-[10px] font-semibold text-on-surface-variant dark:text-night-400 text-right">
                     {booking.cancelledBy === "host" ? "Cancelled by host · " : ""}
                     {refundStatusLabel(booking)}
                   </span>
                 )}
               {booking.status === "upcoming" && booking.cancellationPolicy && (
-                <span className="text-[10px] text-on-surface-variant dark:text-zinc-400 text-right">
+                <span className="text-[10px] text-on-surface-variant dark:text-night-400 text-right">
                   {cutoffLabel(booking.freeCancelUntil ?? null)}
                 </span>
               )}
-              <span className="text-xs font-bold text-primary dark:text-green-400">
+              <span className="text-xs font-bold text-primary dark:text-mint-400">
                 ETB{" "}
                 {typeof booking.price === "number"
                   ? booking.price.toLocaleString()
@@ -675,7 +667,7 @@ function BookingCard({
               <button
                 type="button"
                 onClick={() => onViewInvoice?.(booking._id)}
-                className="flex items-center justify-center gap-1.5 min-h-11 text-xs font-semibold text-zinc-700 dark:text-zinc-200 border border-outline-variant/30 dark:border-zinc-700 px-3 py-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                className="flex items-center justify-center gap-1.5 min-h-11 text-xs font-semibold text-zinc-700 dark:text-night-200 border border-outline-variant/30 dark:border-night-700 px-3 py-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-night-800 transition-colors cursor-pointer"
                 title="View Official Ethiopian Tax Receipt & Invoice"
               >
                 <FileText className="h-3.5 w-3.5 text-primary shrink-0" />
@@ -742,12 +734,12 @@ export default function MyBookings() {
   const { upcoming, past } = partitionBookings(bookings);
 
   return (
-    <div className="min-h-screen bg-[#faf9f5] text-[#292d25] dark:bg-[#171d1a] dark:text-white">
+    <div className="min-h-screen bg-background text-foreground">
       <Navbar />
-      <main className="mx-auto max-w-5xl px-4 pb-20 pt-[calc(var(--header-stack)+1.5rem)] sm:px-6 lg:px-8">
+      <main className="mx-auto max-w-7xl px-4 pb-16 pt-[calc(var(--header-stack)+1.5rem)] sm:px-6 lg:px-8">
         <Link
           to="/profile"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#59624e] hover:text-[#a94e2e] mb-5 min-h-11 -ml-1 px-1 rounded-lg dark:text-zinc-300"
+          className="mb-5 -ml-1 inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm font-semibold text-on-surface-variant transition-colors hover:text-primary"
         >
           <ArrowLeft className="h-4 w-4 shrink-0" />
           Back to profile
@@ -778,74 +770,59 @@ export default function MyBookings() {
           </div>
         )}
 
-        <div className="rounded-[1.4rem] border border-[#e3e1d5] bg-white p-4 shadow-[0_12px_32px_rgba(49,53,38,0.06)] dark:border-white/10 dark:bg-[#202623] sm:p-7">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between mb-5 sm:mb-6">
-            <div className="min-w-0">
-              <h1 className="font-headline font-extrabold text-2xl sm:text-3xl text-primary tracking-tight">
-                My Bookings
-              </h1>
-              <p className="text-on-surface-variant text-sm mt-1.5 leading-snug">
-                {total === 0
-                  ? "You have no bookings yet."
-                  : `You have ${total} booking${total === 1 ? "" : "s"}.`}
-                {total > 0 && loadedCount < total && (
-                  <span className="block text-[11px] mt-2 opacity-90 leading-relaxed">
-                    Showing {loadedCount} of {total} — tap &quot;Load more&quot;
-                    for older bookings.
-                  </span>
-                )}
-              </p>
-            </div>
-            <Link
-              to="/experiences"
-              className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full border border-[#d8d7c9] bg-transparent px-5 py-3 sm:py-2 text-sm font-bold text-primary hover:border-primary hover:bg-[#f5f4ee] dark:border-white/20 dark:hover:bg-white/10 transition-colors min-h-11 sm:min-h-0 w-full sm:w-auto text-center"
-            >
-              <Compass className="h-4 w-4 shrink-0 opacity-80" />
-              Browse experiences
-            </Link>
+        <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <h1 className="font-headline text-3xl font-extrabold tracking-tight text-primary sm:text-4xl">
+              My Bookings
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">
+              {total === 0
+                ? "You have no bookings yet."
+                : `You have ${total} booking${total === 1 ? "" : "s"}.`}
+              {total > 0 && loadedCount < total && (
+                <span className="mt-1 block text-xs leading-relaxed">
+                  Showing {loadedCount} of {total} — choose &quot;Load more&quot;
+                  for older bookings.
+                </span>
+              )}
+            </p>
           </div>
+          <Link
+            to="/experiences"
+            className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-outline-variant/40 bg-card px-5 py-3 text-sm font-bold text-primary transition-colors hover:border-primary hover:bg-surface-container sm:w-auto"
+          >
+            <Compass className="h-4 w-4 shrink-0 opacity-80" />
+            Browse experiences
+          </Link>
+        </header>
 
-          {bookings.length > 0 && (
-            <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-5 sm:mb-6">
-              {(
-                [
-                  [
-                    "Upcoming",
-                    upcoming.length,
-                    "text-sky-600 dark:text-sky-400",
-                    "bg-sky-50 dark:bg-sky-900/25 border-sky-200/50 dark:border-sky-800/40",
-                  ],
-                  [
-                    "Past",
-                    past.length,
-                    "text-zinc-700 dark:text-zinc-200",
-                    "bg-zinc-100 dark:bg-zinc-800/80 border-zinc-200/60 dark:border-zinc-600/50",
-                  ],
-                  [
-                    "Total",
-                    total,
-                    "text-primary dark:text-green-400",
-                    "bg-primary/5 dark:bg-primary/15 border-primary/15 dark:border-primary/25",
-                  ],
-                ] as const
-              ).map(([label, value, color, bg]) => (
-                <div
-                  key={label}
-                  className={`${bg} rounded-xl sm:rounded-2xl px-2 py-2.5 sm:p-3 text-center border shadow-sm`}
+        {bookings.length > 0 && (
+          <div className="mb-8 grid grid-cols-3 gap-2 sm:gap-3">
+            {(
+              [
+                ["Upcoming", upcoming.length, "text-primary dark:text-mint-400"],
+                ["Past", past.length, "text-zinc-700 dark:text-night-200"],
+                ["Total", total, "text-primary dark:text-mint-400"],
+              ] as const
+            ).map(([label, value, color]) => (
+              <div
+                key={label}
+                className="rounded-xl border border-outline-variant/10 bg-card p-3 shadow-sm dark:border-night-800 sm:p-4"
+              >
+                <p
+                  className={`font-headline text-2xl font-extrabold tabular-nums ${color}`}
                 >
-                  <p
-                    className={`text-lg sm:text-xl font-headline font-black tabular-nums ${color}`}
-                  >
-                    {value}
-                  </p>
-                  <p className="text-[9px] sm:text-[10px] text-on-surface-variant font-bold uppercase tracking-wide mt-1 leading-tight">
-                    {label}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
+                  {value}
+                </p>
+                <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
+                  {label}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
 
+        <section className="overflow-hidden rounded-2xl border border-outline-variant/10 bg-card shadow-sm dark:border-night-700">
           {isLoading && (
             <div className="flex justify-center py-16 text-on-surface-variant">
               <Loader2 className="h-8 w-8 animate-spin" />
@@ -860,10 +837,10 @@ export default function MyBookings() {
 
           {!isLoading && !isError && bookings.length === 0 && (
             <div className="text-center py-14 sm:py-12 px-2 text-on-surface-variant">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/8 dark:bg-primary/15">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/8 dark:bg-mint-400/10">
                 <BookOpen className="h-8 w-8 text-primary opacity-70" />
               </div>
-              <p className="font-headline font-bold text-base text-on-surface dark:text-white">
+              <p className="font-headline font-bold text-base text-on-surface dark:text-night-100">
                 No bookings yet
               </p>
               <p className="text-sm mt-2 max-w-xs mx-auto leading-relaxed">
@@ -874,14 +851,14 @@ export default function MyBookings() {
           )}
 
           {!isLoading && !isError && bookings.length > 0 && (
-            <Tabs defaultValue="upcoming" className="w-full">
+            <Tabs defaultValue="upcoming" className="w-full p-4 sm:p-6">
               <TabsList
-                className="grid h-auto w-full grid-cols-2 gap-1 rounded-2xl border border-outline-variant/20 bg-surface-container-low/90 p-1 shadow-inner dark:border-zinc-600/50 dark:bg-zinc-900/60"
+                className="grid h-auto w-full grid-cols-2 gap-1 rounded-2xl border border-outline-variant/20 bg-surface-container-low/90 p-1 shadow-inner dark:border-night-600/50 dark:bg-night-900/60"
                 aria-label="Booking timeframe"
               >
                 <TabsTrigger
                   value="upcoming"
-                  className="touch-manipulation relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-2.5 text-muted-foreground transition-all duration-200 data-[state=active]:bg-white data-[state=active]:text-sky-700 data-[state=active]:shadow-md dark:data-[state=active]:bg-zinc-700 dark:data-[state=active]:text-sky-300 sm:min-h-[48px] sm:flex-row sm:gap-2 sm:py-3"
+                  className="touch-manipulation relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-2.5 text-muted-foreground transition-all duration-200 data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-md dark:data-[state=active]:bg-night-700 dark:data-[state=active]:text-mint-400 sm:min-h-[48px] sm:flex-row sm:gap-2 sm:py-3"
                 >
                   <CalendarDays
                     className="h-5 w-5 shrink-0 opacity-90 sm:h-4 sm:w-4"
@@ -890,13 +867,13 @@ export default function MyBookings() {
                   <span className="font-headline text-[13px] font-bold leading-tight sm:text-sm">
                     Upcoming
                   </span>
-                  <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold tabular-nums text-sky-700 dark:text-sky-300 data-[state=active]:bg-sky-500/25 dark:data-[state=active]:bg-sky-400/20">
+                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold tabular-nums text-primary dark:bg-mint-400/15 dark:text-mint-400">
                     {upcoming.length}
                   </span>
                 </TabsTrigger>
                 <TabsTrigger
                   value="past"
-                  className="touch-manipulation relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-2.5 text-muted-foreground transition-all duration-200 data-[state=active]:bg-white data-[state=active]:text-zinc-900 data-[state=active]:shadow-md dark:data-[state=active]:bg-zinc-700 dark:data-[state=active]:text-zinc-100 sm:min-h-[48px] sm:flex-row sm:gap-2 sm:py-3"
+                  className="touch-manipulation relative flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-2.5 text-muted-foreground transition-all duration-200 data-[state=active]:bg-white data-[state=active]:text-zinc-900 data-[state=active]:shadow-md dark:data-[state=active]:bg-night-700 dark:data-[state=active]:text-night-100 sm:min-h-[48px] sm:flex-row sm:gap-2 sm:py-3"
                 >
                   <History
                     className="h-5 w-5 shrink-0 opacity-90 sm:h-4 sm:w-4"
@@ -905,7 +882,7 @@ export default function MyBookings() {
                   <span className="font-headline text-[13px] font-bold leading-tight sm:text-sm">
                     Past
                   </span>
-                  <span className="rounded-full bg-zinc-500/10 px-2 py-0.5 text-[11px] font-bold tabular-nums text-zinc-600 dark:text-zinc-300 data-[state=active]:bg-zinc-500/15 dark:data-[state=active]:bg-zinc-500/25">
+                  <span className="rounded-full bg-zinc-500/10 px-2 py-0.5 text-[11px] font-bold tabular-nums text-zinc-600 dark:text-night-300 data-[state=active]:bg-zinc-500/15 dark:data-[state=active]:bg-night-500/25">
                     {past.length}
                   </span>
                 </TabsTrigger>
@@ -915,9 +892,9 @@ export default function MyBookings() {
                 className="mt-4 outline-none sm:mt-5"
               >
                 {upcoming.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-outline-variant/35 bg-surface-container-low/40 px-4 py-12 text-center dark:border-zinc-600/40 dark:bg-zinc-900/30">
-                    <CalendarDays className="mx-auto mb-3 h-10 w-10 text-sky-500/70 dark:text-sky-400/70" />
-                    <p className="font-headline text-sm font-bold text-on-surface dark:text-white">
+                  <div className="rounded-2xl border border-dashed border-outline-variant/35 bg-surface-container-low/40 px-4 py-12 text-center dark:border-night-600/40 dark:bg-night-900/30">
+                    <CalendarDays className="mx-auto mb-3 h-10 w-10 text-primary/70 dark:text-mint-400/70" />
+                    <p className="font-headline text-sm font-bold text-on-surface dark:text-night-100">
                       Nothing upcoming
                     </p>
                     <p className="mt-1.5 text-xs text-on-surface-variant max-w-[260px] mx-auto leading-relaxed">
@@ -941,9 +918,9 @@ export default function MyBookings() {
               </TabsContent>
               <TabsContent value="past" className="mt-4 outline-none sm:mt-5">
                 {past.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-outline-variant/35 bg-surface-container-low/40 px-4 py-12 text-center dark:border-zinc-600/40 dark:bg-zinc-900/30">
-                    <History className="mx-auto mb-3 h-10 w-10 text-zinc-400 dark:text-zinc-500" />
-                    <p className="font-headline text-sm font-bold text-on-surface dark:text-white">
+                  <div className="rounded-2xl border border-dashed border-outline-variant/35 bg-surface-container-low/40 px-4 py-12 text-center dark:border-night-600/40 dark:bg-night-900/30">
+                    <History className="mx-auto mb-3 h-10 w-10 text-zinc-400 dark:text-night-500" />
+                    <p className="font-headline text-sm font-bold text-on-surface dark:text-night-100">
                       No past bookings yet
                     </p>
                     <p className="mt-1.5 text-xs text-on-surface-variant max-w-[260px] mx-auto leading-relaxed">
@@ -993,12 +970,12 @@ export default function MyBookings() {
             !isError &&
             bookings.length > 0 &&
             user?.role === "user" && (
-              <p className="text-[11px] text-on-surface-variant mt-6 leading-relaxed border-t border-outline-variant/10 pt-4">
+              <p className="mx-4 mb-4 mt-0 border-t border-outline-variant/20 pt-4 text-xs leading-relaxed text-on-surface-variant sm:mx-6 sm:mb-6">
                 After your experience, you can leave a review within{" "}
                 {REVIEW_WINDOW_DAYS} days from this page.
               </p>
             )}
-        </div>
+        </section>
       </main>
 
       <TaxInvoiceModal

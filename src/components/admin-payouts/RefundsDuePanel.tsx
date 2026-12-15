@@ -31,7 +31,7 @@ export function RefundsDuePanel() {
   const incidents = data?.data.incidents ?? [];
 
   return (
-    <section className="bg-white dark:bg-zinc-900 rounded-2xl border border-outline-variant/15 dark:border-zinc-700 p-6">
+    <section className="bg-white dark:bg-night-900 rounded-2xl border border-outline-variant/15 dark:border-night-700 p-6">
       <div className="flex items-center justify-between mb-4">
         <div>
           <h2 className="font-headline font-extrabold text-lg text-primary flex items-center gap-2">
@@ -51,11 +51,11 @@ export function RefundsDuePanel() {
       )}
 
       {incidents.length > 0 && (
-        <ul className="divide-y divide-outline-variant/10 dark:divide-zinc-800">
+        <ul className="divide-y divide-outline-variant/10 dark:divide-night-800">
           {incidents.map((i) => (
             <li key={i._id} className="py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-on-surface dark:text-white truncate">
+                <p className="text-sm font-bold text-on-surface dark:text-night-100 truncate">
                   {i.user?.name ?? "Guest"} · ETB {(i.paidAmount ?? 0).toLocaleString()}
                 </p>
                 <p className="text-xs text-on-surface-variant truncate">
@@ -112,7 +112,7 @@ function MarkRefundedDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-2xl shadow-2xl border border-outline-variant/20 dark:border-zinc-700 p-6 outline-none"
+        className="bg-white dark:bg-night-900 w-full max-w-md rounded-2xl shadow-2xl border border-outline-variant/20 dark:border-night-700 p-6 outline-none"
       >
         <div className="flex items-start justify-between mb-2">
           <h3 id={titleId} className="font-headline font-extrabold text-lg text-primary">
@@ -140,7 +140,7 @@ function MarkRefundedDialog({
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="e.g. RF-20261128-0001"
-          className="w-full bg-surface-container-low dark:bg-zinc-800 border border-outline-variant/30 rounded-xl px-3 py-2.5 text-sm mb-4"
+          className="w-full bg-surface-container-low dark:bg-night-800 border border-outline-variant/30 rounded-xl px-3 py-2.5 text-sm mb-4"
         />
         <button
           type="button"

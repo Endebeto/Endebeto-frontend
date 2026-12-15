@@ -13,7 +13,6 @@ import { getFriendlyErrorMessage } from "@/lib/errors";
 import { API_BASE_URL } from "@/lib/config";
 import { resolveFrom, saveOAuthRedirect } from "@/lib/redirect";
 import { BrandLogo } from "@/components/BrandLogo";
-import Navbar from "@/components/Navbar";
 
 const Login = () => {
   const { login, isAuthenticated } = useAuth();
@@ -80,7 +79,6 @@ const Login = () => {
 
   return (
     <>
-      <Navbar revealOnHover />
       <div className="grid min-h-dvh lg:grid-cols-2">
       {/* ── Side image (left on desktop) ── */}
       <div className="relative hidden min-h-dvh lg:block">
@@ -100,7 +98,7 @@ const Login = () => {
       </div>
 
       {/* ── Form (right on desktop) ── */}
-      <div className="flex min-h-dvh flex-col items-center justify-center bg-background px-6 pb-4 pt-[calc(var(--header-stack,52px)+1rem)] lg:px-16 lg:py-6">
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-background px-6 pb-4 pt-8 lg:px-16 lg:py-6">
         <div className="flex flex-col items-center text-center">
           <BrandLogo variant="horizontal" className="justify-center" />
         </div>
@@ -134,7 +132,7 @@ const Login = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full text-sm border border-outline-variant/50 rounded-xl px-3 py-2.5 bg-white dark:bg-[#2d3133] focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
+                className="w-full text-sm border border-outline-variant/50 rounded-xl px-3 py-2.5 bg-white dark:bg-night-900 focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
               />
             </div>
 
@@ -161,7 +159,7 @@ const Login = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full text-sm border border-outline-variant/50 rounded-xl px-3 py-2.5 pr-10 bg-white dark:bg-[#2d3133] focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
+                  className="w-full text-sm border border-outline-variant/50 rounded-xl px-3 py-2.5 pr-10 bg-white dark:bg-night-900 focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
                 />
                 <button
                   type="button"

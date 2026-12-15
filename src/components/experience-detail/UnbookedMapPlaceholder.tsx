@@ -32,7 +32,7 @@ export function UnbookedMapPlaceholder({
         />
       )}
       <div
-        className="absolute inset-0 bg-gradient-to-t from-background/88 via-background/40 to-transparent dark:from-zinc-950/92 dark:via-zinc-950/45"
+        className="absolute inset-0 bg-gradient-to-t from-background/88 via-background/40 to-transparent dark:from-night-950/92 dark:via-night-950/45"
         aria-hidden
       />
       <div className="absolute inset-0 flex flex-col items-center justify-center px-4 sm:px-6">

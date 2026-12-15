@@ -1,4 +1,5 @@
 import api from "@/lib/api";
+import { apiPath } from "@/lib/apiPath";
 
 /** GET /bookings/:id/cancel-preview (refund design). */
 export interface CancelPreview {
@@ -125,7 +126,7 @@ export interface VerifyPaymentResponse {
 export const bookingsService = {
   getCheckoutSession: (experienceId: string, qty = 1, slotId?: string) =>
     api.post<CheckoutSessionResponse>(
-      `/bookings/checkout-session/${experienceId}`,
+      apiPath`/bookings/checkout-session/${experienceId}`,
       { qty, ...(slotId ? { slotId } : {}) },
     ),
 
@@ -154,19 +155,19 @@ export const bookingsService = {
 
   cancelBooking: (bookingId: string) =>
     api.patch<{ status: string; message: string; data: { booking: Booking } }>(
-      `/bookings/${bookingId}/cancel`,
+      apiPath`/bookings/${bookingId}/cancel`,
     ),
 
   /** Refund design: what cancelling would mean in money, for the caller. */
   getCancelPreview: (bookingId: string) =>
     api.get<{ status: string; data: { preview: CancelPreview } }>(
-      `/bookings/${bookingId}/cancel-preview`,
+      apiPath`/bookings/${bookingId}/cancel-preview`,
     ),
 
   /** P2-4: host cancels a paid booking; the guest is refunded in full. */
   hostCancelBooking: (bookingId: string, reason: string) =>
     api.patch<{ status: string; message: string; data: { booking: Booking } }>(
-      `/bookings/${bookingId}/host-cancel`,
+      apiPath`/bookings/${bookingId}/host-cancel`,
       { reason },
     ),
 
@@ -175,7 +176,7 @@ export const bookingsService = {
     status: "unmarked" | "checked_in" | "no_show",
   ) =>
     api.patch<{ status: string; data: { data: Booking } }>(
-      `/bookings/${bookingId}/attendance`,
+      apiPath`/bookings/${bookingId}/attendance`,
       { status },
     ),
 
@@ -188,10 +189,10 @@ export const bookingsService = {
         maxGuests: number;
         nextOccurrenceAt?: string;
       };
-    }>(`/bookings/availability/${experienceId}`),
+    }>(apiPath`/bookings/availability/${experienceId}`),
 
   getInvoice: (bookingId: string, context?: "guest" | "host") =>
-    api.get<TaxInvoiceResponse>(`/bookings/${bookingId}/invoice`, {
+    api.get<TaxInvoiceResponse>(apiPath`/bookings/${bookingId}/invoice`, {
       params: context ? { context } : undefined,
     }),
 };

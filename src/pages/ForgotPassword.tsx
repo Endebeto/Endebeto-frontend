@@ -29,7 +29,7 @@ export default function ForgotPassword() {
     <div className="grid min-h-screen lg:grid-cols-2">
 
       {/* ── Form side ── */}
-      <div className="flex flex-col justify-center px-8 py-12 lg:px-16 bg-background dark:bg-zinc-950">
+      <div className="flex flex-col justify-center px-8 py-12 lg:px-16 bg-background dark:bg-night-950">
         <BrandLogo />
 
         <div className="mt-10 max-w-sm w-full">
@@ -38,32 +38,32 @@ export default function ForgotPassword() {
             <>
               <Link
                 to="/login"
-                className="inline-flex items-center gap-1.5 text-xs text-on-surface-variant dark:text-zinc-400 hover:text-primary dark:hover:text-green-400 mb-8 transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs text-on-surface-variant dark:text-night-400 hover:text-primary dark:hover:text-mint-400 mb-8 transition-colors"
               >
                 <ArrowLeft className="h-3.5 w-3.5" /> Back to login
               </Link>
 
-              <h1 className="font-headline font-extrabold text-2xl text-primary dark:text-green-400 mb-1">
+              <h1 className="font-headline font-extrabold text-2xl text-primary dark:text-mint-400 mb-1">
                 Forgot your password?
               </h1>
-              <p className="text-on-surface-variant dark:text-zinc-400 text-sm mb-8 leading-relaxed">
+              <p className="text-on-surface-variant dark:text-night-400 text-sm mb-8 leading-relaxed">
                 No worries — enter your email address and we'll send you a link to reset your password.
               </p>
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-on-surface dark:text-white mb-1.5">
+                  <label className="block text-xs font-semibold text-on-surface dark:text-night-100 mb-1.5">
                     Email Address
                   </label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-on-surface-variant dark:text-zinc-400" />
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-on-surface-variant dark:text-night-400" />
                     <input
                       type="email"
                       required
                       placeholder="you@example.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full pl-10 pr-4 py-3 bg-surface-container-low dark:bg-zinc-800 border border-outline-variant/30 dark:border-zinc-600 rounded-xl text-sm text-on-surface dark:text-white placeholder:text-on-surface-variant/50 dark:placeholder:text-zinc-500 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                      className="w-full pl-10 pr-4 py-3 bg-surface-container-low dark:bg-night-800 border border-outline-variant/30 dark:border-night-600 rounded-xl text-sm text-on-surface dark:text-night-100 placeholder:text-on-surface-variant/50 dark:placeholder:text-night-500 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                     />
                   </div>
                 </div>
@@ -81,9 +81,9 @@ export default function ForgotPassword() {
                 </button>
               </form>
 
-              <p className="text-center text-xs text-on-surface-variant dark:text-zinc-500 mt-6">
+              <p className="text-center text-xs text-on-surface-variant dark:text-night-500 mt-6">
                 Remembered it?{" "}
-                <Link to="/login" className="font-semibold text-primary dark:text-green-400 hover:underline">
+                <Link to="/login" className="font-semibold text-primary dark:text-mint-400 hover:underline">
                   Sign in
                 </Link>
               </p>
@@ -91,21 +91,21 @@ export default function ForgotPassword() {
           ) : (
             /* ── Success state ── */
             <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-secondary-container/50 dark:bg-emerald-900/40 flex items-center justify-center mx-auto mb-5">
-                <CheckCircle2 className="h-8 w-8 text-primary dark:text-green-400" />
+              <div className="w-16 h-16 rounded-full bg-secondary-container/50 dark:bg-mint-900/40 flex items-center justify-center mx-auto mb-5">
+                <CheckCircle2 className="h-8 w-8 text-primary dark:text-mint-400" />
               </div>
-              <h2 className="font-headline font-extrabold text-xl text-primary dark:text-green-400 mb-2">
+              <h2 className="font-headline font-extrabold text-xl text-primary dark:text-mint-400 mb-2">
                 Check your inbox
               </h2>
-              <p className="text-sm text-on-surface-variant dark:text-zinc-400 leading-relaxed mb-2">
+              <p className="text-sm text-on-surface-variant dark:text-night-400 leading-relaxed mb-2">
                 We sent a password reset link to
               </p>
-              <p className="font-semibold text-on-surface dark:text-white text-sm mb-6 break-all">{email}</p>
-              <p className="text-xs text-on-surface-variant dark:text-zinc-500 mb-8 leading-relaxed">
+              <p className="font-semibold text-on-surface dark:text-night-100 text-sm mb-6 break-all">{email}</p>
+              <p className="text-xs text-on-surface-variant dark:text-night-500 mb-8 leading-relaxed">
                 Didn't receive it? Check your spam folder, or{" "}
                 <button
                   onClick={() => setSent(false)}
-                  className="font-semibold text-primary dark:text-green-400 hover:underline"
+                  className="font-semibold text-primary dark:text-mint-400 hover:underline"
                 >
                   try a different email
                 </button>
@@ -113,7 +113,7 @@ export default function ForgotPassword() {
               </p>
               <Link
                 to="/login"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-primary dark:text-green-400 hover:underline underline-offset-4"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-primary dark:text-mint-400 hover:underline underline-offset-4"
               >
                 <ArrowLeft className="h-4 w-4" /> Back to login
               </Link>

@@ -20,6 +20,7 @@ import {
   type AdminBooking,
   type AdminBookingStatus,
 } from "@/services/admin.service";
+import { formatSessionDateTime } from "@/lib/sessionTime";
 
 export function ExperienceBookingsSection({
   expId,
@@ -52,7 +53,7 @@ export function ExperienceBookingsSection({
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <p className="text-xs font-semibold text-on-surface-variant dark:text-zinc-400 uppercase tracking-wide">
+        <p className="text-xs font-semibold text-on-surface-variant dark:text-night-400 uppercase tracking-wide">
           Bookings {total > 0 && `(${total})`}
         </p>
         <Link
@@ -78,8 +79,8 @@ export function ExperienceBookingsSection({
               }}
               className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border transition-colors ${
                 active
-                  ? "bg-primary/10 dark:bg-primary/20 border-primary/30 dark:border-green-400/40 text-primary dark:text-green-400"
-                  : "border-outline-variant/30 dark:border-zinc-600 text-on-surface-variant dark:text-zinc-400 hover:text-on-surface dark:hover:text-white"
+                  ? "bg-primary/10 dark:bg-mint-400/15 border-primary/30 dark:border-mint-400/40 text-primary dark:text-mint-400"
+                  : "border-outline-variant/30 dark:border-night-600 text-on-surface-variant dark:text-night-400 hover:text-on-surface dark:hover:text-night-50"
               }`}
             >
               {f.label}
@@ -97,7 +98,7 @@ export function ExperienceBookingsSection({
           <AlertCircle className="h-4 w-4" /> Failed to load bookings.
         </div>
       ) : bookings.length === 0 ? (
-        <div className="text-center py-8 text-xs text-on-surface-variant dark:text-zinc-400">
+        <div className="text-center py-8 text-xs text-on-surface-variant dark:text-night-400">
           No {filter === "all" ? "" : filter} bookings for this experience.
         </div>
       ) : (
@@ -105,16 +106,17 @@ export function ExperienceBookingsSection({
           {bookings.map((b) => {
             const amount = b.price ?? 0;
             const dateStr = b.experienceDate
-              ? new Date(b.experienceDate).toLocaleDateString()
+              ? formatSessionDateTime(b.experienceDate)
               : "—";
             return (
               <div
                 key={b._id}
-                className="bg-white dark:bg-zinc-900 rounded-lg border border-outline-variant/15 dark:border-zinc-700 px-3 py-2 flex items-center gap-2 text-xs"
+                className="bg-white dark:bg-night-900 rounded-lg border border-outline-variant/15 dark:border-night-700 px-3 py-2 flex items-center gap-2 text-xs"
               >
                 <div className="flex items-center gap-2 min-w-0 flex-1">
                   {b.user?.photo ? (
                     <img
+                      loading="lazy"
                       src={b.user.photo}
                       alt={b.user.name}
                       className="w-7 h-7 rounded-full object-cover shrink-0"
@@ -129,29 +131,29 @@ export function ExperienceBookingsSection({
                     className="min-w-0 hover:underline flex flex-col group"
                     title="Inspect user in Admin Users"
                   >
-                    <p className="font-semibold text-on-surface dark:text-white truncate group-hover:text-primary transition-colors">
+                    <p className="font-semibold text-on-surface dark:text-night-100 truncate group-hover:text-primary transition-colors">
                       {b.user?.name ?? "Deleted user"}
                     </p>
-                    <p className="text-[10px] text-on-surface-variant dark:text-zinc-400 truncate">
+                    <p className="text-[10px] text-on-surface-variant dark:text-night-400 truncate">
                       {b.user?.email ?? ""}
                     </p>
                   </Link>
                 </div>
                 <div className="shrink-0 text-right">
-                  <p className="text-on-surface dark:text-zinc-200">
+                  <p className="text-on-surface dark:text-night-200">
                     {dateStr}
                   </p>
-                  <p className="text-[10px] text-on-surface-variant dark:text-zinc-400">
+                  <p className="text-[10px] text-on-surface-variant dark:text-night-400">
                     Qty {b.quantity ?? 1}
                   </p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <p className="font-semibold text-on-surface dark:text-white">
+                  <p className="font-semibold text-on-surface dark:text-night-100">
                     {fmtEtb(amount)}
                   </p>
                   {b.txRef && (
                     <p
-                      className="text-[10px] font-mono text-on-surface-variant dark:text-zinc-500 truncate max-w-[100px]"
+                      className="text-[10px] font-mono text-on-surface-variant dark:text-night-500 truncate max-w-[100px]"
                       title={b.txRef}
                     >
                       {b.txRef}
@@ -170,12 +172,12 @@ export function ExperienceBookingsSection({
       )}
 
       {pages > 1 && (
-        <div className="flex items-center justify-between mt-3 text-xs text-on-surface-variant dark:text-zinc-400">
+        <div className="flex items-center justify-between mt-3 text-xs text-on-surface-variant dark:text-night-400">
           <button
             type="button"
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page <= 1 || isLoading}
-            className="flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/30 dark:border-zinc-600 disabled:opacity-40 hover:bg-surface dark:hover:bg-zinc-800"
+            className="flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/30 dark:border-night-600 disabled:opacity-40 hover:bg-surface dark:hover:bg-night-800"
           >
             <ChevronLeft className="h-3 w-3" /> Prev
           </button>
@@ -186,7 +188,7 @@ export function ExperienceBookingsSection({
             type="button"
             onClick={() => setPage((p) => Math.min(pages, p + 1))}
             disabled={page >= pages || isLoading}
-            className="flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/30 dark:border-zinc-600 disabled:opacity-40 hover:bg-surface dark:hover:bg-zinc-800"
+            className="flex items-center gap-1 px-2 py-1 rounded-lg border border-outline-variant/30 dark:border-night-600 disabled:opacity-40 hover:bg-surface dark:hover:bg-night-800"
           >
             Next <ChevronRight className="h-3 w-3" />
           </button>

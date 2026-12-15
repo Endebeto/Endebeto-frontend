@@ -35,7 +35,7 @@ export function DashboardHeaderBar({
               onClick={() => setCompare(opt.id)}
               className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wide transition-colors ${
                 compare === opt.id
-                  ? "bg-white dark:bg-[#3a4042] text-primary shadow-sm"
+                  ? "bg-white dark:bg-night-700 text-primary shadow-sm"
                   : "text-on-surface-variant hover:text-primary"
               }`}
             >
@@ -48,7 +48,7 @@ export function DashboardHeaderBar({
           onChange={(e) =>
             setMonths(Number(e.target.value) as 3 | 6 | 12 | 24)
           }
-          className="text-xs font-bold bg-white dark:bg-[#2d3133] border border-outline-variant/20 rounded-xl px-3 py-2 text-primary outline-none hover:border-primary/30 transition-colors"
+          className="text-xs font-bold bg-white dark:bg-night-900 border border-outline-variant/20 rounded-xl px-3 py-2 text-primary outline-none hover:border-primary/30 transition-colors"
         >
           <option value={3}>Last 3 months</option>
           <option value={6}>Last 6 months</option>

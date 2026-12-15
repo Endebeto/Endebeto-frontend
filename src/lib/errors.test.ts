@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AxiosError } from "axios";
-import { apiErrMessage, extractInactiveAccountForbiddenMessage, getFriendlyErrorMessage } from "./errors";
+import { extractInactiveAccountForbiddenMessage, getFriendlyErrorMessage } from "./errors";
 
 function axErr(
   status: number | undefined,
@@ -56,9 +56,6 @@ describe("getFriendlyErrorMessage", () => {
     expect(out.endsWith("…")).toBe(true);
   });
 
-  it("apiErrMessage delegates to getFriendlyErrorMessage", () => {
-    expect(apiErrMessage(axErr(422, { message: "Nope" }), "X")).toBe("Nope");
-  });
 });
 
 describe("extractInactiveAccountForbiddenMessage", () => {

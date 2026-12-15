@@ -15,7 +15,7 @@ export function PayoutSummaryCards({
 }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <div className="relative bg-white dark:bg-[#2d3133] p-6 rounded-2xl shadow-sm min-w-0 group">
+      <div className="relative bg-white dark:bg-night-900 p-6 rounded-2xl shadow-sm min-w-0 group">
         <div
           className="absolute -right-6 -top-6 w-32 h-32 rounded-full group-hover:scale-125 transition-transform duration-500"
           style={{ background: "rgba(0,82,52,0.12)" }}
@@ -36,7 +36,7 @@ export function PayoutSummaryCards({
         </p>
       </div>
 
-      <div className="relative bg-white dark:bg-[#2d3133] p-6 rounded-2xl shadow-sm min-w-0 group border-b-4 border-amber-300/60">
+      <div className="relative bg-white dark:bg-night-900 p-6 rounded-2xl shadow-sm min-w-0 group border-b-4 border-amber-300/60">
         <div
           className="absolute -right-6 -top-6 w-32 h-32 rounded-full group-hover:scale-125 transition-transform duration-500"
           style={{ background: "rgba(255,179,71,0.22)" }}
@@ -62,7 +62,7 @@ export function PayoutSummaryCards({
         </p>
       </div>
 
-      <div className="relative bg-white dark:bg-[#2d3133] p-6 rounded-2xl shadow-sm min-w-0 group">
+      <div className="relative bg-white dark:bg-night-900 p-6 rounded-2xl shadow-sm min-w-0 group">
         <div
           className="absolute -right-6 -top-6 w-32 h-32 rounded-full group-hover:scale-125 transition-transform duration-500"
           style={{ background: "rgba(186,26,26,0.12)" }}

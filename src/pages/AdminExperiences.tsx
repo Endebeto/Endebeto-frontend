@@ -71,7 +71,7 @@ export default function AdminExperiences() {
         />
 
         {selected && (
-          <div className="flex-1 bg-surface dark:bg-zinc-950 overflow-hidden flex flex-col">
+          <div className="flex-1 bg-surface dark:bg-night-950 overflow-hidden flex flex-col">
             <ExperienceDetailPanel
               exp={selected}
               tab={tab}

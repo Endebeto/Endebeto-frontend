@@ -34,7 +34,13 @@ import {
   type Experience,
 } from "@/services/experiences.service";
 import { HostScheduleManagerModal } from "@/components/host-schedule/HostScheduleManagerModal";
-import { normalizeApiList } from "@/lib/normalizeApiList";
+import { myExperiencesQuery } from "@/lib/hostExperiencesQuery";
+import {
+  formatSessionDateTime,
+  sessionInputToISO,
+  toSessionDateTimeInput,
+  SESSION_TIME_ZONE_LABEL,
+} from "@/lib/sessionTime";
 import { getFriendlyErrorMessage } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 
@@ -44,16 +50,11 @@ const isExpired = (exp: Experience) => {
   return new Date(exp.nextOccurrenceAt) < new Date();
 };
 
-const fmtDate = (iso?: string) => {
-  if (!iso) return "No date set";
-  return new Date(iso).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-};
+/** Session date and time in Addis Ababa, e.g. "Sat, 14 Dec 2026 · 09:00 EAT". */
+const fmtDate = (iso?: string) => (iso ? formatSessionDateTime(iso) : "No date set");
+
+const NO_EXPERIENCES: Experience[] = [];
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /* ─── types ──────────────────────────────────────────── */
 /** Host tabs: Live = approved with a future run; Expired = approved but past/unset run */
@@ -72,7 +73,7 @@ const statusCfg: Record<
   approved: {
     label: "Live",
     icon: CheckCircle2,
-    cls: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-green-400 dark:border-emerald-800",
+    cls: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-mint-900/30 dark:text-mint-400 dark:border-mint-800",
   },
   pending: {
     label: "Pending",
@@ -107,21 +108,21 @@ function RescheduleModal({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const minDateTime = (() => {
-    const d = new Date();
-    d.setDate(d.getDate() + 1);
-    const pad = (n: number) => String(n).padStart(2, "0");
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  })();
+  // U-H2: the picker shows and reads Addis Ababa wall time, not the browser's zone.
+  const minDateTime = toSessionDateTimeInput(Date.now() + DAY_MS);
 
   const submitReschedule = () => {
     if (!date) return;
-    const picked = new Date(date);
-    if (picked.getTime() < Date.now() + 24 * 60 * 60 * 1000) {
+    const pickedIso = sessionInputToISO(date);
+    if (!pickedIso) {
+      toast.error("Please pick a valid date and time.");
+      return;
+    }
+    if (new Date(pickedIso).getTime() < Date.now() + DAY_MS) {
       toast.error("New date must be at least 1 day from now.");
       return;
     }
-    mutation.mutate(picked.toISOString());
+    mutation.mutate(pickedIso);
   };
 
   const mutation = useMutation({
@@ -152,41 +153,48 @@ function RescheduleModal({
       <div
         ref={modalRef}
         tabIndex={-1}
-        className="relative z-10 my-auto w-full max-w-sm rounded-2xl border border-outline-variant/15 bg-white p-6 shadow-2xl dark:border-zinc-700 dark:bg-zinc-900 max-h-[min(90vh,560px)] overflow-y-auto outline-none"
+        className="relative z-10 my-auto w-full max-w-sm rounded-2xl border border-outline-variant/15 bg-white p-6 shadow-2xl dark:border-night-700 dark:bg-night-900 max-h-[min(90vh,560px)] overflow-y-auto outline-none"
       >
         <div className="flex items-center gap-3 mb-5">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 dark:bg-primary/20 flex items-center justify-center shrink-0">
-            <RefreshCw className="h-5 w-5 text-primary dark:text-green-400" />
+          <div className="w-10 h-10 rounded-xl bg-primary/10 dark:bg-mint-400/15 flex items-center justify-center shrink-0">
+            <RefreshCw className="h-5 w-5 text-primary dark:text-mint-400" />
           </div>
           <div className="min-w-0">
             <h3
               id="reschedule-modal-title"
-              className="font-headline font-bold text-on-surface dark:text-white"
+              className="font-headline font-bold text-on-surface dark:text-night-100"
             >
               Reschedule Experience
             </h3>
-            <p className="text-xs text-on-surface-variant dark:text-zinc-400 mt-0.5 line-clamp-2 break-words">
+            <p className="text-xs text-on-surface-variant dark:text-night-400 mt-0.5 line-clamp-2 break-words">
               {exp.title}
             </p>
           </div>
         </div>
 
-        <label className="block text-xs font-bold text-on-surface dark:text-white mb-2">
-          New Date &amp; Time
+        <label
+          htmlFor="reschedule-modal-date"
+          className="block text-xs font-bold text-on-surface dark:text-night-100 mb-2"
+        >
+          New Date &amp; Time{" "}
+          <span className="font-normal text-on-surface-variant dark:text-night-400">
+            (Addis Ababa time, {SESSION_TIME_ZONE_LABEL})
+          </span>
         </label>
         <input
+          id="reschedule-modal-date"
           type="datetime-local"
           min={minDateTime}
           value={date}
           onChange={(e) => setDate(e.target.value)}
-          className="w-full bg-white dark:bg-zinc-800 border border-outline-variant/40 dark:border-zinc-600 rounded-xl px-4 py-3 text-sm text-on-surface dark:text-white outline-none focus:ring-2 focus:ring-primary/20 transition-all mb-5"
+          className="w-full bg-white dark:bg-night-800 border border-outline-variant/40 dark:border-night-600 rounded-xl px-4 py-3 text-sm text-on-surface dark:text-night-100 outline-none focus:ring-2 focus:ring-primary/20 transition-all mb-5"
         />
 
         <div className="flex gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-2.5 rounded-xl border border-outline-variant/30 dark:border-zinc-600 text-sm font-semibold text-on-surface dark:text-white hover:bg-surface dark:hover:bg-zinc-800 transition-colors"
+            className="flex-1 py-2.5 rounded-xl border border-outline-variant/30 dark:border-night-600 text-sm font-semibold text-on-surface dark:text-night-100 hover:bg-surface dark:hover:bg-night-800 transition-colors"
           >
             Cancel
           </button>
@@ -216,6 +224,7 @@ function ActionMenu({
   onReschedule,
   onManageSchedule,
   onStop,
+  onResume,
   onDelete,
   hostListingLocked,
   hasUpcomingBookings,
@@ -224,6 +233,7 @@ function ActionMenu({
   onReschedule: (exp: Experience) => void;
   onManageSchedule: (exp: Experience) => void;
   onStop: (exp: Experience) => void;
+  onResume: (exp: Experience) => void;
   onDelete: (exp: Experience) => void;
   hostListingLocked: boolean;
   hasUpcomingBookings: boolean;
@@ -235,7 +245,7 @@ function ActionMenu({
     exp.status === "approved" && !exp.suspended && !expired;
   // Stop is only meaningful for approved listings that are currently scheduled (live).
   const canStop =
-    exp.status === "approved" && !!exp.nextOccurrenceAt && !expired;
+    exp.status === "approved" && !!exp.nextOccurrenceAt && !expired && !exp.paused;
   const scheduleLocked = hostListingLocked || hasUpcomingBookings;
   const scheduleLockTitle = hasUpcomingBookings
     ? "You can’t change the next date while guests have upcoming bookings for this run."
@@ -270,10 +280,10 @@ function ActionMenu({
           "flex items-center justify-center rounded-full min-h-[2.75rem] min-w-[2.75rem] p-2",
           /* Light frosted chip in both themes — reads reliably on varied cover photos */
           "bg-white/95 dark:bg-white/[0.94] backdrop-blur-md backdrop-saturate-150",
-          "text-zinc-900 dark:text-zinc-950",
+          "text-zinc-900 dark:text-night-950",
           "shadow-[0_2px_14px_rgba(0,0,0,0.18)] dark:shadow-[0_3px_24px_rgba(0,0,0,0.72),0_1px_0_rgba(255,255,255,0.35)_inset]",
           "ring-2 ring-black/[0.14] dark:ring-black/25",
-          "hover:bg-white hover:text-zinc-950 hover:ring-black/22 dark:hover:bg-white dark:hover:text-zinc-950 dark:hover:ring-black/30 dark:hover:shadow-[0_4px_28px_rgba(0,0,0,0.78)]",
+          "hover:bg-white hover:text-zinc-950 hover:ring-black/22 dark:hover:bg-white dark:hover:text-night-950 dark:hover:ring-black/30 dark:hover:shadow-[0_4px_28px_rgba(0,0,0,0.78)]",
           "transition-all duration-200 group-hover:scale-[1.06]",
           "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-white/95 dark:focus-visible:ring-offset-white",
           open &&
@@ -296,12 +306,12 @@ function ActionMenu({
           <div
             role="menu"
             aria-orientation="vertical"
-            className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-52 min-w-[13.5rem] bg-white dark:bg-zinc-800 rounded-xl shadow-xl border border-outline-variant/20 dark:border-zinc-700 overflow-hidden py-1"
+            className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-52 min-w-[13.5rem] bg-white dark:bg-night-800 rounded-xl shadow-xl border border-outline-variant/20 dark:border-night-700 overflow-hidden py-1"
           >
             {isPubliclyVisible && (
               <Link
                 to={`/experiences/${id}`}
-                className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-left whitespace-nowrap text-on-surface dark:text-white hover:bg-surface dark:hover:bg-zinc-700 transition-colors"
+                className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-left whitespace-nowrap text-on-surface dark:text-night-100 hover:bg-surface dark:hover:bg-night-700 transition-colors"
               >
                 <Eye className="h-3.5 w-3.5 shrink-0 text-on-surface-variant" />
                 <span>View Listing</span>
@@ -309,7 +319,7 @@ function ActionMenu({
             )}
             {hostListingLocked ? (
               <div
-                className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-left whitespace-nowrap text-on-surface-variant/50 dark:text-zinc-500 cursor-not-allowed"
+                className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-left whitespace-nowrap text-on-surface-variant/50 dark:text-night-500 cursor-not-allowed"
                 title="Editing is temporarily disabled for your account."
               >
                 <Pencil className="h-3.5 w-3.5 shrink-0" />
@@ -318,7 +328,7 @@ function ActionMenu({
             ) : (
               <Link
                 to={`/host/experiences/${id}/edit`}
-                className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-left whitespace-nowrap text-on-surface dark:text-white hover:bg-surface dark:hover:bg-zinc-700 transition-colors"
+                className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-left whitespace-nowrap text-on-surface dark:text-night-100 hover:bg-surface dark:hover:bg-night-700 transition-colors"
               >
                 <Pencil className="h-3.5 w-3.5 shrink-0 text-on-surface-variant" />
                 <span>Edit</span>
@@ -331,7 +341,7 @@ function ActionMenu({
                   onManageSchedule(exp);
                   setOpen(false);
                 }}
-                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-left whitespace-nowrap text-on-surface dark:text-white hover:bg-surface dark:hover:bg-zinc-700 transition-colors"
+                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-left whitespace-nowrap text-on-surface dark:text-night-100 hover:bg-surface dark:hover:bg-night-700 transition-colors"
               >
                 <CalendarDays className="h-3.5 w-3.5 shrink-0 text-on-surface-variant" />
                 <span>Manage Schedule</span>
@@ -346,7 +356,7 @@ function ActionMenu({
                   onReschedule(exp);
                   setOpen(false);
                 }}
-                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-left whitespace-nowrap text-on-surface dark:text-white hover:bg-surface dark:hover:bg-zinc-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-full flex items-center gap-2.5 px-4 py-2.5 text-sm text-left whitespace-nowrap text-on-surface dark:text-night-100 hover:bg-surface dark:hover:bg-night-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 title={scheduleLocked ? scheduleLockTitle : undefined}
               >
                 <Calendar className="h-3.5 w-3.5 shrink-0 text-on-surface-variant" />
@@ -355,7 +365,7 @@ function ActionMenu({
             )}
             {canStop && (
               <>
-                <div className="my-1 border-t border-outline-variant/20 dark:border-zinc-700" />
+                <div className="my-1 border-t border-outline-variant/20 dark:border-night-700" />
                 <button
                   type="button"
                   disabled={stopLocked}
@@ -372,9 +382,10 @@ function ActionMenu({
                 </button>
               </>
             )}
+            {exp.paused && exp.status === "approved" && <button type="button" onClick={() => { onResume(exp); setOpen(false); }} className="w-full px-4 py-2.5 text-left text-sm font-semibold text-primary hover:bg-surface">Resume</button>}
             {isExpiredOrStopped && (
               <>
-                <div className="my-1 border-t border-outline-variant/20 dark:border-zinc-700" />
+                <div className="my-1 border-t border-outline-variant/20 dark:border-night-700" />
                 <button
                   type="button"
                   disabled={deleteLocked}
@@ -430,34 +441,34 @@ function StopModal({
       <div
         ref={modalRef}
         tabIndex={-1}
-        className="relative z-10 my-auto w-full max-w-sm rounded-2xl border border-outline-variant/20 bg-white p-6 shadow-2xl dark:border-zinc-600 dark:bg-zinc-900 max-h-[min(90vh,520px)] overflow-y-auto outline-none"
+        className="relative z-10 my-auto w-full max-w-sm rounded-2xl border border-outline-variant/20 bg-white p-6 shadow-2xl dark:border-night-600 dark:bg-night-900 max-h-[min(90vh,520px)] overflow-y-auto outline-none"
       >
         <div className="flex items-center gap-3 mb-5">
           <div className="w-10 h-10 rounded-xl bg-destructive/15 dark:bg-destructive/25 flex items-center justify-center shrink-0 ring-1 ring-destructive/25">
             <Ban className="h-5 w-5 text-destructive" />
           </div>
           <div className="min-w-0">
-            <h3 className="font-headline font-bold text-on-surface dark:text-white">
+            <h3 className="font-headline font-bold text-on-surface dark:text-night-100">
               Stop this experience?
             </h3>
-            <p className="text-xs text-on-surface-variant dark:text-zinc-400 mt-0.5 line-clamp-2 break-words">
+            <p className="text-xs text-on-surface-variant dark:text-night-400 mt-0.5 line-clamp-2 break-words">
               {exp.title}
             </p>
           </div>
         </div>
 
-        <p className="text-sm text-on-surface-variant dark:text-zinc-300 leading-relaxed mb-6">
+        <p className="text-sm text-on-surface-variant dark:text-night-300 leading-relaxed mb-6">
           It will no longer accept bookings and will disappear from the public
           catalog. You can bring it back anytime by rescheduling. Reviews and
           booking history are preserved.
         </p>
 
-        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-stretch border-t border-outline-variant/15 dark:border-zinc-700 pt-5 -mx-6 px-6 -mb-6 pb-6 bg-surface-container-low/80 dark:bg-zinc-800/80 rounded-b-2xl">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-stretch border-t border-outline-variant/15 dark:border-night-700 pt-5 -mx-6 px-6 -mb-6 pb-6 bg-surface-container-low/80 dark:bg-night-800/80 rounded-b-2xl">
           <button
             type="button"
             onClick={onClose}
             disabled={isPending}
-            className="flex-1 min-h-[44px] py-2.5 rounded-xl border-2 border-outline-variant/35 dark:border-zinc-500 bg-white dark:bg-zinc-900 text-sm font-semibold text-on-surface dark:text-white hover:bg-surface dark:hover:bg-zinc-800 transition-colors disabled:opacity-50"
+            className="flex-1 min-h-[44px] py-2.5 rounded-xl border-2 border-outline-variant/35 dark:border-night-500 bg-white dark:bg-night-900 text-sm font-semibold text-on-surface dark:text-night-100 hover:bg-surface dark:hover:bg-night-800 transition-colors disabled:opacity-50"
           >
             Cancel
           </button>
@@ -465,7 +476,7 @@ function StopModal({
             type="button"
             onClick={onConfirm}
             disabled={isPending}
-            className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-destructive text-destructive-foreground text-sm font-bold shadow-md shadow-destructive/30 hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity flex items-center justify-center gap-2"
+            className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-destructive text-destructive-foreground text-sm font-bold shadow-md shadow-destructive/30 hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2 dark:focus-visible:ring-offset-night-900 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity flex items-center justify-center gap-2"
           >
             {isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -514,7 +525,7 @@ function DeleteExperienceModal({
       <div
         ref={modalRef}
         tabIndex={-1}
-        className="relative z-10 my-auto w-full max-w-sm rounded-2xl border border-outline-variant/20 bg-white p-6 shadow-2xl dark:border-zinc-600 dark:bg-zinc-900 max-h-[min(90vh,520px)] overflow-y-auto outline-none"
+        className="relative z-10 my-auto w-full max-w-sm rounded-2xl border border-outline-variant/20 bg-white p-6 shadow-2xl dark:border-night-600 dark:bg-night-900 max-h-[min(90vh,520px)] overflow-y-auto outline-none"
       >
         <div className="flex items-center gap-3 mb-5">
           <div className="w-10 h-10 rounded-xl bg-destructive/15 dark:bg-destructive/25 flex items-center justify-center shrink-0 ring-1 ring-destructive/25">
@@ -523,27 +534,26 @@ function DeleteExperienceModal({
           <div className="min-w-0">
             <h3
               id="delete-experience-modal-title"
-              className="font-headline font-bold text-on-surface dark:text-white"
+              className="font-headline font-bold text-on-surface dark:text-night-100"
             >
               Delete this experience?
             </h3>
-            <p className="text-xs text-on-surface-variant dark:text-zinc-400 mt-0.5 line-clamp-2 break-words">
+            <p className="text-xs text-on-surface-variant dark:text-night-400 mt-0.5 line-clamp-2 break-words">
               {exp.title}
             </p>
           </div>
         </div>
 
-        <p className="text-sm text-on-surface-variant dark:text-zinc-300 leading-relaxed mb-6">
-          This will permanently delete this experience listing, photos, and
-          associated details. This action cannot be undone.
+        <p className="text-sm text-on-surface-variant dark:text-night-300 leading-relaxed mb-6">
+          This removes the experience from Endebeto. Past bookings and invoices are kept.
         </p>
 
-        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-stretch border-t border-outline-variant/15 dark:border-zinc-700 pt-5 -mx-6 px-6 -mb-6 pb-6 bg-surface-container-low/80 dark:bg-zinc-800/80 rounded-b-2xl">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-stretch border-t border-outline-variant/15 dark:border-night-700 pt-5 -mx-6 px-6 -mb-6 pb-6 bg-surface-container-low/80 dark:bg-night-800/80 rounded-b-2xl">
           <button
             type="button"
             onClick={onClose}
             disabled={isPending}
-            className="flex-1 min-h-[44px] py-2.5 rounded-xl border-2 border-outline-variant/35 dark:border-zinc-500 bg-white dark:bg-zinc-900 text-sm font-semibold text-on-surface dark:text-white hover:bg-surface dark:hover:bg-zinc-800 transition-colors disabled:opacity-50"
+            className="flex-1 min-h-[44px] py-2.5 rounded-xl border-2 border-outline-variant/35 dark:border-night-500 bg-white dark:bg-night-900 text-sm font-semibold text-on-surface dark:text-night-100 hover:bg-surface dark:hover:bg-night-800 transition-colors disabled:opacity-50"
           >
             Cancel
           </button>
@@ -551,14 +561,14 @@ function DeleteExperienceModal({
             type="button"
             onClick={onConfirm}
             disabled={isPending}
-            className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-destructive text-destructive-foreground text-sm font-bold shadow-md shadow-destructive/30 hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-900 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity flex items-center justify-center gap-2"
+            className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-destructive text-destructive-foreground text-sm font-bold shadow-md shadow-destructive/30 hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2 dark:focus-visible:ring-offset-night-900 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity flex items-center justify-center gap-2"
           >
             {isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <Trash2 className="h-4 w-4 shrink-0" />
             )}
-            Delete permanently
+            Remove experience
           </button>
         </div>
       </div>
@@ -573,6 +583,7 @@ function ExpCard({
   onReschedule,
   onManageSchedule,
   onStop,
+  onResume,
   onDelete,
   hostListingLocked,
 }: {
@@ -580,10 +591,12 @@ function ExpCard({
   onReschedule: (e: Experience) => void;
   onManageSchedule: (e: Experience) => void;
   onStop: (e: Experience) => void;
+  onResume: (e: Experience) => void;
   onDelete: (e: Experience) => void;
   hostListingLocked: boolean;
 }) {
   const isSuspended = exp.status === "approved" && exp.suspended;
+  const isPaused = exp.status === "approved" && exp.paused;
   const expired = exp.status === "approved" && !exp.suspended && isExpired(exp);
   const hasUpcomingBookings = (exp.upcomingBookingsCount ?? 0) > 0;
   const s = statusCfg[exp.status ?? "pending"] ?? statusCfg.pending;
@@ -598,10 +611,10 @@ function ExpCard({
     : expired
       ? expiredBadgeCls
       : s.cls;
-  const badgeLabel = isSuspended ? "Suspended" : expired ? "Expired" : s.label;
+  const badgeLabel = isSuspended ? "Suspended" : isPaused ? "Stopped" : expired ? "Expired" : s.label;
 
   return (
-    <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-outline-variant/10 dark:border-zinc-700 shadow-sm overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group">
+    <div className="bg-white dark:bg-night-900 rounded-2xl border border-outline-variant/10 dark:border-night-700 shadow-sm overflow-hidden hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 group">
       {/*
         Top block must stack above the card body, or the ⋮ menu (absolute, extends below
         the image) is painted under the next sibling. Image alone uses overflow-hidden
@@ -609,10 +622,12 @@ function ExpCard({
         at the image / body line.
       */}
       <div className="relative z-20">
-        <div className="h-44 overflow-hidden rounded-t-2xl bg-surface-container dark:bg-zinc-800">
+        <div className="h-44 overflow-hidden rounded-t-2xl bg-surface-container dark:bg-night-800">
           <img
             src={exp.imageCover}
             alt={exp.title}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             onError={(e) => {
               (e.target as HTMLImageElement).src = "/imgs/image1.jpg";
@@ -631,6 +646,7 @@ function ExpCard({
             onReschedule={onReschedule}
             onManageSchedule={onManageSchedule}
             onStop={onStop}
+            onResume={onResume}
             onDelete={onDelete}
             hostListingLocked={hostListingLocked}
             hasUpcomingBookings={hasUpcomingBookings}
@@ -640,7 +656,7 @@ function ExpCard({
 
       {/* body — below the top block in paint order; keep z-0 so open menu stays on top */}
       <div className="relative z-0 p-5">
-        <h3 className="font-headline font-bold text-sm text-on-surface dark:text-white mb-2 leading-tight line-clamp-2">
+        <h3 className="font-headline font-bold text-sm text-on-surface dark:text-night-100 mb-2 leading-tight line-clamp-2">
           {exp.title}
         </h3>
 
@@ -652,15 +668,15 @@ function ExpCard({
         )}
 
         <div className="flex flex-wrap gap-x-3 gap-y-1 mb-3">
-          <span className="flex items-center gap-1 text-xs text-on-surface-variant dark:text-zinc-400">
+          <span className="flex items-center gap-1 text-xs text-on-surface-variant dark:text-night-400">
             <MapPin className="h-3 w-3" />
             {exp.location}
           </span>
-          <span className="flex items-center gap-1 text-xs text-on-surface-variant dark:text-zinc-400">
+          <span className="flex items-center gap-1 text-xs text-on-surface-variant dark:text-night-400">
             <Timer className="h-3 w-3" />
             {exp.duration}
           </span>
-          <span className="flex items-center gap-1 text-xs text-on-surface-variant dark:text-zinc-400">
+          <span className="flex items-center gap-1 text-xs text-on-surface-variant dark:text-night-400">
             <Users className="h-3 w-3" />
             Up to {exp.maxGuests}
           </span>
@@ -672,27 +688,27 @@ function ExpCard({
             {exp.ratingsQuantity > 0 ? (
               <>
                 <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                <span className="text-xs font-bold text-on-surface dark:text-white">
+                <span className="text-xs font-bold text-on-surface dark:text-night-100">
                   {exp.ratingsAverage}
                 </span>
-                <span className="text-xs text-on-surface-variant dark:text-zinc-500">
+                <span className="text-xs text-on-surface-variant dark:text-night-500">
                   ({exp.ratingsQuantity})
                 </span>
               </>
             ) : (
-              <span className="text-xs text-on-surface-variant dark:text-zinc-500">
+              <span className="text-xs text-on-surface-variant dark:text-night-500">
                 No reviews yet
               </span>
             )}
           </div>
-          <span className="text-sm font-headline font-bold text-primary dark:text-green-400">
+          <span className="text-sm font-headline font-bold text-primary dark:text-mint-400">
             ETB {exp.price.toLocaleString()}
           </span>
         </div>
 
         {/* next date / reschedule prompt */}
         {exp.status === "approved" && (
-          <div className="pt-3 border-t border-outline-variant/10 dark:border-zinc-700">
+          <div className="pt-3 border-t border-outline-variant/10 dark:border-night-700">
             {expired ? (
               <button
                 type="button"
@@ -716,10 +732,10 @@ function ExpCard({
               </button>
             ) : (
               <div>
-                <p className="text-xs text-on-surface-variant dark:text-zinc-400 flex items-center gap-1">
+                <p className="text-xs text-on-surface-variant dark:text-night-400 flex items-center gap-1">
                   <Calendar className="h-3 w-3" />
                   Next:{" "}
-                  <strong className="text-on-surface dark:text-white ml-1">
+                  <strong className="text-on-surface dark:text-night-100 ml-1">
                     {fmtDate(exp.nextOccurrenceAt)}
                   </strong>
                 </p>
@@ -733,11 +749,11 @@ function ExpCard({
               </div>
             )}
 
-            <div className="mt-2.5 pt-2 border-t border-outline-variant/10 dark:border-zinc-800">
+            <div className="mt-2.5 pt-2 border-t border-outline-variant/10 dark:border-night-800">
               <button
                 type="button"
                 onClick={() => onManageSchedule(exp)}
-                className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary dark:text-green-400 text-xs font-bold transition-colors"
+                className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary dark:text-mint-400 text-xs font-bold transition-colors"
               >
                 <CalendarDays className="h-3.5 w-3.5" />
                 Schedule &amp; Availability Slots
@@ -748,7 +764,7 @@ function ExpCard({
 
         {/* rejection reason */}
         {exp.status === "rejected" && (
-          <div className="mt-3 pt-3 border-t border-outline-variant/10 dark:border-zinc-700">
+          <div className="mt-3 pt-3 border-t border-outline-variant/10 dark:border-night-700">
             <p className="text-xs text-red-600 dark:text-red-400 leading-relaxed line-clamp-2">
               {(exp as Experience & { rejectionReason?: string })
                 .rejectionReason ?? "Rejected by editorial team."}
@@ -761,7 +777,7 @@ function ExpCard({
             ) : (
               <Link
                 to={`/host/experiences/${id}/edit`}
-                className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary dark:text-green-400 hover:underline"
+                className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary dark:text-mint-400 hover:underline"
               >
                 <Pencil className="h-3 w-3" /> Edit &amp; Resubmit
               </Link>
@@ -770,7 +786,7 @@ function ExpCard({
         )}
 
         {exp.status === "pending" && (
-          <div className="mt-3 pt-3 border-t border-outline-variant/10 dark:border-zinc-700">
+          <div className="mt-3 pt-3 border-t border-outline-variant/10 dark:border-night-700">
             <p className="text-xs text-amber-600 dark:text-amber-400">
               Under review — you'll be notified within 48 hours.
             </p>
@@ -796,12 +812,10 @@ export default function HostExperiences() {
   const [deleteExp, setDeleteExp] = useState<Experience | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const { data, isLoading, isError } = useQuery({
-    queryKey: hostQueryKeys.experiences.list(),
-    queryFn: () => experiencesService.getMyExperiences(),
-  });
+  // U-M9: every listing, not just the first page of 50.
+  const { data, isLoading, isError } = useQuery(myExperiencesQuery());
 
-  const exps: Experience[] = normalizeApiList<Experience>(data?.data).items;
+  const exps: Experience[] = data ?? NO_EXPERIENCES;
 
   useEffect(() => {
     const targetId = searchParams.get("scheduleExp");
@@ -836,6 +850,17 @@ export default function HostExperiences() {
     onError: (err: unknown) => {
       toast.error(getFriendlyErrorMessage(err, "Failed to stop experience."));
     },
+  });
+
+  const resumeMutation = useMutation({
+    mutationFn: (id: string) => experiencesService.resume(id),
+    onSuccess: async (res, id) => {
+      await Promise.all([queryClient.invalidateQueries({ queryKey: hostQueryKeys.experiences.all() }), queryClient.invalidateQueries({ queryKey: hostQueryKeys.dashboard() })]);
+      const target = exps.find((exp) => (exp._id ?? exp.id) === id);
+      if (res.data.data.needsSchedule && target) { setScheduleExp(target); toast.info("Add a session to start taking bookings again."); }
+      else toast.success("Experience resumed.");
+    },
+    onError: (err: unknown) => toast.error(getFriendlyErrorMessage(err, "Failed to resume experience.")),
   });
 
   const deleteMutation = useMutation({
@@ -943,10 +968,10 @@ export default function HostExperiences() {
         {/* ── Header ──────────────────────────────────── */}
         <div className="flex items-start justify-between mb-8 flex-wrap gap-4">
           <div>
-            <h1 className="text-3xl font-headline font-extrabold text-primary dark:text-green-400 tracking-tight">
+            <h1 className="text-3xl font-headline font-extrabold text-primary dark:text-mint-400 tracking-tight">
               My Experiences
             </h1>
-            <p className="text-on-surface-variant dark:text-zinc-400 mt-1">
+            <p className="text-on-surface-variant dark:text-night-400 mt-1">
               Manage and monitor all your hosted experiences.
             </p>
           </div>
@@ -973,7 +998,7 @@ export default function HostExperiences() {
             {
               label: "Total",
               value: counts.all,
-              color: "text-primary dark:text-green-400",
+              color: "text-primary dark:text-mint-400",
               c1: "rgba(0,82,52,0.12)",
               c2: "rgba(0,82,52,0.07)",
             },
@@ -982,7 +1007,7 @@ export default function HostExperiences() {
               value: exps.filter(
                 (e) => e.status === "approved" && !e.suspended && !isExpired(e),
               ).length,
-              color: "text-emerald-600 dark:text-green-400",
+              color: "text-emerald-600 dark:text-mint-400",
               c1: "rgba(5,150,105,0.15)",
               c2: "rgba(5,150,105,0.08)",
             },
@@ -1004,7 +1029,7 @@ export default function HostExperiences() {
           ].map((s) => (
             <div
               key={s.label}
-              className="relative bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-outline-variant/10 dark:border-zinc-700 shadow-sm overflow-hidden group"
+              className="relative bg-white dark:bg-night-900 rounded-2xl p-5 border border-outline-variant/10 dark:border-night-700 shadow-sm overflow-hidden group"
             >
               <div
                 className="absolute -right-6 -top-6 w-32 h-32 rounded-full group-hover:scale-125 transition-transform duration-500"
@@ -1019,7 +1044,7 @@ export default function HostExperiences() {
               >
                 {isLoading ? "—" : s.value}
               </p>
-              <p className="relative text-xs text-on-surface-variant dark:text-zinc-400 mt-0.5 font-medium">
+              <p className="relative text-xs text-on-surface-variant dark:text-night-400 mt-0.5 font-medium">
                 {s.label}
               </p>
             </div>
@@ -1028,23 +1053,23 @@ export default function HostExperiences() {
 
         {/* ── Filter bar ──────────────────────────────── */}
         <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
-          <div className="flex items-center gap-1 bg-surface-container-low dark:bg-zinc-800 rounded-xl p-1">
+          <div className="flex items-center gap-1 bg-surface-container-low dark:bg-night-800 rounded-xl p-1">
             {tabs.map((t) => (
               <button
                 key={t.key}
                 onClick={() => setTab(t.key)}
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
                   tab === t.key
-                    ? "bg-white dark:bg-zinc-700 text-primary dark:text-green-400 shadow-sm"
-                    : "text-on-surface-variant dark:text-zinc-400 hover:text-on-surface dark:hover:text-white"
+                    ? "bg-white dark:bg-night-700 text-primary dark:text-mint-400 shadow-sm"
+                    : "text-on-surface-variant dark:text-night-400 hover:text-on-surface dark:hover:text-night-50"
                 }`}
               >
                 {t.label}
                 <span
                   className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
                     tab === t.key
-                      ? "bg-primary/10 text-primary dark:bg-green-400/15 dark:text-green-400"
-                      : "bg-outline-variant/20 dark:bg-zinc-700 text-on-surface-variant dark:text-zinc-400"
+                      ? "bg-primary/10 text-primary dark:bg-mint-400/15 dark:text-mint-400"
+                      : "bg-outline-variant/20 dark:bg-night-700 text-on-surface-variant dark:text-night-400"
                   }`}
                 >
                   {counts[t.key]}
@@ -1054,13 +1079,13 @@ export default function HostExperiences() {
           </div>
 
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-on-surface-variant dark:text-zinc-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-on-surface-variant dark:text-night-400" />
             <input
               type="text"
               placeholder="Search experiences…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 pr-4 py-2.5 bg-white dark:bg-zinc-800 border border-outline-variant/30 dark:border-zinc-600 rounded-xl text-sm text-on-surface dark:text-white placeholder:text-on-surface-variant/50 dark:placeholder:text-zinc-500 outline-none focus:border-primary/40 focus:ring-2 focus:ring-primary/10 transition-all w-60"
+              className="pl-9 pr-4 py-2.5 bg-white dark:bg-night-800 border border-outline-variant/30 dark:border-night-600 rounded-xl text-sm text-on-surface dark:text-night-100 placeholder:text-on-surface-variant/50 dark:placeholder:text-night-500 outline-none focus:border-primary/40 focus:ring-2 focus:ring-primary/10 transition-all w-60"
             />
           </div>
         </div>
@@ -1068,27 +1093,27 @@ export default function HostExperiences() {
         {/* ── Body ──────────────────────────────────────── */}
         {isLoading ? (
           <div className="flex items-center justify-center py-24">
-            <Loader2 className="h-8 w-8 animate-spin text-primary dark:text-green-400" />
+            <Loader2 className="h-8 w-8 animate-spin text-primary dark:text-mint-400" />
           </div>
         ) : isError ? (
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <AlertCircle className="h-12 w-12 text-error mb-4" />
-            <p className="font-headline font-bold text-on-surface dark:text-white mb-1">
+            <p className="font-headline font-bold text-on-surface dark:text-night-100 mb-1">
               Failed to load experiences
             </p>
-            <p className="text-sm text-on-surface-variant dark:text-zinc-400">
+            <p className="text-sm text-on-surface-variant dark:text-night-400">
               Please refresh the page to try again.
             </p>
           </div>
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 text-center">
-            <div className="w-16 h-16 rounded-2xl bg-surface-container dark:bg-zinc-800 flex items-center justify-center mx-auto mb-4">
-              <SlidersHorizontal className="h-6 w-6 text-on-surface-variant dark:text-zinc-500" />
+            <div className="w-16 h-16 rounded-2xl bg-surface-container dark:bg-night-800 flex items-center justify-center mx-auto mb-4">
+              <SlidersHorizontal className="h-6 w-6 text-on-surface-variant dark:text-night-500" />
             </div>
-            <p className="font-headline font-bold text-on-surface dark:text-white mb-1">
+            <p className="font-headline font-bold text-on-surface dark:text-night-100 mb-1">
               No experiences found
             </p>
-            <p className="text-sm text-on-surface-variant dark:text-zinc-400 mb-6">
+            <p className="text-sm text-on-surface-variant dark:text-night-400 mb-6">
               {search
                 ? "Try a different search term."
                 : tab === "all"
@@ -1104,7 +1129,7 @@ export default function HostExperiences() {
             {!search &&
               tab !== "expired" &&
               (listingLocked ? (
-                <p className="text-xs text-on-surface-variant dark:text-zinc-500">
+                <p className="text-xs text-on-surface-variant dark:text-night-500">
                   New experiences can&apos;t be created while listing changes
                   are limited.
                 </p>
@@ -1126,6 +1151,7 @@ export default function HostExperiences() {
                 onReschedule={setReschedule}
                 onManageSchedule={setScheduleExp}
                 onStop={setStopExp}
+                onResume={(exp) => resumeMutation.mutate(exp._id ?? exp.id)}
                 onDelete={setDeleteExp}
                 hostListingLocked={listingLocked}
               />

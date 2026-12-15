@@ -123,16 +123,16 @@ export function WithdrawModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="withdraw-funds-title"
-        className="bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-outline-variant/20 dark:border-zinc-700 w-full max-w-md max-h-[90vh] flex flex-col outline-none"
+        className="bg-white dark:bg-night-900 rounded-2xl shadow-2xl border border-outline-variant/20 dark:border-night-700 w-full max-w-md max-h-[90vh] flex flex-col outline-none"
       >
-        <div className="flex items-center justify-between px-6 py-5 border-b border-outline-variant/10 dark:border-zinc-700 shrink-0">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-outline-variant/10 dark:border-night-700 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-[#ffddb8]/60 flex items-center justify-center">
               <ArrowDownToLine className="h-4 w-4 text-[#653e00]" />
             </div>
             <h3
               id="withdraw-funds-title"
-              className="font-headline font-bold text-base text-on-surface dark:text-white"
+              className="font-headline font-bold text-base text-on-surface dark:text-night-100"
             >
               Withdraw Funds
             </h3>
@@ -140,7 +140,7 @@ export function WithdrawModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full hover:bg-surface dark:hover:bg-zinc-800 text-on-surface-variant transition-colors"
+            className="p-1.5 rounded-full hover:bg-surface dark:hover:bg-night-800 text-on-surface-variant transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
@@ -149,13 +149,13 @@ export function WithdrawModal({
         <div className="overflow-y-auto flex-1 p-6 space-y-4">
           {noAccount ? (
             <div className="text-center py-6 space-y-3">
-              <div className="mx-auto w-10 h-10 rounded-full bg-surface-container-low dark:bg-zinc-800 flex items-center justify-center">
-                <Landmark className="h-5 w-5 text-on-surface-variant dark:text-zinc-400" />
+              <div className="mx-auto w-10 h-10 rounded-full bg-surface-container-low dark:bg-night-800 flex items-center justify-center">
+                <Landmark className="h-5 w-5 text-on-surface-variant dark:text-night-400" />
               </div>
-              <p className="text-sm font-semibold text-on-surface dark:text-white">
+              <p className="text-sm font-semibold text-on-surface dark:text-night-100">
                 Add a payout account first
               </p>
-              <p className="text-xs text-on-surface-variant dark:text-zinc-400">
+              <p className="text-xs text-on-surface-variant dark:text-night-400">
                 Save your bank details once and we&apos;ll use them for every
                 withdrawal.
               </p>
@@ -169,21 +169,21 @@ export function WithdrawModal({
             </div>
           ) : (
             <>
-          <div className="flex items-center justify-between p-3 bg-surface-container-low dark:bg-zinc-800 rounded-xl text-xs">
-            <span className="text-on-surface-variant dark:text-zinc-400">
+          <div className="flex items-center justify-between p-3 bg-surface-container-low dark:bg-night-800 rounded-xl text-xs">
+            <span className="text-on-surface-variant dark:text-night-400">
               Available to withdraw
             </span>
-            <span className="font-bold text-primary dark:text-green-400">
+            <span className="font-bold text-primary dark:text-mint-400">
               ETB {etb(availableETB * 100)}
             </span>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-on-surface dark:text-white mb-1.5">
+            <label className="block text-xs font-semibold text-on-surface dark:text-night-100 mb-1.5">
               Amount (ETB) <span className="text-error">*</span>
             </label>
             <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-on-surface-variant dark:text-zinc-400">
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-on-surface-variant dark:text-night-400">
                 ETB
               </span>
               <input
@@ -196,11 +196,11 @@ export function WithdrawModal({
                   setForm((p) => ({ ...p, amountETB: e.target.value }))
                 }
                 onBlur={() => touch("amountETB")}
-                className={`w-full pl-14 pr-4 py-3 rounded-xl border text-on-surface dark:text-white text-sm font-semibold outline-none focus:ring-2 transition-all bg-white dark:bg-zinc-800 ${
+                className={`w-full pl-14 pr-4 py-3 rounded-xl border text-on-surface dark:text-night-100 text-sm font-semibold outline-none focus:ring-2 transition-all bg-white dark:bg-night-800 ${
                   show("amountETB") &&
                   (noAmount || tooLow || tooHigh || overBalance)
                     ? "border-error focus:border-error focus:ring-error/20"
-                    : "border-outline-variant/40 dark:border-zinc-600 focus:border-primary focus:ring-primary/20"
+                    : "border-outline-variant/40 dark:border-night-600 focus:border-primary focus:ring-primary/20"
                 }`}
               />
             </div>
@@ -230,7 +230,7 @@ export function WithdrawModal({
             )}
             {!show("amountETB") ||
             (!noAmount && !tooLow && !tooHigh && !overBalance) ? (
-              <p className="text-[11px] text-on-surface-variant dark:text-zinc-500 mt-1">
+              <p className="text-[11px] text-on-surface-variant dark:text-night-500 mt-1">
                 Min: ETB 10 · Max: ETB 100,000
               </p>
             ) : null}
@@ -241,27 +241,27 @@ export function WithdrawModal({
               <Loader2 className="h-5 w-5 animate-spin text-primary" />
             </div>
           ) : (
-            <div className="p-3 rounded-xl border border-outline-variant/30 dark:border-zinc-700 text-xs space-y-1">
+            <div className="p-3 rounded-xl border border-outline-variant/30 dark:border-night-700 text-xs space-y-1">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-on-surface dark:text-white">
+                <span className="font-semibold text-on-surface dark:text-night-100">
                   Paying out to
                 </span>
                 <button
                   type="button"
                   onClick={onChangeAccount}
                   disabled={mutation.isPending}
-                  className="font-semibold text-primary dark:text-green-400 hover:underline disabled:opacity-50"
+                  className="font-semibold text-primary dark:text-mint-400 hover:underline disabled:opacity-50"
                 >
                   Change
                 </button>
               </div>
-              <p className="text-on-surface dark:text-zinc-200">
+              <p className="text-on-surface dark:text-night-200">
                 {account?.bankName ?? "—"}
               </p>
-              <p className="text-on-surface-variant dark:text-zinc-400">
+              <p className="text-on-surface-variant dark:text-night-400">
                 {account?.accountName ?? "—"}
               </p>
-              <p className="font-mono text-on-surface dark:text-zinc-200">
+              <p className="font-mono text-on-surface dark:text-night-200">
                 {account?.accountNumberMasked ??
                   (account?.accountNumberLast4
                     ? `•••• ${account.accountNumberLast4}`
@@ -282,13 +282,13 @@ export function WithdrawModal({
             </div>
           )}
 
-          <div className="flex items-start gap-2.5 p-3 bg-surface-container-low dark:bg-zinc-800 rounded-xl">
-            <Info className="h-4 w-4 text-on-surface-variant dark:text-zinc-400 shrink-0 mt-0.5" />
-            <p className="text-[11px] text-on-surface-variant dark:text-zinc-400 leading-relaxed">
+          <div className="flex items-start gap-2.5 p-3 bg-surface-container-low dark:bg-night-800 rounded-xl">
+            <Info className="h-4 w-4 text-on-surface-variant dark:text-night-400 shrink-0 mt-0.5" />
+            <p className="text-[11px] text-on-surface-variant dark:text-night-400 leading-relaxed">
               When you submit a request, we move that amount from your available
               balance into payout processing. Your balance already reflects
               Endebeto&apos;s platform fee.{" "}
-              <strong className="text-on-surface dark:text-zinc-300">
+              <strong className="text-on-surface dark:text-night-300">
                 You can submit one new payout request every 7 days.
               </strong>
             </p>
@@ -297,12 +297,12 @@ export function WithdrawModal({
           )}
         </div>
 
-        <div className="flex gap-3 px-6 py-5 border-t border-outline-variant/10 dark:border-zinc-700 shrink-0">
+        <div className="flex gap-3 px-6 py-5 border-t border-outline-variant/10 dark:border-night-700 shrink-0">
           <button
             type="button"
             onClick={onClose}
             disabled={mutation.isPending}
-            className="flex-1 py-3 rounded-xl border border-outline-variant/40 dark:border-zinc-600 text-on-surface dark:text-white text-sm font-medium hover:bg-surface dark:hover:bg-zinc-800 transition-colors disabled:opacity-50"
+            className="flex-1 py-3 rounded-xl border border-outline-variant/40 dark:border-night-600 text-on-surface dark:text-night-100 text-sm font-medium hover:bg-surface dark:hover:bg-night-800 transition-colors disabled:opacity-50"
           >
             Cancel
           </button>

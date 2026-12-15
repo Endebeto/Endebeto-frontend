@@ -1,24 +1,19 @@
 {
+  // Solution file only: it compiles nothing itself ("files": []).
+  // Compiler options live in the referenced projects:
+  //   tsconfig.app.json   app code under src/ (strict, no test globals)
+  //   tsconfig.test.json  *.test.ts(x) and src/test/ (adds Vitest globals)
+  //   tsconfig.node.json  vite.config.ts, middleware.ts, edge functions
   "compilerOptions": {
-    "allowJs": true,
-    "noImplicitAny": false,
-    "noUnusedLocals": false,
-    "noUnusedParameters": false,
+    // Kept for editors and tools (e.g. shadcn) that read the root config.
     "paths": {
-      "@/*": [
-        "./src/*"
-      ]
-    },
-    "skipLibCheck": true,
-    "strictNullChecks": false
+      "@/*": ["./src/*"]
+    }
   },
   "files": [],
   "references": [
-    {
-      "path": "./tsconfig.app.json"
-    },
-    {
-      "path": "./tsconfig.node.json"
-    }
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.test.json" },
+    { "path": "./tsconfig.node.json" }
   ]
 }

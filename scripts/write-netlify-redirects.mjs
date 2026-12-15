@@ -13,7 +13,12 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
 const outFile = path.join(root, "public", "_redirects");
-const spaFallback = "/*    /index.html   200";
+// Missing chunks and unproxied API calls must 404, not get index.html with a 200
+// (stale-chunk MIME errors, JSON parse errors). Static files still win: Netlify
+// only applies these rules when no file exists at the path. Vercel: see
+// VERCEL_SPA_REWRITE_SOURCE in scripts/deploy-config.mjs.
+const notFoundRules = "/api/*    /404.html    404\n/assets/*    /404.html    404";
+const spaFallback = `${notFoundRules}\n/*    /index.html   200`;
 
 function proxyOrigin() {
   const raw = (process.env.SPA_PROXY_API_ORIGIN || process.env.NETLIFY_API_ORIGIN || "").trim();

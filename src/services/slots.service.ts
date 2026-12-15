@@ -1,4 +1,6 @@
 import api from "@/lib/api";
+import { apiPath } from "@/lib/apiPath";
+import { SESSION_TIME_ZONE } from "@/lib/sessionTime";
 
 export interface ExperienceSlot {
   _id: string;
@@ -25,17 +27,11 @@ export interface RecurringSlotRule {
   timeOfDay: string; // "HH:MM" 24h
   startDate: string; // "YYYY-MM-DD"
   endDate: string; // "YYYY-MM-DD"
-  /** IANA zone `timeOfDay` is in. Defaults to the host's browser zone. */
+  /**
+   * IANA zone `timeOfDay` is in. Defaults to Addis Ababa (U-H2): sessions run
+   * on Ethiopian time, wherever the host's browser happens to be.
+   */
   timeZone?: string;
-}
-
-/** The host's browser time zone — the same zone single-slot times are entered in. */
-export function browserTimeZone(): string | undefined {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
-  } catch {
-    return undefined;
-  }
 }
 
 export interface CreateSingleSlotPayload {
@@ -99,22 +95,22 @@ export const slotsService = {
     experienceId: string,
     params?: { from?: string; to?: string; includeCancelled?: boolean }
   ) =>
-    api.get<SlotsResponse>(`/experiences/${experienceId}/slots`, {
+    api.get<SlotsResponse>(apiPath`/experiences/${experienceId}/slots`, {
       params,
     }),
 
   createSingleSlot: (experienceId: string, payload: CreateSingleSlotPayload) =>
-    api.post<SingleSlotResponse>(`/experiences/${experienceId}/slots`, payload),
+    api.post<SingleSlotResponse>(apiPath`/experiences/${experienceId}/slots`, payload),
 
   createRecurringSlots: (
     experienceId: string,
     payload: CreateRecurringSlotsPayload
   ) =>
-    api.post<BatchSlotsResponse>(`/experiences/${experienceId}/slots`, {
+    api.post<BatchSlotsResponse>(apiPath`/experiences/${experienceId}/slots`, {
       ...payload,
       recurring: {
         ...payload.recurring,
-        timeZone: payload.recurring.timeZone ?? browserTimeZone(),
+        timeZone: payload.recurring.timeZone ?? SESSION_TIME_ZONE,
       },
     }),
 
@@ -124,12 +120,12 @@ export const slotsService = {
     payload: UpdateSlotPayload
   ) =>
     api.patch<SingleSlotResponse>(
-      `/experiences/${experienceId}/slots/${slotId}`,
+      apiPath`/experiences/${experienceId}/slots/${slotId}`,
       payload
     ),
 
   deleteSlot: (experienceId: string, slotId: string) =>
     api.delete<{ status: string; message?: string }>(
-      `/experiences/${experienceId}/slots/${slotId}`
+      apiPath`/experiences/${experienceId}/slots/${slotId}`
     ),
 };

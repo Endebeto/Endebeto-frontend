@@ -210,41 +210,41 @@ export default function LocationPicker({ initialLat, initialLng, onChange, disab
       {!disabled && (
         <div className="relative">
           <div className="relative flex items-center">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-on-surface-variant dark:text-zinc-400 pointer-events-none" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-on-surface-variant dark:text-night-400 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search for a place…"
-              className="w-full pl-10 pr-20 py-2.5 bg-white dark:bg-zinc-800 border border-outline-variant/40 dark:border-zinc-600 rounded-xl text-sm text-on-surface dark:text-white outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 dark:focus:border-green-400/50 transition-all placeholder:text-on-surface-variant/50 dark:placeholder:text-zinc-500"
+              className="w-full pl-10 pr-20 py-2.5 bg-white dark:bg-night-800 border border-outline-variant/40 dark:border-night-600 rounded-xl text-sm text-on-surface dark:text-night-100 outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 dark:focus:border-mint-400/50 transition-all placeholder:text-on-surface-variant/50 dark:placeholder:text-night-500"
             />
             <div className="absolute right-2 flex items-center gap-1">
-              {searching && <Loader2 className="h-4 w-4 animate-spin text-primary dark:text-green-400" />}
+              {searching && <Loader2 className="h-4 w-4 animate-spin text-primary dark:text-mint-400" />}
               {searchQuery && (
                 <button type="button" onClick={() => { setSearchQuery(""); setResults([]); }}
-                  className="p-1 rounded-lg hover:bg-surface-container dark:hover:bg-zinc-700 transition-colors">
+                  className="p-1 rounded-lg hover:bg-surface-container dark:hover:bg-night-700 transition-colors">
                   <X className="h-3.5 w-3.5 text-on-surface-variant" />
                 </button>
               )}
               <button type="button" onClick={useMyLocation} title="Use my location"
-                className="p-1.5 rounded-lg hover:bg-primary/10 dark:hover:bg-primary/20 transition-colors">
-                <Navigation className="h-3.5 w-3.5 text-primary dark:text-green-400" />
+                className="p-1.5 rounded-lg hover:bg-primary/10 dark:hover:bg-mint-400/15 transition-colors">
+                <Navigation className="h-3.5 w-3.5 text-primary dark:text-mint-400" />
               </button>
             </div>
           </div>
 
           {/* Autocomplete dropdown */}
           {results.length > 0 && (
-            <div className="absolute top-full left-0 right-0 z-[9999] mt-1 bg-white dark:bg-zinc-800 rounded-xl shadow-xl border border-outline-variant/20 dark:border-zinc-700 overflow-hidden max-h-56 overflow-y-auto">
+            <div className="absolute top-full left-0 right-0 z-[9999] mt-1 bg-white dark:bg-night-800 rounded-xl shadow-xl border border-outline-variant/20 dark:border-night-700 overflow-hidden max-h-56 overflow-y-auto">
               {results.map((r, i) => (
                 <button
                   key={i}
                   type="button"
                   onClick={() => selectResult(r)}
-                  className="w-full flex items-start gap-2.5 px-4 py-3 hover:bg-surface-container dark:hover:bg-zinc-700 transition-colors text-left"
+                  className="w-full flex items-start gap-2.5 px-4 py-3 hover:bg-surface-container dark:hover:bg-night-700 transition-colors text-left"
                 >
-                  <MapPin className="h-4 w-4 text-primary dark:text-green-400 shrink-0 mt-0.5" />
-                  <span className="text-sm text-on-surface dark:text-white line-clamp-2 leading-snug">{r.display_name}</span>
+                  <MapPin className="h-4 w-4 text-primary dark:text-mint-400 shrink-0 mt-0.5" />
+                  <span className="text-sm text-on-surface dark:text-night-100 line-clamp-2 leading-snug">{r.display_name}</span>
                 </button>
               ))}
             </div>
@@ -253,13 +253,13 @@ export default function LocationPicker({ initialLat, initialLng, onChange, disab
       )}
 
       {/* Map container */}
-      <div className="relative rounded-2xl overflow-hidden border border-outline-variant/15 dark:border-zinc-700 shadow-sm">
+      <div className="relative rounded-2xl overflow-hidden border border-outline-variant/15 dark:border-night-700 shadow-sm">
         <div ref={containerRef} style={{ height: "300px", width: "100%" }} />
 
         {/* Loading overlay for reverse geocode */}
         {reverseLoading && (
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-white/90 dark:bg-zinc-900/90 text-xs font-semibold text-on-surface dark:text-white px-3 py-1.5 rounded-full shadow-md border border-outline-variant/20 dark:border-zinc-700 z-[1000]">
-            <Loader2 className="h-3 w-3 animate-spin text-primary dark:text-green-400" />
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-white/90 dark:bg-night-900/90 text-xs font-semibold text-on-surface dark:text-night-100 px-3 py-1.5 rounded-full shadow-md border border-outline-variant/20 dark:border-night-700 z-[1000]">
+            <Loader2 className="h-3 w-3 animate-spin text-primary dark:text-mint-400" />
             Looking up address…
           </div>
         )}
@@ -267,27 +267,27 @@ export default function LocationPicker({ initialLat, initialLng, onChange, disab
         {/* Instruction hint */}
         {!pinned && !disabled && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-[999]">
-            <div className="bg-white/90 dark:bg-zinc-900/90 px-5 py-2.5 rounded-full shadow-lg flex items-center gap-2 border border-outline-variant/20 dark:border-zinc-700">
-              <MapPin className="h-4 w-4 text-primary dark:text-green-400 fill-primary/20" />
-              <span className="font-bold text-primary dark:text-green-400 text-sm">Click map to drop a pin</span>
+            <div className="bg-white/90 dark:bg-night-900/90 px-5 py-2.5 rounded-full shadow-lg flex items-center gap-2 border border-outline-variant/20 dark:border-night-700">
+              <MapPin className="h-4 w-4 text-primary dark:text-mint-400 fill-primary/20" />
+              <span className="font-bold text-primary dark:text-mint-400 text-sm">Click map to drop a pin</span>
             </div>
           </div>
         )}
 
         {/* Attribution */}
-        <p className="absolute bottom-1 right-1 text-[9px] text-zinc-400 bg-white/70 dark:bg-zinc-900/70 px-1.5 py-0.5 rounded pointer-events-none z-[1000]">
+        <p className="absolute bottom-1 right-1 text-[9px] text-zinc-400 bg-white/70 dark:bg-night-900/70 px-1.5 py-0.5 rounded pointer-events-none z-[1000]">
           © OpenStreetMap contributors
         </p>
       </div>
 
       {/* Pinned location summary */}
       {pinned && pinned.displayName && (
-        <div className="flex items-start gap-2 p-3 bg-primary/5 dark:bg-primary/10 border border-primary/20 dark:border-green-500/20 rounded-xl">
-          <MapPin className="h-4 w-4 text-primary dark:text-green-400 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2 p-3 bg-primary/5 dark:bg-mint-400/10 border border-primary/20 dark:border-mint-500/20 rounded-xl">
+          <MapPin className="h-4 w-4 text-primary dark:text-mint-400 shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-bold text-primary dark:text-green-400 mb-0.5">Pinned location</p>
-            <p className="text-xs text-on-surface-variant dark:text-zinc-400 line-clamp-2 leading-relaxed">{pinned.displayName}</p>
-            <p className="text-[10px] text-on-surface-variant/60 dark:text-zinc-600 mt-0.5 font-mono">
+            <p className="text-xs font-bold text-primary dark:text-mint-400 mb-0.5">Pinned location</p>
+            <p className="text-xs text-on-surface-variant dark:text-night-400 line-clamp-2 leading-relaxed">{pinned.displayName}</p>
+            <p className="text-[10px] text-on-surface-variant/60 dark:text-night-600 mt-0.5 font-mono">
               {pinned.lat.toFixed(6)}, {pinned.lng.toFixed(6)}
             </p>
           </div>
@@ -296,8 +296,8 @@ export default function LocationPicker({ initialLat, initialLng, onChange, disab
               if (markerRef.current) { markerRef.current.remove(); markerRef.current = null; }
               setPinned(null);
               onChange({ lat: 0, lng: 0, displayName: "" });
-            }} className="p-1 rounded-lg hover:bg-primary/10 dark:hover:bg-primary/20 transition-colors shrink-0">
-              <X className="h-3.5 w-3.5 text-primary dark:text-green-400" />
+            }} className="p-1 rounded-lg hover:bg-primary/10 dark:hover:bg-mint-400/15 transition-colors shrink-0">
+              <X className="h-3.5 w-3.5 text-primary dark:text-mint-400" />
             </button>
           )}
         </div>

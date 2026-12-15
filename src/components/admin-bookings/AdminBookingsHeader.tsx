@@ -136,7 +136,7 @@ export function AdminBookingsHeader({
                 key={c.label}
                 type="button"
                 onClick={() => onStatusChange?.(c.statusKey!)}
-                className={`bg-white dark:bg-[#2d3133] p-4 rounded-2xl border shadow-sm flex flex-col justify-between text-left transition-all cursor-pointer hover:shadow-md hover:border-primary/40 ${
+                className={`bg-white dark:bg-night-900 p-4 rounded-2xl border shadow-sm flex flex-col justify-between text-left transition-all cursor-pointer hover:shadow-md hover:border-primary/40 ${
                   isActive
                     ? "ring-2 ring-primary border-primary bg-primary/[0.02]"
                     : "border-outline-variant/10"
@@ -151,7 +151,7 @@ export function AdminBookingsHeader({
           return (
             <div
               key={c.label}
-              className="bg-white dark:bg-[#2d3133] p-4 rounded-2xl border border-outline-variant/10 shadow-sm flex flex-col justify-between"
+              className="bg-white dark:bg-night-900 p-4 rounded-2xl border border-outline-variant/10 shadow-sm flex flex-col justify-between"
             >
               {cardContent}
             </div>

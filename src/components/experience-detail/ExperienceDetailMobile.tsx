@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -5,6 +6,7 @@ import {
   Clock,
   ExternalLink,
   Globe,
+  Images,
   Link2,
   Loader2,
   MapPin,
@@ -13,9 +15,7 @@ import {
   Users,
 } from "lucide-react";
 import { ContactHostButton } from "@/components/experience/ContactHostButton";
-import {
-  GalleryMoreOverlay,
-} from "@/components/experience/ExperienceGallery";
+import { ExperiencePhotoFrame } from "@/components/experience/ExperienceGallery";
 import { ReviewCard } from "@/components/experience/ExperienceReviewCard";
 import { ExperienceDescriptionMarkdown } from "@/components/ExperienceDescriptionMarkdown";
 import { UnbookedMapPlaceholder } from "@/components/experience-detail/UnbookedMapPlaceholder";
@@ -33,7 +33,6 @@ export function ExperienceDetailMobile({ vm }: { vm: ExperienceDetailVM }) {
     openMobileBookingSheet,
     setLightboxIndex,
     allGalleryImages,
-    galleryPreviewSlots,
     mapsSearchHref,
     unbookedApproxMapImageUrl,
     mobileMapMountRef,
@@ -49,22 +48,49 @@ export function ExperienceDetailMobile({ vm }: { vm: ExperienceDetailVM }) {
     selectedSlot,
     maxGuestsDisplay,
   } = vm;
+  const mobileGalleryRef = useRef<HTMLDivElement>(null);
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const galleryImages = allGalleryImages.length > 0 ? allGalleryImages : [exp.imageCover];
+
+  useEffect(() => {
+    setActivePhotoIndex(0);
+    if (mobileGalleryRef.current) mobileGalleryRef.current.scrollLeft = 0;
+  }, [exp._id]);
+
+  const handleGalleryScroll = () => {
+    const gallery = mobileGalleryRef.current;
+    if (!gallery || gallery.clientWidth === 0) return;
+    const nextIndex = Math.round(gallery.scrollLeft / gallery.clientWidth);
+    setActivePhotoIndex(Math.min(nextIndex, galleryImages.length - 1));
+  };
 
   return (
     <div className="lg:hidden">
-        <div className="relative h-[52vh] w-full overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setLightboxIndex(0)}
-            className="absolute inset-0 block w-full h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-inset"
-            aria-label="View cover photo full screen"
+        <div className="relative h-[min(74vw,44vh)] max-h-[460px] w-full overflow-hidden bg-surface-container dark:bg-night-900">
+          <div
+            ref={mobileGalleryRef}
+            onScroll={handleGalleryScroll}
+            className="absolute inset-0 flex snap-x snap-mandatory touch-pan-x overflow-x-auto overflow-y-hidden scrollbar-hide"
+            role="group"
+            aria-label="Experience photo gallery"
           >
-            <img
-              src={exp.imageCover}
-              alt={exp.title}
-              className="w-full h-full object-cover pointer-events-none"
-            />
-          </button>
+            {galleryImages.map((src, imageIndex) => (
+              <button
+                key={`${src}-${imageIndex}`}
+                type="button"
+                onClick={() => setLightboxIndex(imageIndex)}
+                className="relative h-full w-full shrink-0 snap-center focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+                aria-label={`View photo ${imageIndex + 1} of ${galleryImages.length}`}
+              >
+                <ExperiencePhotoFrame
+                  src={src}
+                  loading={imageIndex === 0 ? "eager" : "lazy"}
+                />
+              </button>
+            ))}
+          </div>
+
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/45 to-transparent" />
 
           <div
             className="absolute top-0 left-0 right-0 flex justify-between items-center px-4 z-20"
@@ -81,6 +107,7 @@ export function ExperienceDetailMobile({ vm }: { vm: ExperienceDetailVM }) {
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
+            {exp.paused && <p className="text-center text-[10px] text-on-surface-variant">This experience isn&apos;t taking bookings right now.</p>}
             <div className="flex gap-2">
               <button
                 type="button"
@@ -106,17 +133,46 @@ export function ExperienceDetailMobile({ vm }: { vm: ExperienceDetailVM }) {
               Top Rated
             </span>
           )}
+
+          <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5" role="group" aria-label="Choose a photo">
+            {galleryImages.map((_, imageIndex) => (
+              <button
+                key={imageIndex}
+                type="button"
+                onClick={() => mobileGalleryRef.current?.scrollTo({
+                  left: imageIndex * (mobileGalleryRef.current?.clientWidth ?? 0),
+                  behavior: "smooth",
+                })}
+                className={`h-1.5 rounded-full shadow-sm transition-all ${
+                  imageIndex === activePhotoIndex ? "w-5 bg-white" : "w-1.5 bg-white/65"
+                }`}
+                aria-label={`Go to photo ${imageIndex + 1}`}
+                aria-current={imageIndex === activePhotoIndex ? "true" : undefined}
+              />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setLightboxIndex(Math.min(activePhotoIndex, galleryImages.length - 1))}
+            className="absolute bottom-3.5 right-4 z-10 inline-flex items-center gap-2 rounded-xl border border-white/70 bg-white/95 px-3 py-2 text-[11px] font-bold text-primary shadow-lg backdrop-blur-md transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            aria-label={`View all ${galleryImages.length} photos`}
+          >
+            <Images className="h-4 w-4" />
+            <span>Photos</span>
+            <span className="tabular-nums text-primary/65">{activePhotoIndex + 1}/{galleryImages.length}</span>
+          </button>
         </div>
 
-        <div className="relative -mt-8 bg-white dark:bg-zinc-950 rounded-t-3xl shadow-[0_-8px_32px_rgba(0,0,0,0.12)] pb-28">
+        <div className="relative -mt-8 bg-white dark:bg-night-950 rounded-t-3xl shadow-[0_-8px_32px_rgba(0,0,0,0.12)] pb-28">
           <div className="w-10 h-1 bg-outline-variant/30 rounded-full mx-auto mt-3 mb-4" />
 
           <div className="px-5">
-            <h1 className="font-headline font-extrabold text-2xl text-on-surface dark:text-white leading-tight mb-2">
+            <h1 className="font-headline font-extrabold text-2xl text-on-surface dark:text-night-100 leading-tight mb-2">
               {exp.title}
             </h1>
 
-            <div className="flex items-center gap-2 text-xs text-on-surface-variant dark:text-zinc-400 flex-wrap">
+            <div className="flex items-center gap-2 text-xs text-on-surface-variant dark:text-night-400 flex-wrap">
               <span className="flex items-center gap-1">
                 <MapPin className="h-3 w-3 text-primary shrink-0" />
                 {exp.location}
@@ -125,7 +181,7 @@ export function ExperienceDetailMobile({ vm }: { vm: ExperienceDetailVM }) {
               {exp.ratingsAverage !== null && (
                 <span className="flex items-center gap-1">
                   <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                  <strong className="text-on-surface dark:text-white">
+                  <strong className="text-on-surface dark:text-night-100">
                     {exp.ratingsAverage.toFixed(1)}
                   </strong>
                   <span>({exp.ratingsQuantity} reviews)</span>
@@ -139,19 +195,19 @@ export function ExperienceDetailMobile({ vm }: { vm: ExperienceDetailVM }) {
               className="mt-4"
             />
 
-            <div className="flex items-center justify-between py-4 mt-3 border-t border-b border-outline-variant/15 dark:border-zinc-800">
+            <div className="flex items-center justify-between py-4 mt-3 border-t border-b border-outline-variant/15 dark:border-night-800">
               <div className="flex items-center gap-3">
                 <UserAvatar
                   name={exp.host?.name}
                   photo={exp.host?.photo}
-                  className="w-10 h-10 rounded-full bg-secondary-container shrink-0 ring-2 ring-white dark:ring-zinc-900"
+                  className="w-10 h-10 rounded-full bg-secondary-container shrink-0 ring-2 ring-white dark:ring-night-900"
                   initialsClassName="text-on-secondary-container text-sm"
                 />
                 <div>
-                  <p className="text-[10px] text-on-surface-variant dark:text-zinc-500 uppercase tracking-wider">
+                  <p className="text-[10px] text-on-surface-variant dark:text-night-500 uppercase tracking-wider">
                     Hosted by
                   </p>
-                  <p className="font-headline font-bold text-sm text-on-surface dark:text-white">
+                  <p className="font-headline font-bold text-sm text-on-surface dark:text-night-100">
                     {exp.host?.name}
                   </p>
                 </div>
@@ -166,40 +222,17 @@ export function ExperienceDetailMobile({ vm }: { vm: ExperienceDetailVM }) {
             </div>
 
             {exp.host?.hostStory?.trim() && (
-              <div className="mb-4 rounded-xl bg-surface-container-low/80 dark:bg-zinc-900/60 border border-outline-variant/15 dark:border-zinc-800 px-4 py-3">
-                <p className="text-[9px] font-bold uppercase tracking-widest text-on-surface-variant dark:text-zinc-500 mb-1.5">
+              <div className="mb-4 rounded-xl bg-surface-container-low/80 dark:bg-night-900/60 border border-outline-variant/15 dark:border-night-800 px-4 py-3">
+                <p className="text-[9px] font-bold uppercase tracking-widest text-on-surface-variant dark:text-night-500 mb-1.5">
                   From the host
                 </p>
-                <p className="text-xs text-on-surface dark:text-zinc-200 leading-relaxed italic">
+                <p className="text-xs text-on-surface dark:text-night-200 leading-relaxed italic">
                   &ldquo;{exp.host.hostStory.trim()}&rdquo;
                 </p>
               </div>
             )}
 
-            <div className="flex gap-2.5 overflow-x-auto scrollbar-hide -mx-5 px-5 py-4">
-              {galleryPreviewSlots.map(({ imageIndex, src, moreCount }) => (
-                <button
-                  key={`${src}-${imageIndex}`}
-                  type="button"
-                  onClick={() => setLightboxIndex(imageIndex)}
-                  className="relative h-28 w-36 rounded-2xl overflow-hidden shrink-0 shadow-sm ring-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                  aria-label={
-                    moreCount > 0
-                      ? `Open gallery — ${moreCount} more photos`
-                      : `View photo ${imageIndex + 1} of ${allGalleryImages.length}`
-                  }
-                >
-                  <img
-                    src={src}
-                    alt=""
-                    className="w-full h-full object-cover pointer-events-none"
-                  />
-                  <GalleryMoreOverlay moreCount={moreCount} compact />
-                </button>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 pb-5 border-b border-outline-variant/15 dark:border-zinc-800">
+            <div className="grid grid-cols-2 gap-3 pb-5 border-b border-outline-variant/15 dark:border-night-800">
               {[
                 { icon: Clock, label: "DURATION", value: exp.duration, subtext: undefined },
                 {
@@ -220,16 +253,16 @@ export function ExperienceDetailMobile({ vm }: { vm: ExperienceDetailVM }) {
                 },
               ].map(({ icon: Icon, label, value, subtext }) => (
                 <div key={label} className="flex items-start gap-2.5 py-2">
-                  <Icon className="h-4 w-4 text-on-surface-variant dark:text-zinc-500 mt-0.5 shrink-0" />
+                  <Icon className="h-4 w-4 text-on-surface-variant dark:text-night-500 mt-0.5 shrink-0" />
                   <div>
-                    <p className="text-[9px] font-bold uppercase tracking-widest text-on-surface-variant dark:text-zinc-500">
+                    <p className="text-[9px] font-bold uppercase tracking-widest text-on-surface-variant dark:text-night-500">
                       {label}
                     </p>
-                    <p className="font-headline font-bold text-sm text-on-surface dark:text-white mt-0.5">
+                    <p className="font-headline font-bold text-sm text-on-surface dark:text-night-100 mt-0.5">
                       {value}
                     </p>
                     {subtext && (
-                      <p className="text-[9px] text-primary/80 dark:text-green-400 font-medium">
+                      <p className="text-[9px] text-primary/80 dark:text-mint-400 font-medium">
                         {subtext}
                       </p>
                     )}
@@ -238,8 +271,8 @@ export function ExperienceDetailMobile({ vm }: { vm: ExperienceDetailVM }) {
               ))}
             </div>
 
-            <div className="py-5 border-b border-outline-variant/15 dark:border-zinc-800">
-              <h2 className="font-headline font-extrabold text-base text-on-surface dark:text-white mb-3">
+            <div className="py-5 border-b border-outline-variant/15 dark:border-night-800">
+              <h2 className="font-headline font-extrabold text-base text-on-surface dark:text-night-100 mb-3">
                 About this Experience
               </h2>
               <ExperienceDescriptionMarkdown
@@ -248,9 +281,9 @@ export function ExperienceDetailMobile({ vm }: { vm: ExperienceDetailVM }) {
               />
             </div>
 
-            <div className="py-5 border-b border-outline-variant/15 dark:border-zinc-800">
+            <div className="py-5 border-b border-outline-variant/15 dark:border-night-800">
               <div className="flex items-center justify-between mb-3">
-                <h2 className="font-headline font-extrabold text-base text-on-surface dark:text-white">
+                <h2 className="font-headline font-extrabold text-base text-on-surface dark:text-night-100">
                   Where you&apos;ll meet
                 </h2>
                 {hasUpcomingBookingHere && (
@@ -262,13 +295,13 @@ export function ExperienceDetailMobile({ vm }: { vm: ExperienceDetailVM }) {
                     }
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[10px] font-bold text-primary dark:text-green-400 flex items-center gap-1"
+                    className="text-[10px] font-bold text-primary dark:text-mint-400 flex items-center gap-1"
                   >
                     Open Maps <ExternalLink className="h-3 w-3" />
                   </a>
                 )}
               </div>
-              <p className="text-xs text-on-surface-variant dark:text-zinc-400 mb-3 flex items-center gap-1">
+              <p className="text-xs text-on-surface-variant dark:text-night-400 mb-3 flex items-center gap-1">
                 <MapPin className="h-3 w-3 text-primary shrink-0" />
                 {hasUpcomingBookingHere
                   ? exp.address || exp.location
@@ -307,19 +340,19 @@ export function ExperienceDetailMobile({ vm }: { vm: ExperienceDetailVM }) {
                   <UnbookedMapPlaceholder
                     mapImageUrl={unbookedApproxMapImageUrl}
                   >
-                    <div className="rounded-xl border border-outline-variant/20 bg-white px-4 py-3 text-center shadow-lg dark:bg-zinc-900">
+                    <div className="rounded-xl border border-outline-variant/20 bg-white px-4 py-3 text-center shadow-lg dark:bg-night-900">
                       <MapPin className="mx-auto mb-1 h-5 w-5 text-primary" />
-                      <p className="text-xs font-bold text-on-surface dark:text-white">
+                      <p className="text-xs font-bold text-on-surface dark:text-night-100">
                         Exact meetup point shared after booking
                       </p>
-                      <p className="mt-0.5 text-[10px] text-on-surface-variant dark:text-zinc-400">
+                      <p className="mt-0.5 text-[10px] text-on-surface-variant dark:text-night-400">
                         Book this experience to see the precise location
                       </p>
                       <a
                         href={mapsSearchHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold text-primary dark:text-green-400"
+                        className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold text-primary dark:text-mint-400"
                       >
                         Open approximate area <ExternalLink className="h-3 w-3" />
                       </a>
@@ -331,13 +364,13 @@ export function ExperienceDetailMobile({ vm }: { vm: ExperienceDetailVM }) {
 
             <div className="py-5">
               <div className="flex items-center gap-2 mb-4">
-                <h2 className="font-headline font-extrabold text-base text-on-surface dark:text-white">
+                <h2 className="font-headline font-extrabold text-base text-on-surface dark:text-night-100">
                   Guest Reviews
                 </h2>
                 {exp.ratingsAverage !== null && (
-                  <span className="text-xs text-on-surface-variant dark:text-zinc-400 flex items-center gap-1">
+                  <span className="text-xs text-on-surface-variant dark:text-night-400 flex items-center gap-1">
                     <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                    <strong className="text-on-surface dark:text-white">
+                    <strong className="text-on-surface dark:text-night-100">
                       {exp.ratingsAverage.toFixed(1)}
                     </strong>{" "}
                     · {exp.ratingsQuantity}
@@ -369,7 +402,7 @@ export function ExperienceDetailMobile({ vm }: { vm: ExperienceDetailVM }) {
                       <button
                         type="button"
                         onClick={() => setReviewPage((p) => p + 1)}
-                        className="text-xs font-bold text-primary dark:text-green-400 flex items-center gap-1 hover:translate-x-1 transition-transform"
+                        className="text-xs font-bold text-primary dark:text-mint-400 flex items-center gap-1 hover:translate-x-1 transition-transform"
                       >
                         Show more ({reviews.length}/{totalReviews})
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -379,7 +412,7 @@ export function ExperienceDetailMobile({ vm }: { vm: ExperienceDetailVM }) {
                       <button
                         type="button"
                         onClick={() => setReviewPage(1)}
-                        className="text-xs font-semibold text-on-surface-variant hover:text-primary dark:hover:text-green-400 transition-colors"
+                        className="text-xs font-semibold text-on-surface-variant hover:text-primary dark:hover:text-mint-400 transition-colors"
                       >
                         Show less
                       </button>
@@ -390,23 +423,23 @@ export function ExperienceDetailMobile({ vm }: { vm: ExperienceDetailVM }) {
           </div>
         </div>
 
-        <div className="fixed bottom-0 left-0 right-0 z-50 bg-white dark:bg-zinc-900 border-t border-outline-variant/20 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-4px_24px_rgba(0,0,0,0.08)]">
+        <div className="fixed bottom-0 left-0 right-0 z-50 bg-white dark:bg-night-900 border-t border-outline-variant/20 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-4px_24px_rgba(0,0,0,0.08)]">
           <div>
-            <p className="text-[10px] text-on-surface-variant dark:text-zinc-500">
+            <p className="text-[10px] text-on-surface-variant dark:text-night-500">
               Price per guest
             </p>
-            <p className="font-headline font-extrabold text-lg text-primary dark:text-green-400 leading-tight">
+            <p className="font-headline font-extrabold text-lg text-primary dark:text-mint-400 leading-tight">
               {exp.price.toLocaleString()} ETB
             </p>
           </div>
           <div className="flex flex-col items-stretch gap-1 flex-1 max-w-[200px]">
             <button
               type="button"
-              disabled={slots.length === 0 && (hasUpcomingBookingHere || maxBookable === 0)}
+              disabled={exp.paused || (slots.length === 0 && (hasUpcomingBookingHere || maxBookable === 0))}
               onClick={openMobileBookingSheet}
               className="w-full py-2.5 bg-primary text-white rounded-xl font-headline font-bold text-sm shadow-md shadow-primary/20 disabled:opacity-50 disabled:pointer-events-none"
             >
-              {slots.length === 0 && hasUpcomingBookingHere
+              {exp.paused ? "Not taking bookings" : slots.length === 0 && hasUpcomingBookingHere
                 ? "Already booked"
                 : slots.length > 0
                   ? "Select Date & Book"
@@ -417,7 +450,7 @@ export function ExperienceDetailMobile({ vm }: { vm: ExperienceDetailVM }) {
             {hasUpcomingBookingHere && (
               <Link
                 to="/my-bookings"
-                className="text-center text-[10px] font-bold text-primary dark:text-green-400 hover:underline"
+                className="text-center text-[10px] font-bold text-primary dark:text-mint-400 hover:underline"
               >
                 View in My Bookings
               </Link>

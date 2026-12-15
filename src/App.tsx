@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import {
   BrowserRouter,
   Navigate,
@@ -6,48 +6,53 @@ import {
   Routes,
   useLocation,
   useNavigate,
+  useParams,
 } from "react-router-dom";
 import AdminRouteLayout from "@/components/AdminRouteLayout";
 import HostRouteLayout from "@/components/HostRouteLayout";
 import { Toaster as Sonner } from "@/components/ui/sonner";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { RouteMeta } from "@/components/RouteMeta";
-import Index from "./pages/Index";
-import Experiences from "./pages/Experiences";
-import ExperienceDetail from "./pages/ExperienceDetail";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
-import AdminDashboard from "./pages/AdminDashboard";
-import AdminHostApplications from "./pages/AdminHostApplications";
-import AdminUsers from "./pages/AdminUsers";
-import AdminPayouts from "./pages/AdminPayouts";
-import AdminExperiences from "./pages/AdminExperiences";
-import AdminReviews from "./pages/AdminReviews";
-import AdminBookings from "./pages/AdminBookings";
-import HostDashboard from "./pages/HostDashboard";
-import HostWallet from "./pages/HostWallet";
-import HostCreateExperience from "./pages/HostCreateExperience";
-import HostEditExperience from "./pages/HostEditExperience";
-import HostExperiences from "./pages/HostExperiences";
-import HostBookings from "./pages/HostBookings";
-import Profile from "./pages/Profile";
-import MyBookings from "./pages/MyBookings";
-import BecomeHost from "./pages/BecomeHost";
-import AboutPage from "./pages/AboutPage";
-import SafetyPage from "./pages/SafetyPage";
-import TermsPage from "./pages/TermsPage";
-import PrivacyPage from "./pages/PrivacyPage";
-import HostApply from "./pages/HostApply";
-import HostApplicationStatus from "./pages/HostApplicationStatus";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
-import VerifyEmail from "./pages/VerifyEmail";
-import OAuthSuccess from "./pages/OAuthSuccess";
-import NotFound from "./pages/NotFound";
+import { isObjectId } from "@/lib/apiPath";
+
+const Index = lazy(() => import("./pages/Index"));
+const Experiences = lazy(() => import("./pages/Experiences"));
+const ExperienceDetail = lazy(() => import("./pages/ExperienceDetail"));
+const Login = lazy(() => import("./pages/Login"));
+const Signup = lazy(() => import("./pages/Signup"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const AdminHostApplications = lazy(
+  () => import("./pages/AdminHostApplications"),
+);
+const AdminUsers = lazy(() => import("./pages/AdminUsers"));
+const AdminPayouts = lazy(() => import("./pages/AdminPayouts"));
+const AdminExperiences = lazy(() => import("./pages/AdminExperiences"));
+const AdminReviews = lazy(() => import("./pages/AdminReviews"));
+const AdminBookings = lazy(() => import("./pages/AdminBookings"));
+const HostDashboard = lazy(() => import("./pages/HostDashboard"));
+const HostWallet = lazy(() => import("./pages/HostWallet"));
+const HostCreateExperience = lazy(() => import("./pages/HostCreateExperience"));
+const HostEditExperience = lazy(() => import("./pages/HostEditExperience"));
+const HostExperiences = lazy(() => import("./pages/HostExperiences"));
+const HostBookings = lazy(() => import("./pages/HostBookings"));
+const Profile = lazy(() => import("./pages/Profile"));
+const MyBookings = lazy(() => import("./pages/MyBookings"));
+const BecomeHost = lazy(() => import("./pages/BecomeHost"));
+const AboutPage = lazy(() => import("./pages/AboutPage"));
+const SafetyPage = lazy(() => import("./pages/SafetyPage"));
+const TermsPage = lazy(() => import("./pages/TermsPage"));
+const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
+const HostApply = lazy(() => import("./pages/HostApply"));
+const HostApplicationStatus = lazy(
+  () => import("./pages/HostApplicationStatus"),
+);
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
+const OAuthSuccess = lazy(() => import("./pages/OAuthSuccess"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 /**
  * §3.6: Listens for the `auth:expired` event dispatched by the Axios
@@ -75,6 +80,19 @@ function AuthExpiredRedirect() {
     return () => window.removeEventListener("auth:expired", handler);
   }, [navigate]);
   return null;
+}
+
+/** Shown while a lazy route chunk loads (first visit to that page). */
+function RouteFallback() {
+  return (
+    <div
+      className="flex min-h-screen w-full items-center justify-center bg-background"
+      role="status"
+      aria-label="Loading page"
+    >
+      <div className="h-9 w-9 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+    </div>
+  );
 }
 
 function ProtectedRoute({
@@ -116,12 +134,29 @@ function ProtectedRoute({
   return <>{children}</>;
 }
 
+/**
+ * F-M1: a route param that is sent to the API as a document id must be a
+ * Mongo ObjectId. Anything else (slugs, "..", encoded slashes) gets the 404
+ * page instead of being turned into an API request.
+ */
+function RequireObjectIdParam({ children }: { children: React.ReactNode }) {
+  const { id } = useParams<{ id: string }>();
+  return isObjectId(id) ? <>{children}</> : <NotFound />;
+}
+
 const AppRoutes = () => (
   <Routes>
     {/* Public */}
     <Route path="/" element={<Index />} />
     <Route path="/experiences" element={<Experiences />} />
-    <Route path="/experiences/:id" element={<ExperienceDetail />} />
+    <Route
+      path="/experiences/:id"
+      element={
+        <RequireObjectIdParam>
+          <ExperienceDetail />
+        </RequireObjectIdParam>
+      }
+    />
     <Route path="/login" element={<Login />} />
     <Route path="/signup" element={<Signup />} />
     <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -189,7 +224,11 @@ const AppRoutes = () => (
       />
       <Route
         path="/host/experiences/:id/edit"
-        element={<HostEditExperience />}
+        element={
+          <RequireObjectIdParam>
+            <HostEditExperience />
+          </RequireObjectIdParam>
+        }
       />
       <Route path="/host/bookings" element={<HostBookings />} />
     </Route>
@@ -218,24 +257,18 @@ const AppRoutes = () => (
 
 const App = () => (
   <ThemeProvider>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter
-        future={{
-          v7_startTransition: true,
-          v7_relativeSplatPath: true,
-        }}
-      >
-        <AuthProvider>
-          <RouteMeta />
-          <AuthExpiredRedirect />
-          <ErrorBoundary scope="Application">
+    <Sonner />
+    <BrowserRouter>
+      <AuthProvider>
+        <RouteMeta />
+        <AuthExpiredRedirect />
+        <ErrorBoundary scope="Application">
+          <Suspense fallback={<RouteFallback />}>
             <AppRoutes />
-          </ErrorBoundary>
-        </AuthProvider>
-      </BrowserRouter>
-    </TooltipProvider>
+          </Suspense>
+        </ErrorBoundary>
+      </AuthProvider>
+    </BrowserRouter>
   </ThemeProvider>
 );
 

@@ -21,7 +21,7 @@ export function TopExperiencesCard() {
   const rows: TopExperience[] = data ?? [];
 
   return (
-    <div className="bg-white dark:bg-[#2d3133] rounded-2xl border border-outline-variant/10 shadow-sm overflow-hidden">
+    <div className="bg-white dark:bg-night-900 rounded-2xl border border-outline-variant/10 shadow-sm overflow-hidden">
       <div className="px-5 py-3.5 border-b border-outline-variant/10 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <Trophy className="h-4 w-4 text-amber-600 shrink-0" />
@@ -43,7 +43,7 @@ export function TopExperiencesCard() {
               onClick={() => setBy(opt.id)}
               className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wide transition-colors ${
                 by === opt.id
-                  ? "bg-white dark:bg-[#3a4042] text-primary shadow-sm"
+                  ? "bg-white dark:bg-night-700 text-primary shadow-sm"
                   : "text-on-surface-variant hover:text-primary"
               }`}
             >
@@ -75,6 +75,7 @@ export function TopExperiencesCard() {
               </span>
               {row.imageCover ? (
                 <img
+                  loading="lazy"
                   src={row.imageCover}
                   alt={row.title}
                   className="w-10 h-10 rounded-lg object-cover shrink-0"

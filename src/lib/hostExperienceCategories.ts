@@ -14,18 +14,6 @@ export const HOST_EXPERIENCE_CATEGORY_OPTIONS = [
   "Wellness",
 ] as const;
 
-/** Legacy category labels that may exist on older listings or host approvals. */
-export const LEGACY_EXPERIENCE_CATEGORIES = [
-  "Cultural Heritage",
-  "Food & Cuisine",
-  "History",
-  "Art & Craft",
-  "Religion & Spirituality",
-] as const;
-
-export type HostExperienceCategoryOption =
-  (typeof HOST_EXPERIENCE_CATEGORY_OPTIONS)[number];
-
 /** Puts the standard theme list first, then any extra/legacy themes found on live listings. */
 export function mergeHostAndCatalogCategories(
   fromApi: string[] | undefined,

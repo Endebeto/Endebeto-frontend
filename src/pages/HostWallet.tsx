@@ -71,6 +71,7 @@ export default function HostWallet() {
     resetWithdrawalPaging,
     scrollToStatement,
     exportEarningsCSV,
+    exportingStatement,
   } = useHostWallet();
 
   return (
@@ -102,23 +103,23 @@ export default function HostWallet() {
           <UserAvatar
             name={user?.name ?? "Host"}
             photo={user?.photo}
-            className="h-14 w-14 rounded-full bg-primary text-white ring-2 ring-primary/20 dark:ring-green-400/30"
+            className="h-14 w-14 rounded-full bg-primary text-white ring-2 ring-primary/20 dark:ring-mint-400/30"
             initialsClassName="text-lg text-white"
             imgClassName="h-full w-full object-cover"
             alt={user?.name ?? "Host"}
           />
           <div className="min-w-0">
-            <h1 className="text-3xl font-headline font-extrabold text-primary dark:text-green-400 tracking-tight">
+            <h1 className="text-3xl font-headline font-extrabold text-primary dark:text-mint-400 tracking-tight">
               Host Wallet
             </h1>
-            <p className="text-on-surface-variant dark:text-zinc-400 mt-1">
+            <p className="text-on-surface-variant dark:text-night-400 mt-1">
               Manage your earnings, payouts, and financial history.
             </p>
           </div>
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-12">
-          <div className="lg:col-span-1 relative overflow-hidden bg-primary-container dark:bg-[#064e3b] p-8 rounded-2xl text-white shadow-lg flex flex-col justify-between min-h-[220px]">
+          <div className="lg:col-span-1 relative overflow-hidden bg-primary-container dark:bg-primary-container p-8 rounded-2xl text-white shadow-lg flex flex-col justify-between min-h-[220px]">
             <div
               className="absolute right-[-10%] bottom-[-20%] w-64 h-64 rounded-full blur-3xl pointer-events-none"
               style={{ background: "rgba(0,53,39,0.4)" }}
@@ -227,11 +228,11 @@ export default function HostWallet() {
             </div>
           </div>
 
-          <div className="bg-white dark:bg-zinc-900 p-6 rounded-2xl shadow-sm border border-outline-variant/15 dark:border-zinc-700 border-l-4 border-l-amber-400 flex flex-col justify-between">
+          <div className="bg-white dark:bg-night-900 p-6 rounded-2xl shadow-sm border border-outline-variant/15 dark:border-night-700 border-l-4 border-l-amber-400 flex flex-col justify-between">
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <Clock className="h-4 w-4 text-amber-500 dark:text-amber-400" />
-                <span className="text-on-surface-variant dark:text-zinc-400 font-semibold text-xs uppercase tracking-widest">
+                <span className="text-on-surface-variant dark:text-night-400 font-semibold text-xs uppercase tracking-widest">
                   Held Earnings
                 </span>
               </div>
@@ -246,17 +247,17 @@ export default function HostWallet() {
                 </div>
               )}
             </div>
-            <p className="text-[11px] text-on-surface-variant dark:text-zinc-500 mt-4 leading-relaxed">
+            <p className="text-[11px] text-on-surface-variant dark:text-night-500 mt-4 leading-relaxed">
               Paid by guests — released to your available balance once the
               experience date passes.
             </p>
           </div>
 
-          <div className="bg-white dark:bg-zinc-900 p-6 rounded-2xl shadow-sm border border-outline-variant/15 dark:border-zinc-700 border-l-4 border-l-blue-400 flex flex-col justify-between">
+          <div className="bg-white dark:bg-night-900 p-6 rounded-2xl shadow-sm border border-outline-variant/15 dark:border-night-700 border-l-4 border-l-blue-400 flex flex-col justify-between">
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <ArrowUpFromLine className="h-4 w-4 text-blue-500 dark:text-blue-400" />
-                <span className="text-on-surface-variant dark:text-zinc-400 font-semibold text-xs uppercase tracking-widest">
+                <span className="text-on-surface-variant dark:text-night-400 font-semibold text-xs uppercase tracking-widest">
                   In Transit
                 </span>
               </div>
@@ -271,7 +272,7 @@ export default function HostWallet() {
                 </div>
               )}
             </div>
-            <p className="text-[11px] text-on-surface-variant dark:text-zinc-500 mt-4 leading-relaxed">
+            <p className="text-[11px] text-on-surface-variant dark:text-night-500 mt-4 leading-relaxed">
               Money for pending bank transfers — typically arrives in 3–5
               business days. Each request stays in your history.
             </p>
@@ -288,9 +289,9 @@ export default function HostWallet() {
         <div
           ref={walletActivityRef}
           id="wallet-activity"
-          className="scroll-mt-28 bg-white dark:bg-zinc-900 rounded-2xl shadow-sm border border-outline-variant/10 dark:border-zinc-700 overflow-hidden"
+          className="scroll-mt-28 bg-white dark:bg-night-900 rounded-2xl shadow-sm border border-outline-variant/10 dark:border-night-700 overflow-hidden"
         >
-          <div className="px-8 py-0 flex items-center justify-between border-b border-outline-variant/10 dark:border-zinc-700">
+          <div className="px-8 py-0 flex items-center justify-between border-b border-outline-variant/10 dark:border-night-700">
             <div className="flex">
               {(["earnings", "withdrawals"] as const).map((tab) => (
                 <button
@@ -299,8 +300,8 @@ export default function HostWallet() {
                   onClick={() => setActiveTab(tab)}
                   className={`px-5 py-4 text-xs font-bold uppercase tracking-widest transition-colors border-b-2 ${
                     activeTab === tab
-                      ? "border-primary text-primary dark:border-green-400 dark:text-green-400"
-                      : "border-transparent text-on-surface-variant dark:text-zinc-400 hover:text-primary dark:hover:text-green-400"
+                      ? "border-primary text-primary dark:border-mint-400 dark:text-mint-400"
+                      : "border-transparent text-on-surface-variant dark:text-night-400 hover:text-primary dark:hover:text-mint-400"
                   }`}
                 >
                   {tab === "earnings" ? (
@@ -308,7 +309,7 @@ export default function HostWallet() {
                       <TrendingDown className="h-3.5 w-3.5" />
                       Earnings{" "}
                       {totalE > 0 && (
-                        <span className="bg-primary/10 dark:bg-green-900/40 text-primary dark:text-green-400 rounded-full px-1.5 py-0.5 text-[9px]">
+                        <span className="bg-primary/10 dark:bg-mint-900/40 text-primary dark:text-mint-400 rounded-full px-1.5 py-0.5 text-[9px]">
                           {totalE}
                         </span>
                       )}
@@ -318,7 +319,7 @@ export default function HostWallet() {
                       <ArrowUpFromLine className="h-3.5 w-3.5" />
                       Withdrawals{" "}
                       {totalWithdrawalsCount > 0 && (
-                        <span className="bg-primary/10 dark:bg-green-900/40 text-primary dark:text-green-400 rounded-full px-1.5 py-0.5 text-[9px]">
+                        <span className="bg-primary/10 dark:bg-mint-900/40 text-primary dark:text-mint-400 rounded-full px-1.5 py-0.5 text-[9px]">
                           {totalWithdrawalsCount}
                         </span>
                       )}
@@ -331,12 +332,13 @@ export default function HostWallet() {
             {activeTab === "earnings" && (
               <button
                 type="button"
-                onClick={exportEarningsCSV}
-                disabled={earnings.length === 0}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant/30 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-xs font-semibold text-on-surface dark:text-white hover:bg-surface-container-low dark:hover:bg-zinc-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
+                onClick={() => void exportEarningsCSV()}
+                disabled={earnings.length === 0 || exportingStatement}
+                aria-busy={exportingStatement}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant/30 dark:border-night-700 bg-white dark:bg-night-800 text-xs font-semibold text-on-surface dark:text-night-100 hover:bg-surface-container-low dark:hover:bg-night-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
                 title="Download earnings ledger as CSV"
               >
-                <Download className="h-3.5 w-3.5 text-primary dark:text-green-400" />
+                <Download className="h-3.5 w-3.5 text-primary dark:text-mint-400" />
                 <span className="hidden sm:inline">Export Statement</span>
                 <span className="sm:hidden">Export</span>
               </button>
@@ -344,7 +346,7 @@ export default function HostWallet() {
 
             {activeTab === "withdrawals" && (
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3 w-3 text-on-surface-variant dark:text-zinc-500" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3 w-3 text-on-surface-variant dark:text-night-500" />
                 <input
                   type="text"
                   value={search}
@@ -353,7 +355,7 @@ export default function HostWallet() {
                     resetWithdrawalPaging();
                   }}
                   placeholder="Search withdrawals…"
-                  className="pl-8 pr-3 py-1.5 bg-surface-container-low dark:bg-zinc-800 rounded-lg text-xs border-0 focus:outline-none focus:ring-2 focus:ring-primary/20 dark:text-white placeholder:text-on-surface-variant/50 dark:placeholder:text-zinc-500 w-36 sm:w-48"
+                  className="pl-8 pr-3 py-1.5 bg-surface-container-low dark:bg-night-800 rounded-lg text-xs border-0 focus:outline-none focus:ring-2 focus:ring-primary/20 dark:text-night-100 placeholder:text-on-surface-variant/50 dark:placeholder:text-night-500 w-36 sm:w-48"
                 />
               </div>
             )}
@@ -362,20 +364,20 @@ export default function HostWallet() {
           {activeTab === "earnings" && (
             <>
               {/* Mobile Earnings Cards */}
-              <div className="md:hidden divide-y divide-outline-variant/10 dark:divide-zinc-800">
+              <div className="md:hidden divide-y divide-outline-variant/10 dark:divide-night-800">
                 {earningsLoading ? (
                   <div className="py-12 text-center">
-                    <Loader2 className="h-6 w-6 animate-spin text-primary dark:text-green-400 mx-auto" />
+                    <Loader2 className="h-6 w-6 animate-spin text-primary dark:text-mint-400 mx-auto" />
                   </div>
                 ) : earnings.length === 0 ? (
-                  <p className="px-6 py-8 text-center text-sm text-on-surface-variant dark:text-zinc-400">
+                  <p className="px-6 py-8 text-center text-sm text-on-surface-variant dark:text-night-400">
                     No earnings yet — earnings appear here when guests book your experiences.
                   </p>
                 ) : (
                   earnings.map((row) => (
-                    <div key={row._id} className="p-4 space-y-2 bg-white dark:bg-zinc-900">
+                    <div key={row._id} className="p-4 space-y-2 bg-white dark:bg-night-900">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs text-on-surface-variant dark:text-zinc-400 font-medium">
+                        <span className="text-xs text-on-surface-variant dark:text-night-400 font-medium">
                           {fmtDate(row.date)}
                         </span>
                         {row.status === "held" ? (
@@ -383,7 +385,7 @@ export default function HostWallet() {
                             <Clock className="h-2.5 w-2.5" /> Held
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-secondary-container dark:bg-emerald-900/40 text-on-secondary-fixed-variant dark:text-green-400 uppercase">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-secondary-container dark:bg-mint-900/40 text-on-secondary-fixed-variant dark:text-mint-400 uppercase">
                             <CheckCircle2 className="h-2.5 w-2.5" /> Released
                           </span>
                         )}
@@ -393,17 +395,19 @@ export default function HostWallet() {
                           <img
                             src={row.booking.experience.imageCover}
                             alt=""
+                            loading="lazy"
+                            decoding="async"
                             className="w-8 h-8 rounded-lg object-cover shrink-0"
                           />
                         )}
-                        <p className="text-xs font-semibold text-on-surface dark:text-white line-clamp-2">
+                        <p className="text-xs font-semibold text-on-surface dark:text-night-100 line-clamp-2">
                           {row.booking?.experience?.title ?? "Hosted Experience"}
                         </p>
                       </div>
-                      <div className="flex items-center justify-between text-xs pt-1 border-t border-outline-variant/10 dark:border-zinc-800">
-                        <span className="text-on-surface-variant dark:text-zinc-400">Gross: ETB {etb(row.grossCents)}</span>
+                      <div className="flex items-center justify-between text-xs pt-1 border-t border-outline-variant/10 dark:border-night-800">
+                        <span className="text-on-surface-variant dark:text-night-400">Gross: ETB {etb(row.grossCents)}</span>
                         <span className="text-error dark:text-red-400">Fee: −ETB {etb(row.feeCents)}</span>
-                        <span className="font-bold text-primary dark:text-green-400">Net: ETB {etb(row.netCents)}</span>
+                        <span className="font-bold text-primary dark:text-mint-400">Net: ETB {etb(row.netCents)}</span>
                       </div>
                     </div>
                   ))
@@ -414,7 +418,7 @@ export default function HostWallet() {
               <div className="hidden md:block overflow-x-auto scrollbar-hide">
                 <table className="w-full text-left min-w-[640px]">
                   <thead>
-                    <tr className="bg-surface-container-low dark:bg-zinc-800 text-on-surface-variant dark:text-zinc-400 text-[10px] uppercase tracking-widest font-bold">
+                    <tr className="bg-surface-container-low dark:bg-night-800 text-on-surface-variant dark:text-night-400 text-[10px] uppercase tracking-widest font-bold">
                       <th className="px-8 py-4">Date</th>
                       <th className="px-4 py-4 min-w-[200px]">Experience</th>
                       <th className="px-4 py-4">Gross</th>
@@ -424,18 +428,18 @@ export default function HostWallet() {
                       <th className="px-6 py-4 text-right">Receipt</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-outline-variant/10 dark:divide-zinc-800">
+                  <tbody className="divide-y divide-outline-variant/10 dark:divide-night-800">
                     {earningsLoading ? (
                       <tr>
                         <td colSpan={7} className="px-8 py-12 text-center">
-                          <Loader2 className="h-6 w-6 animate-spin text-primary dark:text-green-400 mx-auto" />
+                          <Loader2 className="h-6 w-6 animate-spin text-primary dark:text-mint-400 mx-auto" />
                         </td>
                       </tr>
                     ) : earnings.length === 0 ? (
                       <tr>
                         <td
                           colSpan={7}
-                          className="px-8 py-12 text-center text-sm text-on-surface-variant dark:text-zinc-400"
+                          className="px-8 py-12 text-center text-sm text-on-surface-variant dark:text-night-400"
                         >
                           No earnings yet — earnings appear here when guests
                           book your experiences.
@@ -465,31 +469,31 @@ export default function HostWallet() {
 
           {activeTab === "withdrawals" && (
             <>
-              <p className="px-8 py-3 text-[11px] text-on-surface-variant dark:text-zinc-500 border-b border-outline-variant/10 dark:border-zinc-700 leading-relaxed">
+              <p className="px-8 py-3 text-[11px] text-on-surface-variant dark:text-night-500 border-b border-outline-variant/10 dark:border-night-700 leading-relaxed">
                 Past and pending payouts are listed below.{" "}
-                <span className="text-on-surface dark:text-zinc-400 font-medium">
+                <span className="text-on-surface dark:text-night-400 font-medium">
                   You can start one new payout request every 7 days.
                 </span>
               </p>
 
               {withdrawalsLoading ? (
                 <div className="flex justify-center py-16">
-                  <Loader2 className="h-8 w-8 animate-spin text-primary dark:text-green-400" />
+                  <Loader2 className="h-8 w-8 animate-spin text-primary dark:text-mint-400" />
                 </div>
               ) : (
                 <>
-                  <div className="px-8 py-3 bg-amber-50/70 dark:bg-amber-950/25 border-b border-outline-variant/10 dark:border-zinc-800">
+                  <div className="px-8 py-3 bg-amber-50/70 dark:bg-amber-950/25 border-b border-outline-variant/10 dark:border-night-800">
                     <h3 className="text-xs font-bold uppercase tracking-widest text-amber-900 dark:text-amber-400">
                       Pending requests ({pendingWithdrawalsTotal})
                     </h3>
-                    <p className="text-[10px] text-on-surface-variant dark:text-zinc-500 mt-0.5">
+                    <p className="text-[10px] text-on-surface-variant dark:text-night-500 mt-0.5">
                       In queue for bank transfer
                     </p>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left">
                       <thead>
-                        <tr className="bg-surface-container-low dark:bg-zinc-800 text-on-surface-variant dark:text-zinc-400 text-[10px] uppercase tracking-widest font-bold">
+                        <tr className="bg-surface-container-low dark:bg-night-800 text-on-surface-variant dark:text-night-400 text-[10px] uppercase tracking-widest font-bold">
                           <th className="px-8 py-4">Date</th>
                           <th className="px-4 py-4">Reference</th>
                           <th className="px-4 py-4">Type</th>
@@ -499,12 +503,12 @@ export default function HostWallet() {
                           <th className="px-8 py-4">Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-outline-variant/10 dark:divide-zinc-800">
+                      <tbody className="divide-y divide-outline-variant/10 dark:divide-night-800">
                         {pendingWithdrawalsRows.length === 0 ? (
                           <tr>
                             <td
                               colSpan={7}
-                              className="px-8 py-8 text-center text-sm text-on-surface-variant dark:text-zinc-400"
+                              className="px-8 py-8 text-center text-sm text-on-surface-variant dark:text-night-400"
                             >
                               {search
                                 ? "No pending withdrawals match your search."
@@ -526,18 +530,18 @@ export default function HostWallet() {
                     onPageChange={setPendingWithdrawalsPage}
                   />
 
-                  <div className="px-8 py-3 bg-surface-container-low/60 dark:bg-zinc-800/40 border-t border-b border-outline-variant/10 dark:border-zinc-800">
-                    <h3 className="text-xs font-bold uppercase tracking-widest text-primary dark:text-green-400">
+                  <div className="px-8 py-3 bg-surface-container-low/60 dark:bg-night-800/40 border-t border-b border-outline-variant/10 dark:border-night-800">
+                    <h3 className="text-xs font-bold uppercase tracking-widest text-primary dark:text-mint-400">
                       Withdrawal history ({historyWithdrawalsTotal})
                     </h3>
-                    <p className="text-[10px] text-on-surface-variant dark:text-zinc-500 mt-0.5">
+                    <p className="text-[10px] text-on-surface-variant dark:text-night-500 mt-0.5">
                       Paid, failed, or cancelled — permanent record
                     </p>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left">
                       <thead>
-                        <tr className="bg-surface-container-low dark:bg-zinc-800 text-on-surface-variant dark:text-zinc-400 text-[10px] uppercase tracking-widest font-bold">
+                        <tr className="bg-surface-container-low dark:bg-night-800 text-on-surface-variant dark:text-night-400 text-[10px] uppercase tracking-widest font-bold">
                           <th className="px-8 py-4">Date</th>
                           <th className="px-4 py-4">Reference</th>
                           <th className="px-4 py-4">Type</th>
@@ -547,12 +551,12 @@ export default function HostWallet() {
                           <th className="px-8 py-4">Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-outline-variant/10 dark:divide-zinc-800">
+                      <tbody className="divide-y divide-outline-variant/10 dark:divide-night-800">
                         {historyWithdrawalsRows.length === 0 ? (
                           <tr>
                             <td
                               colSpan={7}
-                              className="px-8 py-8 text-center text-sm text-on-surface-variant dark:text-zinc-400"
+                              className="px-8 py-8 text-center text-sm text-on-surface-variant dark:text-night-400"
                             >
                               {search
                                 ? "No past withdrawals match your search."

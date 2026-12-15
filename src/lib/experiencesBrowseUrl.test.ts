@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildApiParamsFromExperiencesUrl,
   experienceUrlStringEquals,
   parseExperiencesUrlSearch,
   serializeExperiencesUrl,
 } from "./experiencesBrowseUrl";
 
-const LIMIT = 10;
 const CATALOG = 8_000;
 
 describe("parseExperiencesUrlSearch", () => {
@@ -76,27 +74,5 @@ describe("experienceUrlStringEquals", () => {
     const a = new URLSearchParams("a=1&b=2");
     const b = new URLSearchParams("b=2&a=1");
     expect(experienceUrlStringEquals(a, b)).toBe(true);
-  });
-});
-
-describe("buildApiParamsFromExperiencesUrl", () => {
-  it("matches buildExperiencesBrowseParams for a complex URL", () => {
-    const p = new URLSearchParams(
-      "page=1&sort=rating&rating=3.5&category=History",
-    );
-    const api = buildApiParamsFromExperiencesUrl(p, CATALOG, LIMIT);
-    expect(api).toMatchObject({
-      page: 1,
-      limit: LIMIT,
-      sort: "-ratingsAverage",
-      "ratingsAverage[gte]": 3.5,
-      category: "History",
-    });
-  });
-
-  it("does not set onlyAvailable", () => {
-    const p = new URLSearchParams("sort=soonest");
-    const api = buildApiParamsFromExperiencesUrl(p, CATALOG, LIMIT);
-    expect((api as Record<string, unknown>).onlyAvailable).toBeUndefined();
   });
 });

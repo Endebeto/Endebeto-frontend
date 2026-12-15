@@ -34,7 +34,7 @@ export function AdminUsersConfirmDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="bg-white dark:bg-[#2d3133] rounded-2xl w-full max-w-sm p-6 shadow-2xl pointer-events-auto outline-none">
+        className="bg-white dark:bg-night-900 rounded-2xl w-full max-w-sm p-6 shadow-2xl pointer-events-auto outline-none">
         <h3 id={titleId} className="font-headline font-extrabold text-lg text-primary mb-1">{title}</h3>
         <p className="text-sm text-on-surface-variant mb-6">{message}</p>
         <div className="flex gap-3 justify-end items-center">

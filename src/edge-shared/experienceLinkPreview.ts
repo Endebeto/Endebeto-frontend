@@ -219,7 +219,9 @@ export async function tryOgResponseForExperiencePreview(opts: {
     status: 200,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": "public, s-maxage=300, stale-while-revalidate=86400",
+      // Bot-only HTML: never let a shared cache hand it to real visitors.
+      "Cache-Control": "private, max-age=300",
+      Vary: "User-Agent",
     },
   });
 }

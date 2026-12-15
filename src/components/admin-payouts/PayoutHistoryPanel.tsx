@@ -44,7 +44,7 @@ export function PayoutHistoryPanel({
   onReveal: (wrId: string) => void;
 }) {
   return (
-    <div className="bg-white dark:bg-[#2d3133] rounded-2xl shadow-sm min-w-0">
+    <div className="bg-white dark:bg-night-900 rounded-2xl shadow-sm min-w-0">
       <div className="px-6 py-4 bg-surface-container-low/50 border-b border-outline-variant/10">
         <h3 className="font-headline font-extrabold text-base text-primary flex items-center gap-2">
           <History className="h-4 w-4 text-on-surface-variant" /> Transaction
@@ -118,6 +118,7 @@ export function PayoutHistoryPanel({
                             >
                               {wr.host?.photo ? (
                                 <img
+                                  loading="lazy"
                                   src={wr.host.photo}
                                   alt={wr.host.name}
                                   className="w-9 h-9 rounded-full object-cover shrink-0"

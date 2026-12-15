@@ -36,7 +36,7 @@ export function HostExperienceDescriptionToolbar({
   className,
 }: Props) {
   const btnCls =
-    "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-outline-variant/35 bg-white dark:bg-zinc-800 dark:border-zinc-600 text-on-surface dark:text-zinc-200 hover:bg-surface-container-low dark:hover:bg-zinc-700 transition-colors disabled:opacity-40 disabled:pointer-events-none";
+    "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-outline-variant/35 bg-white dark:bg-night-800 dark:border-night-600 text-on-surface dark:text-night-200 hover:bg-surface-container-low dark:hover:bg-night-700 transition-colors disabled:opacity-40 disabled:pointer-events-none";
 
   const applyBold = () => {
     const el = textareaRef.current;
@@ -88,7 +88,7 @@ export function HostExperienceDescriptionToolbar({
       role="toolbar"
       aria-label="Description formatting"
     >
-      <span className="text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant dark:text-zinc-500 mr-1">
+      <span className="text-[10px] font-semibold uppercase tracking-wide text-on-surface-variant dark:text-night-500 mr-1">
         Quick format
       </span>
       <button type="button" className={btnCls} onClick={applyBold} disabled={disabled} title="Bold">

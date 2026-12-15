@@ -1,5 +1,6 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useId } from "react";
 import { createPortal } from "react-dom";
+import { useModalA11y } from "@/hooks/useModalA11y";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getFriendlyErrorMessage } from "@/lib/errors";
@@ -13,8 +14,6 @@ import {
   Pencil,
   X,
   Loader2,
-  CheckCircle2,
-  AlertCircle,
   CalendarDays,
   Sparkles,
 } from "lucide-react";
@@ -26,7 +25,15 @@ import {
   type UpdateSlotPayload,
 } from "@/services/slots.service";
 import type { Experience } from "@/services/experiences.service";
-import { localDateInputInDays, toLocalDateInput, toLocalDateTimeInput } from "@/lib/localDate";
+import { DAYS_OF_WEEK } from "@/lib/experienceForm";
+import {
+  formatSessionDate,
+  formatSessionTime,
+  sessionDateKey,
+  sessionInputToISO,
+  toSessionDateTimeInput,
+  SESSION_TIME_ZONE_LABEL,
+} from "@/lib/sessionTime";
 
 interface HostScheduleManagerModalProps {
   experience: Experience;
@@ -35,15 +42,88 @@ interface HostScheduleManagerModalProps {
 
 type TabType = "slots" | "single" | "recurring";
 
-const DAYS_OF_WEEK = [
-  { label: "Sun", value: 0 },
-  { label: "Mon", value: 1 },
-  { label: "Tue", value: 2 },
-  { label: "Wed", value: 3 },
-  { label: "Thu", value: 4 },
-  { label: "Fri", value: 5 },
-  { label: "Sat", value: 6 },
-];
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** Addis calendar date `days` from now ("YYYY-MM-DD"). */
+const addisDateInDays = (days: number) => sessionDateKey(Date.now() + days * DAY_MS);
+const ZONE_HINT = `(Addis Ababa time, ${SESSION_TIME_ZONE_LABEL})`;
+
+/** Confirmation for deleting / cancelling one session. A nested accessible dialog. */
+function SlotDeleteConfirm({
+  slot,
+  pending,
+  onCancel,
+  onConfirm,
+}: {
+  slot: ExperienceSlot;
+  pending: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const titleId = useId();
+  const dialogRef = useModalA11y<HTMLDivElement>({ onClose: onCancel, closeDisabled: pending });
+  const hasGuests = slot.bookedGuests > 0;
+  return (
+    <div className="fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div
+        ref={dialogRef}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="bg-white dark:bg-night-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-outline-variant/20 dark:border-night-800 space-y-4 outline-none"
+      >
+        <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400 flex items-center justify-center mx-auto">
+          <Trash2 className="h-6 w-6" aria-hidden />
+        </div>
+        <div className="text-center space-y-2">
+          <h3 id={titleId} className="font-headline font-bold text-base text-on-surface dark:text-night-100">
+            {hasGuests ? "Cancel This Session?" : "Delete Time Slot?"}
+          </h3>
+          <p className="text-xs text-on-surface-variant dark:text-night-400 leading-relaxed">
+            {hasGuests
+              ? `This session has ${slot.bookedGuests} booked guest(s). Cancelling will stop further bookings while keeping past booking records intact.`
+              : "This session will be permanently removed from your calendar. This action cannot be undone."}
+          </p>
+          <div className="mt-3 text-xs font-semibold text-on-surface dark:text-night-200 bg-surface-container-low dark:bg-night-800/60 py-2 px-3 rounded-xl border border-outline-variant/15 flex items-center justify-center gap-2">
+            <Calendar className="h-3.5 w-3.5 text-primary shrink-0" aria-hidden />
+            <span>
+              {formatSessionDate(slot.startTime, {
+                weekday: "short",
+                month: "short",
+                day: "numeric",
+              })}
+              {" at "}
+              {formatSessionTime(slot.startTime)}
+            </span>
+          </div>
+        </div>
+        <div className="flex gap-2 pt-2">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="flex-1 py-2.5 rounded-xl border border-outline-variant/30 text-xs font-bold text-on-surface hover:bg-surface-container transition-colors"
+          >
+            Keep Session
+          </button>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={onConfirm}
+            className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
+          >
+            {pending ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-label="Working" />
+            ) : hasGuests ? (
+              "Yes, Cancel"
+            ) : (
+              "Yes, Delete"
+            )}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function HostScheduleManagerModal({
   experience,
@@ -52,12 +132,13 @@ export function HostScheduleManagerModal({
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<TabType>("slots");
   const expId = experience._id || experience.id;
+  const fid = useId();
+  const titleId = `${fid}-title`;
 
   // Query slots
   const {
     data: slotsData,
     isLoading,
-    refetch,
   } = useQuery({
     queryKey: ["experience-slots", expId],
     queryFn: () => slotsService.getExperienceSlots(expId, { includeCancelled: true }),
@@ -80,16 +161,13 @@ export function HostScheduleManagerModal({
   // Recurring form state
   const [recurringDays, setRecurringDays] = useState<number[]>([0, 6]); // Default weekends
   const [recurringTime, setRecurringTime] = useState("10:00");
-  const [recurringStartDate, setRecurringStartDate] = useState(() => {
-    return localDateInputInDays(1);
-  });
-  const [recurringEndDate, setRecurringEndDate] = useState(() => {
-    return localDateInputInDays(28); // 4 weeks ahead
-  });
+  const [recurringStartDate, setRecurringStartDate] = useState(() => addisDateInDays(1));
+  const [recurringEndDate, setRecurringEndDate] = useState(() => addisDateInDays(28)); // 4 weeks ahead
   const [recurringMaxGuests, setRecurringMaxGuests] = useState(
     experience.maxGuests || 4,
   );
   const [recurringPrice, setRecurringPrice] = useState<string>("");
+  // The backend applies `cutoffHours` to every generated session.
   const [recurringCutoff, setRecurringCutoff] = useState<number>(2);
 
   // Edit slot inline state
@@ -203,14 +281,19 @@ export function HostScheduleManagerModal({
       toast.error("Please pick a date and start time");
       return;
     }
-    const startTime = new Date(singleDate);
-    if (startTime <= new Date()) {
+    // U-H2: the picked wall time is Addis Ababa time, not the browser's zone.
+    const startIso = sessionInputToISO(singleDate);
+    if (!startIso) {
+      toast.error("Please pick a valid date and start time");
+      return;
+    }
+    if (new Date(startIso).getTime() <= Date.now()) {
       toast.error("Start time must be in the future");
       return;
     }
 
     createSingleMutation.mutate({
-      startTime: startTime.toISOString(),
+      startTime: startIso,
       maxGuests: Number(singleMaxGuests) || experience.maxGuests,
       price: singlePrice && Number(singlePrice) > 0 ? Number(singlePrice) : null,
       cutoffHours: Number(singleCutoff) || 0,
@@ -232,7 +315,7 @@ export function HostScheduleManagerModal({
       toast.error("Please specify both start date and end date");
       return;
     }
-    if (new Date(recurringEndDate) < new Date(recurringStartDate)) {
+    if (recurringEndDate < recurringStartDate) {
       toast.error("End date must be after start date");
       return;
     }
@@ -250,6 +333,13 @@ export function HostScheduleManagerModal({
     });
   };
 
+  // U-H5: labelled dialog, focus trap, Escape closes (but not while the
+  // delete confirmation is open — Escape closes that one instead).
+  const dialogRef = useModalA11y<HTMLDivElement>({
+    onClose,
+    closeDisabled: slotToDelete !== null,
+  });
+
   const toggleDay = (dayVal: number) => {
     setRecurringDays((prev) =>
       prev.includes(dayVal)
@@ -259,33 +349,37 @@ export function HostScheduleManagerModal({
   };
 
   return createPortal(
-    <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto"
-      role="dialog"
-      aria-modal="true"
-    >
-      <div className="relative w-full max-w-2xl bg-white dark:bg-zinc-900 rounded-3xl border border-outline-variant/20 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="relative w-full max-w-2xl bg-white dark:bg-night-900 rounded-3xl border border-outline-variant/20 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] outline-none"
+      >
         {/* Header */}
-        <div className="px-6 py-5 border-b border-outline-variant/15 flex items-center justify-between bg-surface-container-lowest dark:bg-zinc-900/80">
+        <div className="px-6 py-5 border-b border-outline-variant/15 flex items-center justify-between bg-surface-container-lowest dark:bg-night-900/80">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-primary/10 dark:bg-primary/20 flex items-center justify-center text-primary">
-              <CalendarDays className="h-5 w-5" />
+            <div className="w-10 h-10 rounded-2xl bg-primary/10 dark:bg-mint-400/15 flex items-center justify-center text-primary">
+              <CalendarDays className="h-5 w-5" aria-hidden />
             </div>
             <div>
-              <h2 className="font-headline font-bold text-lg text-on-surface dark:text-white leading-tight">
+              <h2 id={titleId} className="font-headline font-bold text-lg text-on-surface dark:text-night-100 leading-tight">
                 Schedule &amp; Availability
               </h2>
-              <p className="text-xs text-on-surface-variant dark:text-zinc-400 line-clamp-1">
-                {experience.title}
+              <p className="text-xs text-on-surface-variant dark:text-night-400 line-clamp-1">
+                {experience.title} · times in Addis Ababa ({SESSION_TIME_ZONE_LABEL})
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close schedule manager"
             className="p-2 rounded-full hover:bg-surface-container text-on-surface-variant transition-colors"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" aria-hidden />
           </button>
         </div>
 
@@ -371,8 +465,6 @@ export function HostScheduleManagerModal({
               ) : (
                 <div className="space-y-3">
                   {slots.map((slot) => {
-                    const start = new Date(slot.startTime);
-                    const end = new Date(slot.endTime);
                     const isCancelled = slot.status === "cancelled";
                     const isFull = slot.status === "full" || slot.availableSpots === 0;
 
@@ -384,14 +476,14 @@ export function HostScheduleManagerModal({
                             ? "bg-red-50/50 dark:bg-red-950/20 border-red-200/50 dark:border-red-900/30 opacity-75"
                             : isFull
                             ? "bg-amber-50/40 dark:bg-amber-950/20 border-amber-200/50 dark:border-amber-900/30"
-                            : "bg-surface-container-lowest dark:bg-zinc-800/40 border-outline-variant/20 hover:border-primary/30"
+                            : "bg-surface-container-lowest dark:bg-night-800/40 border-outline-variant/20 hover:border-primary/30"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
-                              <span className="font-headline font-bold text-sm text-on-surface dark:text-zinc-100">
-                                {start.toLocaleDateString(undefined, {
+                              <span className="font-headline font-bold text-sm text-on-surface dark:text-night-100">
+                                {formatSessionDate(slot.startTime, {
                                   weekday: "short",
                                   month: "short",
                                   day: "numeric",
@@ -399,16 +491,10 @@ export function HostScheduleManagerModal({
                                 })}
                               </span>
                               <span className="text-xs text-on-surface-variant flex items-center gap-1">
-                                <Clock className="h-3 w-3" />
-                                {start.toLocaleTimeString([], {
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })}
+                                <Clock className="h-3 w-3" aria-hidden />
+                                {formatSessionTime(slot.startTime, { withZone: false })}
                                 {" – "}
-                                {end.toLocaleTimeString([], {
-                                  hour: "2-digit",
-                                  minute: "2-digit",
-                                })}
+                                {formatSessionTime(slot.endTime)}
                               </span>
 
                               {slot.isRecurring && (
@@ -423,7 +509,7 @@ export function HostScheduleManagerModal({
                                     ? "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300"
                                     : isFull
                                     ? "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
-                                    : "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300"
+                                    : "bg-green-100 text-green-800 dark:bg-mint-900/40 dark:text-mint-300"
                                 }`}
                               >
                                 {slot.status}
@@ -443,7 +529,7 @@ export function HostScheduleManagerModal({
 
                               <span>
                                 Price:{" "}
-                                <strong className="text-on-surface dark:text-zinc-200">
+                                <strong className="text-on-surface dark:text-night-200">
                                   {slot.price != null &&
                                   Number(slot.price) > 0 &&
                                   Number(slot.price) !== experience.price
@@ -475,8 +561,10 @@ export function HostScheduleManagerModal({
                                 }
                                 className="p-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors"
                                 title="Edit session capacity and price"
+                                aria-label={`Edit session on ${formatSessionDate(slot.startTime)} at ${formatSessionTime(slot.startTime)}`}
+                                aria-expanded={editingSlotId === slot._id}
                               >
-                                <Pencil className="h-4 w-4" />
+                                <Pencil className="h-4 w-4" aria-hidden />
                               </button>
                               <button
                                 type="button"
@@ -484,8 +572,9 @@ export function HostScheduleManagerModal({
                                 onClick={() => setSlotToDelete(slot)}
                                 className="p-1.5 rounded-lg hover:bg-red-50 text-red-600 dark:hover:bg-red-900/30 transition-colors"
                                 title="Delete or cancel session"
+                                aria-label={`Delete or cancel session on ${formatSessionDate(slot.startTime)} at ${formatSessionTime(slot.startTime)}`}
                               >
-                                <Trash2 className="h-4 w-4" />
+                                <Trash2 className="h-4 w-4" aria-hidden />
                               </button>
                             </div>
                           )}
@@ -591,7 +680,7 @@ export function HostScheduleManagerModal({
           {/* TAB 2: ADD SINGLE SESSION */}
           {activeTab === "single" && (
             <form onSubmit={handleCreateSingle} className="space-y-4">
-              <div className="bg-primary/5 dark:bg-primary/10 p-3.5 rounded-2xl border border-primary/20 text-xs text-primary flex items-start gap-2">
+              <div className="bg-primary/5 dark:bg-mint-400/10 p-3.5 rounded-2xl border border-primary/20 text-xs text-primary flex items-start gap-2">
                 <Sparkles className="h-4 w-4 shrink-0 mt-0.5" />
                 <span>
                   Add a specific date and time for this experience. You can customize capacity,
@@ -600,14 +689,18 @@ export function HostScheduleManagerModal({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-on-surface-variant mb-1.5">
-                  Start Date &amp; Time *
+                <label
+                  htmlFor={`${fid}-single-start`}
+                  className="block text-xs font-bold text-on-surface-variant mb-1.5"
+                >
+                  Start Date &amp; Time * {ZONE_HINT}
                 </label>
                 <input
+                  id={`${fid}-single-start`}
                   type="datetime-local"
                   required
                   value={singleDate}
-                  min={toLocalDateTimeInput()}
+                  min={toSessionDateTimeInput(new Date())}
                   onChange={(e) => setSingleDate(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant/30 bg-surface-container-lowest text-sm focus:border-primary focus:outline-none"
                 />
@@ -706,7 +799,7 @@ export function HostScheduleManagerModal({
           {/* TAB 3: BATCH RECURRING SCHEDULE */}
           {activeTab === "recurring" && (
             <form onSubmit={handleCreateRecurring} className="space-y-4">
-              <div className="bg-primary/5 dark:bg-primary/10 p-3.5 rounded-2xl border border-primary/20 text-xs text-primary flex items-start gap-2">
+              <div className="bg-primary/5 dark:bg-mint-400/10 p-3.5 rounded-2xl border border-primary/20 text-xs text-primary flex items-start gap-2">
                 <Repeat className="h-4 w-4 shrink-0 mt-0.5" />
                 <span>
                   Automatically generate multiple future sessions on chosen weekdays within a
@@ -742,10 +835,14 @@ export function HostScheduleManagerModal({
 
               {/* Time of Day */}
               <div>
-                <label className="block text-xs font-bold text-on-surface-variant mb-1.5">
-                  Session Start Time (24h) *
+                <label
+                  htmlFor={`${fid}-recurring-time`}
+                  className="block text-xs font-bold text-on-surface-variant mb-1.5"
+                >
+                  Session Start Time (24h) * {ZONE_HINT}
                 </label>
                 <input
+                  id={`${fid}-recurring-time`}
                   type="time"
                   required
                   value={recurringTime}
@@ -757,28 +854,36 @@ export function HostScheduleManagerModal({
               {/* Date Range */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-on-surface-variant mb-1.5">
+                  <label
+                    htmlFor={`${fid}-recurring-start`}
+                    className="block text-xs font-bold text-on-surface-variant mb-1.5"
+                  >
                     Start From Date *
                   </label>
                   <input
+                    id={`${fid}-recurring-start`}
                     type="date"
                     required
                     value={recurringStartDate}
-                    min={toLocalDateInput()}
+                    min={addisDateInDays(0)}
                     onChange={(e) => setRecurringStartDate(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant/30 bg-surface-container-lowest text-sm focus:border-primary focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-on-surface-variant mb-1.5">
+                  <label
+                    htmlFor={`${fid}-recurring-end`}
+                    className="block text-xs font-bold text-on-surface-variant mb-1.5"
+                  >
                     Until End Date *
                   </label>
                   <input
+                    id={`${fid}-recurring-end`}
                     type="date"
                     required
                     value={recurringEndDate}
-                    min={recurringStartDate || toLocalDateInput()}
+                    min={recurringStartDate || addisDateInDays(0)}
                     onChange={(e) => setRecurringEndDate(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant/30 bg-surface-container-lowest text-sm focus:border-primary focus:outline-none"
                   />
@@ -816,6 +921,27 @@ export function HostScheduleManagerModal({
                 </div>
               </div>
 
+              {/* Booking cutoff for every generated session */}
+              <div>
+                <label
+                  htmlFor={`${fid}-recurring-cutoff`}
+                  className="block text-xs font-bold text-on-surface-variant mb-1.5"
+                >
+                  Booking Cutoff (Hours Before Each Session)
+                </label>
+                <input
+                  id={`${fid}-recurring-cutoff`}
+                  type="number"
+                  min="0"
+                  value={recurringCutoff}
+                  onChange={(e) => setRecurringCutoff(Number(e.target.value))}
+                  className="w-full sm:w-48 px-3.5 py-2.5 rounded-xl border border-outline-variant/30 bg-surface-container-lowest text-sm focus:border-primary focus:outline-none"
+                />
+                <p className="text-[10px] text-on-surface-variant mt-1">
+                  e.g. 2 means bookings close 2 hours before each session starts
+                </p>
+              </div>
+
               <div className="pt-2 flex justify-end gap-3">
                 <button
                   type="button"
@@ -840,70 +966,17 @@ export function HostScheduleManagerModal({
         </div>
       </div>
 
-      {/* Custom Confirmation Modal for Deleting/Cancelling Slots */}
+      {/* Confirmation for deleting / cancelling a slot (its own accessible dialog) */}
       {slotToDelete && (
-        <div
-          className="fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="bg-white dark:bg-zinc-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-outline-variant/20 dark:border-zinc-800 space-y-4">
-            <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400 flex items-center justify-center mx-auto">
-              <Trash2 className="h-6 w-6" />
-            </div>
-            <div className="text-center space-y-2">
-              <h3 className="font-headline font-bold text-base text-on-surface dark:text-white">
-                {slotToDelete.bookedGuests > 0 ? "Cancel This Session?" : "Delete Time Slot?"}
-              </h3>
-              <p className="text-xs text-on-surface-variant dark:text-zinc-400 leading-relaxed">
-                {slotToDelete.bookedGuests > 0
-                  ? `This session has ${slotToDelete.bookedGuests} booked guest(s). Cancelling will stop further bookings while keeping past booking records intact.`
-                  : "This session will be permanently removed from your calendar. This action cannot be undone."}
-              </p>
-              <div className="mt-3 text-xs font-semibold text-on-surface dark:text-zinc-200 bg-surface-container-low dark:bg-zinc-800/60 py-2 px-3 rounded-xl border border-outline-variant/15 flex items-center justify-center gap-2">
-                <Calendar className="h-3.5 w-3.5 text-primary shrink-0" />
-                <span>
-                  {new Date(slotToDelete.startTime).toLocaleDateString(undefined, {
-                    weekday: "short",
-                    month: "short",
-                    day: "numeric",
-                  })}
-                  {" at "}
-                  {new Date(slotToDelete.startTime).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </span>
-              </div>
-            </div>
-            <div className="flex gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setSlotToDelete(null)}
-                className="flex-1 py-2.5 rounded-xl border border-outline-variant/30 text-xs font-bold text-on-surface hover:bg-surface-container transition-colors"
-              >
-                Keep Session
-              </button>
-              <button
-                type="button"
-                disabled={deleteSlotMutation.isPending}
-                onClick={() => {
-                  deleteSlotMutation.mutate(slotToDelete._id);
-                  setSlotToDelete(null);
-                }}
-                className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
-              >
-                {deleteSlotMutation.isPending ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : slotToDelete.bookedGuests > 0 ? (
-                  "Yes, Cancel"
-                ) : (
-                  "Yes, Delete"
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
+        <SlotDeleteConfirm
+          slot={slotToDelete}
+          pending={deleteSlotMutation.isPending}
+          onCancel={() => setSlotToDelete(null)}
+          onConfirm={() => {
+            deleteSlotMutation.mutate(slotToDelete._id);
+            setSlotToDelete(null);
+          }}
+        />
       )}
     </div>,
     document.body,

@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi, type Mock } from "vitest";
 import { AxiosError, type InternalAxiosRequestConfig } from "axios";
-import api from "./api";
+import api, { isSessionProbeUrl } from "./api";
+import { SESSION_HINT_KEY } from "./sessionHint";
 
 type Handler = (config: InternalAxiosRequestConfig) => number | Promise<number>;
 
@@ -39,7 +40,7 @@ describe("api interceptors", () => {
   beforeEach(() => {
     calls = [];
     expired = vi.fn<() => void>();
-    localStorage.setItem("user", JSON.stringify({ _id: "u1" }));
+    localStorage.setItem(SESSION_HINT_KEY, JSON.stringify({ _id: "u1" }));
     window.addEventListener("auth:expired", onExpired);
   });
 
@@ -73,7 +74,7 @@ describe("api interceptors", () => {
       "GET /users/me",
     ]);
     expect(expired).not.toHaveBeenCalled();
-    expect(localStorage.getItem("user")).not.toBeNull();
+    expect(localStorage.getItem(SESSION_HINT_KEY)).not.toBeNull();
   });
 
   it("does not poison later 401s after a successful retry", async () => {
@@ -102,7 +103,7 @@ describe("api interceptors", () => {
     await expect(api.get("/wallet")).rejects.toBeTruthy();
     expect(calls.filter((c) => c === "POST /users/refresh")).toHaveLength(1);
     expect(expired).toHaveBeenCalledTimes(1);
-    expect(localStorage.getItem("user")).toBeNull();
+    expect(localStorage.getItem(SESSION_HINT_KEY)).toBeNull();
   });
 
   it("failed refresh for the /users/me probe does not fire auth:expired", async () => {
@@ -128,11 +129,27 @@ describe("api interceptors", () => {
     expect(calls.filter((c) => c === "POST /users/refresh")).toHaveLength(1);
   });
 
+  it("a failed refresh under /users/me/... still fires auth:expired", async () => {
+    install((config) =>
+      config.url === "/users/me/payout-account" || config.url === "/users/refresh" ? 401 : 200,
+    );
+    await expect(api.get("/users/me/payout-account")).rejects.toBeTruthy();
+    expect(expired).toHaveBeenCalledTimes(1);
+  });
+
+  it("isSessionProbeUrl matches only the /users/me path itself", () => {
+    expect(isSessionProbeUrl("/users/me")).toBe(true);
+    expect(isSessionProbeUrl("/users/me?fields=name")).toBe(true);
+    expect(isSessionProbeUrl("https://api.example.com/api/v1/users/me")).toBe(true);
+    expect(isSessionProbeUrl("/users/me/payout-account")).toBe(false);
+    expect(isSessionProbeUrl("/users/meetings")).toBe(false);
+  });
+
   it("401 on /users/login does not expire the session or wipe storage", async () => {
     install(() => 401);
     await expect(api.post("/users/login", {})).rejects.toBeTruthy();
     expect(calls).toEqual(["POST /users/login"]);
     expect(expired).not.toHaveBeenCalled();
-    expect(localStorage.getItem("user")).not.toBeNull();
+    expect(localStorage.getItem(SESSION_HINT_KEY)).not.toBeNull();
   });
 });

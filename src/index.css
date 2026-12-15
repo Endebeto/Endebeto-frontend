@@ -88,6 +88,11 @@ html {
     --destructive: #ba1a1a;
     --destructive-foreground: #ffffff;
 
+    /* text-primary / text-destructive (same as the fills in light; mint / soft red in dark) */
+    --text-primary: var(--primary);
+    --text-primary-container: var(--primary-container);
+    --text-destructive: var(--destructive);
+
     --border: #bfc9c3;
     --input: #bfc9c3;
     --ring: #003527;
@@ -117,53 +122,96 @@ html {
     --badge-certified: #ffddb8;
     --badge-certified-foreground: #2a1700;
     --rating: #f59e0b;
+
+    /*
+     * Dark-theme ramps (RGB channels → Tailwind `night-*` / `mint-*`, opacity modifiers work).
+     * Generated with Material 3 HCT from the same seed as the light palette (#064e3b, hue 171),
+     * so dark mode is the tonal mirror of light, not a different theme.
+     *   night: brand-tinted neutrals. 950 page · 900 card · 850 popover/inset · 800 raised/hover ·
+     *          700 border · 500 tertiary text · 400 secondary text · 100 primary text (never pure white)
+     *   mint:  brand emerald. 400 text/icons on dark (≈ light's #003527 role) · 600 fill w/ white text
+     */
+    --night-50: 243 244 241; /* #f3f4f1 */
+    --night-100: 230 233 229; /* #e6e9e5 */
+    --night-200: 218 222 218; /* #dadeda */
+    --night-300: 205 211 206; /* #cdd3ce */
+    --night-400: 183 193 186; /* #b7c1ba */
+    --night-500: 142 152 146; /* #8e9892 */
+    --night-600: 81 89 85; /* #515955 */
+    --night-700: 59 65 62; /* #3b413e */
+    --night-800: 39 44 42; /* #272c2a */
+    --night-850: 32 37 34; /* #202522 */
+    --night-900: 25 29 27; /* #191d1b */
+    --night-950: 17 20 18; /* #111412 */
+    --mint-50: 233 247 239; /* #e9f7ef */
+    --mint-100: 211 242 227; /* #d3f2e3 */
+    --mint-200: 189 234 213; /* #bdead5 */
+    --mint-300: 170 224 201; /* #aae0c9 */
+    --mint-400: 154 214 189; /* #9ad6bd */
+    --mint-500: 110 179 153; /* #6eb399 */
+    --mint-600: 38 117 92; /* #26755c */
+    --mint-700: 24 98 76; /* #18624c */
+    --mint-800: 15 78 59; /* #0f4e3b */
+    --mint-900: 11 55 42; /* #0b372a */
+    --mint-950: 8 36 27; /* #08241b */
   }
 
+  /*
+   * Dark = light's tonal mirror (Material 3 scheme from the same seed). Same hues and the same
+   * hierarchy as light: page → card → inset; emerald fills with white text; amber accent unchanged.
+   * Contrast (WCAG): primary text 13.9:1, secondary 9.2:1, tertiary ≥4.8:1, brand text 10.3:1 on cards.
+   */
   .dark {
-    /* Spec: Dark Surface #0a0a0a, Surface Container #1a1a1a, Primary Emerald #064e3b, Accent Amber #f59e0b */
-    --background: #0a0a0a;
-    --foreground: #fafafa;
-    --card: #1a1a1a;
-    --card-foreground: #fafafa;
-    --popover: #1a1a1a;
-    --popover-foreground: #fafafa;
-    --primary: #064e3b;
+    color-scheme: dark;
+    --background: rgb(var(--night-950));
+    --foreground: rgb(var(--night-100));
+    --card: rgb(var(--night-900));
+    --card-foreground: rgb(var(--night-100));
+    --popover: rgb(var(--night-850));
+    --popover-foreground: rgb(var(--night-100));
+    /* Fill emerald: lifted from #003527 so buttons read on a dark page (white text 6.9:1) */
+    --primary: #10664e;
     --primary-foreground: #ffffff;
     --primary-container: #064e3b;
-    /* On-canvas green text: matches Tailwind green-400 (same as host pages dark:text-green-400) */
-    --on-primary-container: #4ade80;
-    --secondary: #404040;
-    --secondary-foreground: #fafafa;
-    --secondary-container: #262626;
-    --on-secondary-container: #e5e5e5;
-    --tertiary-container: #713f12;
+    /* Brand text/icons on dark surfaces (used for .text-primary below) */
+    --on-primary-container: rgb(var(--mint-400));
+    --secondary: #344c42;
+    --secondary-foreground: #cee9db;
+    --secondary-container: #293d34;
+    --on-secondary-container: #cee9db;
+    /* Tertiary/amber roles are the same as light (fixed roles don't change between themes) */
+    --tertiary-container: #623c00;
     --on-tertiary-container: #f59e0b;
     --tertiary-fixed: #ffddb8;
     --on-tertiary-fixed: #2a1700;
-    --muted: #262626;
-    --muted-foreground: #a3a3a3;
+    --muted: rgb(var(--night-800));
+    --muted-foreground: rgb(var(--night-400));
     --accent: #f59e0b;
     --accent-foreground: #0a0a0a;
-    --destructive: #93000a;
-    --destructive-foreground: #ffdad6;
-    --border: #262626;
-    --input: #262626;
-    --ring: #f59e0b;
-    --surface-container-low: #141414;
-    --surface-container: #1a1a1a;
-    --surface-container-lowest: #0a0a0a;
-    --on-surface-variant: #a3a3a3;
-    --outline-variant: #333333;
-    --sidebar-background: #0a0a0a;
-    --sidebar-foreground: #fafafa;
-    --sidebar-primary: #ffffff;
-    --sidebar-primary-foreground: #064e3b;
-    --sidebar-accent: #1a1a1a;
-    --sidebar-accent-foreground: #fafafa;
-    --sidebar-border: #262626;
-    --sidebar-ring: #f59e0b;
-    --badge-heritage: #713f12;
-    --badge-heritage-foreground: #fde68a;
+    --destructive: #c1211f;
+    --destructive-foreground: #ffffff;
+    /* Brand text/icons on dark surfaces: the emerald fill is too dark to read as text */
+    --text-primary: var(--on-primary-container);
+    --text-primary-container: var(--on-primary-container);
+    --text-destructive: #ffb4ab;
+    --border: rgb(var(--night-700));
+    --input: rgb(var(--night-700));
+    --ring: rgb(var(--mint-400));
+    --surface-container-low: rgb(var(--night-850));
+    --surface-container: rgb(var(--night-800));
+    --surface-container-lowest: rgb(var(--night-900));
+    --on-surface-variant: rgb(var(--night-400));
+    --outline-variant: rgb(var(--night-700));
+    --sidebar-background: rgb(var(--mint-950));
+    --sidebar-foreground: rgb(var(--night-100));
+    --sidebar-primary: rgb(var(--night-100));
+    --sidebar-primary-foreground: #003527;
+    --sidebar-accent: rgb(var(--mint-900));
+    --sidebar-accent-foreground: rgb(var(--night-100));
+    --sidebar-border: rgb(var(--mint-900));
+    --sidebar-ring: rgb(var(--mint-400));
+    --badge-heritage: #623c00;
+    --badge-heritage-foreground: #ffddb8;
     --badge-certified: #ffddb8;
     --badge-certified-foreground: #2a1700;
     --rating: #f59e0b;
@@ -438,12 +486,3 @@ html {
   }
 }
 
-/* Dark: #064e3b is for fills; on-primary-container = green-400 for text-primary (host page accent) */
-@layer utilities {
-  .dark .text-primary {
-    color: var(--on-primary-container);
-  }
-  .dark .text-primary-container {
-    color: var(--on-primary-container);
-  }
-}

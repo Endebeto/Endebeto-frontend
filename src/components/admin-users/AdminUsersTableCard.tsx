@@ -135,7 +135,7 @@ export function AdminUsersTableCard({ admin }: { admin: UseAdminUsersReturn }) {
   };
 
   return (
-    <div className="bg-white dark:bg-[#2d3133] rounded-3xl shadow-sm overflow-hidden">
+    <div className="bg-white dark:bg-night-900 rounded-3xl shadow-sm overflow-hidden">
       {isLoading ? (
         <div className="flex justify-center py-16">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -202,7 +202,7 @@ export function AdminUsersTableCard({ admin }: { admin: UseAdminUsersReturn }) {
                     key={user._id}
                     className={`hover:bg-surface-container-low transition-colors group cursor-pointer ${
                       selectedIds.has(user._id)
-                        ? "bg-primary/5 dark:bg-primary/10"
+                        ? "bg-primary/5 dark:bg-mint-400/10"
                         : ""
                     }`}
                     onClick={() => {
@@ -229,6 +229,7 @@ export function AdminUsersTableCard({ admin }: { admin: UseAdminUsersReturn }) {
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-2.5">
                         <UserAvatar
+                          loading="lazy"
                           name={user.name}
                           photo={user.photo}
                           className="w-9 h-9 rounded-full bg-secondary-container"

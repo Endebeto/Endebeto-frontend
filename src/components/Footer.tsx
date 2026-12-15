@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { ArrowRight, Globe, Camera, Radio } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { SOCIAL_LINKS } from "@/lib/config";
 
 const FOOTER_NAV_LINK_CLASS =
   "text-xs md:text-sm text-on-surface-variant hover:text-primary transition-colors";
@@ -30,19 +31,24 @@ function FooterNavLink({
   );
 }
 
+/**
+ * Same places as the homepage map (EthiopiaExploreMap): none is under UK FCDO /
+ * US State Dept "against travel" advice as of Dec 2026. Lalibela and Gondar
+ * (Amhara) were removed while that advice stands.
+ */
 const EXPLORE_LINKS: { label: string; to: string }[] = [
   { label: "All Experiences", to: "/experiences" },
   {
-    label: "Lalibela",
-    to: `/experiences?q=${encodeURIComponent("Lalibela")}`,
-  },
-  {
-    label: "Gondar",
-    to: `/experiences?q=${encodeURIComponent("Gondar")}`,
-  },
-  {
     label: "Addis Ababa",
     to: `/experiences?q=${encodeURIComponent("Addis Ababa")}`,
+  },
+  {
+    label: "Harar",
+    to: `/experiences?q=${encodeURIComponent("Harar")}`,
+  },
+  {
+    label: "Hawassa",
+    to: `/experiences?q=${encodeURIComponent("Hawassa")}`,
   },
 ];
 
@@ -55,18 +61,7 @@ const SUPPORT_LINKS: { label: string; to?: string; href?: string }[] = [
 ];
 
 const Footer = () => {
-  const websiteUrl =
-    typeof import.meta.env.VITE_SOCIAL_WEBSITE === "string"
-      ? import.meta.env.VITE_SOCIAL_WEBSITE.trim()
-      : "";
-  const instagramUrl =
-    typeof import.meta.env.VITE_SOCIAL_INSTAGRAM === "string"
-      ? import.meta.env.VITE_SOCIAL_INSTAGRAM.trim()
-      : "";
-  const linkedinUrl =
-    typeof import.meta.env.VITE_SOCIAL_LINKEDIN === "string"
-      ? import.meta.env.VITE_SOCIAL_LINKEDIN.trim()
-      : "";
+  const { website: websiteUrl, instagram: instagramUrl, linkedin: linkedinUrl } = SOCIAL_LINKS;
 
   const socialItems: { Icon: LucideIcon; href: string; label: string }[] = [];
   if (websiteUrl) {

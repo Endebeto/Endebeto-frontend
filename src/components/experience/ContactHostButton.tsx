@@ -59,7 +59,7 @@ export function ContactHostButton({
       <Link
         to="/login"
         state={{ from: location.pathname }}
-        className={`flex items-center gap-1.5 font-bold text-primary dark:text-green-400 border border-primary/40 dark:border-green-400/40 hover:bg-primary/5 transition-colors ${pill(compact)}`}
+        className={`flex items-center gap-1.5 font-bold text-primary dark:text-mint-400 border border-primary/40 dark:border-mint-400/40 hover:bg-primary/5 transition-colors ${pill(compact)}`}
       >
         <Lock className="h-3.5 w-3.5" />
         Log in to contact
@@ -71,7 +71,7 @@ export function ContactHostButton({
     <button
       type="button"
       onClick={() => setOpen((o) => !o)}
-      className={`flex items-center gap-1.5 font-bold text-primary dark:text-green-400 border border-primary/40 dark:border-green-400/40 hover:bg-primary/5 transition-colors ${pill(compact)}`}
+      className={`flex items-center gap-1.5 font-bold text-primary dark:text-mint-400 border border-primary/40 dark:border-mint-400/40 hover:bg-primary/5 transition-colors ${pill(compact)}`}
     >
       <MessageCircle className="h-3.5 w-3.5" />
       {booked ? "Contact Host" : "Message Host"}
@@ -137,12 +137,12 @@ function BookedContactPanel({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`z-50 bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-outline-variant/20 dark:border-zinc-700 p-4 min-w-0 outline-none
+        className={`z-50 bg-white dark:bg-night-900 rounded-2xl shadow-2xl border border-outline-variant/20 dark:border-night-700 p-4 min-w-0 outline-none
           max-sm:fixed max-sm:left-4 max-sm:right-4 max-sm:top-[42%] max-sm:-translate-y-1/2 max-sm:w-auto max-sm:max-h-[min(28rem,calc(100vh-5rem))] max-sm:overflow-y-auto
           sm:w-64 sm:absolute sm:max-w-[min(16rem,calc(100vw-1.5rem))]
           ${compact ? "sm:left-0 sm:top-full sm:mt-2" : "sm:right-0 sm:top-full sm:mt-2"}`}
       >
-        <p id={titleId} className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant dark:text-zinc-400 mb-3 break-words">
+        <p id={titleId} className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant dark:text-night-400 mb-3 break-words">
           Contact {firstName} via
         </p>
 
@@ -155,7 +155,7 @@ function BookedContactPanel({
           <p className="text-xs text-error py-2">Couldn&apos;t load contact details. Try again later.</p>
         )}
         {data && !waLink && !mailtoLink && (
-          <p className="text-xs text-on-surface-variant dark:text-zinc-400 italic py-2">
+          <p className="text-xs text-on-surface-variant dark:text-night-400 italic py-2">
             The host hasn&apos;t added contact details yet.
           </p>
         )}
@@ -172,8 +172,8 @@ function BookedContactPanel({
               <MessageCircle className="h-4 w-4 text-white" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold text-on-surface dark:text-white group-hover:text-[#128C7E]">WhatsApp</p>
-              <p className="text-[11px] text-on-surface-variant dark:text-zinc-400 break-words">Opens WhatsApp with pre-filled message</p>
+              <p className="text-sm font-bold text-on-surface dark:text-night-100 group-hover:text-[#128C7E]">WhatsApp</p>
+              <p className="text-[11px] text-on-surface-variant dark:text-night-400 break-words">Opens WhatsApp with pre-filled message</p>
             </div>
           </a>
         )}
@@ -184,17 +184,17 @@ function BookedContactPanel({
             onClick={onClose}
             className="flex items-center gap-3 w-full min-w-0 p-3 rounded-xl hover:bg-primary/5 transition-colors group"
           >
-            <div className="w-9 h-9 rounded-full bg-primary/10 dark:bg-green-900/30 flex items-center justify-center shrink-0">
-              <Mail className="h-4 w-4 text-primary dark:text-green-400" />
+            <div className="w-9 h-9 rounded-full bg-primary/10 dark:bg-mint-900/30 flex items-center justify-center shrink-0">
+              <Mail className="h-4 w-4 text-primary dark:text-mint-400" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold text-on-surface dark:text-white group-hover:text-primary dark:group-hover:text-green-400">Email</p>
-              <p className="text-[11px] text-on-surface-variant dark:text-zinc-400 break-words">Opens your email client</p>
+              <p className="text-sm font-bold text-on-surface dark:text-night-100 group-hover:text-primary dark:group-hover:text-mint-400">Email</p>
+              <p className="text-[11px] text-on-surface-variant dark:text-night-400 break-words">Opens your email client</p>
             </div>
           </a>
         )}
 
-        <p className="text-[10px] text-on-surface-variant/60 dark:text-zinc-500 mt-3 leading-relaxed break-words">
+        <p className="text-[10px] text-on-surface-variant/60 dark:text-night-500 mt-3 leading-relaxed break-words">
           Contact info is only visible because you have a booking for this experience.
         </p>
       </div>
@@ -238,10 +238,10 @@ function MessageHostDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-2xl shadow-2xl border border-outline-variant/20 dark:border-zinc-700 p-6 outline-none"
+        className="bg-white dark:bg-night-900 w-full max-w-md rounded-2xl shadow-2xl border border-outline-variant/20 dark:border-night-700 p-6 outline-none"
       >
         <div className="flex items-start justify-between mb-2">
-          <h3 id={titleId} className="font-headline font-extrabold text-lg text-primary dark:text-emerald-400">
+          <h3 id={titleId} className="font-headline font-extrabold text-lg text-primary dark:text-mint-400">
             Message {firstName}
           </h3>
           <button
@@ -249,12 +249,12 @@ function MessageHostDialog({
             onClick={onClose}
             disabled={mutation.isPending}
             aria-label="Close"
-            className="p-1 rounded-full hover:bg-surface-container-low dark:hover:bg-zinc-800 text-on-surface-variant"
+            className="p-1 rounded-full hover:bg-surface-container-low dark:hover:bg-night-800 text-on-surface-variant"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <p className="text-xs text-on-surface-variant dark:text-zinc-400 mb-4">
+        <p className="text-xs text-on-surface-variant dark:text-night-400 mb-4">
           Ask about <strong>{experienceTitle}</strong>. Endebeto forwards your message, and the host
           replies to your email address.
         </p>
@@ -268,7 +268,7 @@ function MessageHostDialog({
           rows={5}
           maxLength={MESSAGE_MAX}
           placeholder="e.g. Is this suitable for children? What should I bring?"
-          className="w-full bg-surface-container-low dark:bg-zinc-800 border border-outline-variant/30 rounded-xl px-3 py-2.5 text-sm text-on-surface dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 resize-none"
+          className="w-full bg-surface-container-low dark:bg-night-800 border border-outline-variant/30 rounded-xl px-3 py-2.5 text-sm text-on-surface dark:text-night-100 focus:outline-none focus:ring-2 focus:ring-primary/25 resize-none"
         />
         <div className="flex items-center justify-between mt-1 mb-4 text-[11px] text-on-surface-variant">
           <span>{length < MESSAGE_MIN ? `At least ${MESSAGE_MIN} characters` : " "}</span>

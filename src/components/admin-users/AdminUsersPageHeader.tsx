@@ -46,7 +46,7 @@ export function AdminUsersPageHeader({
           type="button"
           disabled={!users || users.length === 0}
           onClick={handleExport}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#2d3133] border border-outline-variant/20 hover:border-primary/40 text-xs font-semibold text-primary shadow-sm hover:shadow transition-all disabled:opacity-50 shrink-0 self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-night-900 border border-outline-variant/20 hover:border-primary/40 text-xs font-semibold text-primary shadow-sm hover:shadow transition-all disabled:opacity-50 shrink-0 self-start sm:self-auto"
           title="Export current users list to CSV"
         >
           <Download className="w-4 h-4 text-primary" />
@@ -62,7 +62,7 @@ export function AdminUsersPageHeader({
             onClick={() => onStatusChange(key)}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${
               statusFilter === key
-                ? "bg-white dark:bg-zinc-800 text-primary shadow-sm"
+                ? "bg-white dark:bg-night-800 text-primary shadow-sm"
                 : "text-on-surface-variant hover:text-primary"
             }`}
           >

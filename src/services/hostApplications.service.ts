@@ -1,4 +1,5 @@
 import api from "@/lib/api";
+import { apiPath } from "@/lib/apiPath";
 
 export interface HostApplication {
   _id: string;
@@ -93,11 +94,11 @@ export const hostApplicationsService = {
     }>("/host-applications/pending", { params }),
 
   getByUserId: (userId: string) =>
-    api.get<ApplicationResponse>(`/host-applications/user/${userId}`),
+    api.get<ApplicationResponse>(apiPath`/host-applications/user/${userId}`),
 
   approve: (applicationId: string) =>
-    api.patch<ApplicationResponse>(`/host-applications/${applicationId}/approve`),
+    api.patch<ApplicationResponse>(apiPath`/host-applications/${applicationId}/approve`),
 
   reject: (applicationId: string, reason: string) =>
-    api.patch<ApplicationResponse>(`/host-applications/${applicationId}/reject`, { rejectionReason: reason }),
+    api.patch<ApplicationResponse>(apiPath`/host-applications/${applicationId}/reject`, { rejectionReason: reason }),
 };

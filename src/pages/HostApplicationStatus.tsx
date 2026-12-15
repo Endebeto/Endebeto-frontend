@@ -100,7 +100,7 @@ export default function HostApplicationStatus() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-surface-container-low dark:bg-zinc-950 font-body flex items-center justify-center">
+      <div className="min-h-screen bg-surface-container-low dark:bg-night-950 font-body flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
@@ -108,10 +108,10 @@ export default function HostApplicationStatus() {
 
   if (isError || !data) {
     return (
-      <div className="min-h-screen bg-surface-container-low dark:bg-zinc-950 font-body flex items-center justify-center">
+      <div className="min-h-screen bg-surface-container-low dark:bg-night-950 font-body flex items-center justify-center">
         <div className="text-center space-y-4 px-4">
           <AlertCircle className="h-10 w-10 text-amber-500 mx-auto" />
-          <p className="text-on-surface dark:text-white font-semibold">
+          <p className="text-on-surface dark:text-night-100 font-semibold">
             No application found.
           </p>
           <Link
@@ -154,41 +154,41 @@ export default function HostApplicationStatus() {
   ] as const;
 
   return (
-    <div className="min-h-screen bg-surface-container-low dark:bg-zinc-950 font-body">
+    <div className="min-h-screen bg-surface-container-low dark:bg-night-950 font-body">
       <Navbar />
 
       <div className="max-w-4xl mx-auto px-4 pt-20 pb-20">
         {/* breadcrumb */}
-        <div className="flex items-center gap-1.5 text-xs text-on-surface-variant dark:text-zinc-500 mb-8">
+        <div className="flex items-center gap-1.5 text-xs text-on-surface-variant dark:text-night-500 mb-8">
           <Link
             to="/"
-            className="hover:text-primary dark:hover:text-green-400 transition-colors flex items-center gap-1"
+            className="hover:text-primary dark:hover:text-mint-400 transition-colors flex items-center gap-1"
           >
             <Home className="h-3 w-3" /> Home
           </Link>
           <ChevronRight className="h-3 w-3" />
           <Link
             to="/become-host"
-            className="hover:text-primary dark:hover:text-green-400 transition-colors"
+            className="hover:text-primary dark:hover:text-mint-400 transition-colors"
           >
             Become a Host
           </Link>
           <ChevronRight className="h-3 w-3" />
-          <span className="text-on-surface dark:text-white font-medium">
+          <span className="text-on-surface dark:text-night-100 font-medium">
             Application Status
           </span>
         </div>
 
         {/* ── Hero heading ── */}
         <div className="mb-10">
-          <h1 className="font-headline font-extrabold text-3xl md:text-4xl text-on-surface dark:text-white leading-tight mb-3">
+          <h1 className="font-headline font-extrabold text-3xl md:text-4xl text-on-surface dark:text-night-100 leading-tight mb-3">
             Your Journey to
             <br />
-            <span className="text-primary dark:text-green-400">
+            <span className="text-primary dark:text-mint-400">
               Heritage Host
             </span>
           </h1>
-          <p className="text-on-surface-variant dark:text-zinc-400 text-sm max-w-lg leading-relaxed">
+          <p className="text-on-surface-variant dark:text-night-400 text-sm max-w-lg leading-relaxed">
             We are thrilled to review your application. Our team takes great
             pride in authenticating each host to maintain the highest standards
             of Ethiopian heritage representation.
@@ -196,7 +196,7 @@ export default function HostApplicationStatus() {
         </div>
 
         {/* ── Horizontal timeline ── */}
-        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-outline-variant/15 dark:border-zinc-800 shadow-sm px-6 md:px-10 py-7 mb-6">
+        <div className="bg-white dark:bg-night-900 rounded-2xl border border-outline-variant/15 dark:border-night-800 shadow-sm px-6 md:px-10 py-7 mb-6">
           <div className="flex items-start">
             {STAGES.map((stage, i) => {
               const done = i < activeStage;
@@ -213,10 +213,10 @@ export default function HostApplicationStatus() {
                         done
                           ? "bg-primary border-primary"
                           : active && !failed
-                            ? "bg-white dark:bg-zinc-900 border-primary ring-4 ring-primary/15"
+                            ? "bg-white dark:bg-night-900 border-primary ring-4 ring-primary/15"
                             : failed
                               ? "bg-error border-error"
-                              : "bg-surface-container dark:bg-zinc-800 border-outline-variant/30 dark:border-zinc-600"
+                              : "bg-surface-container dark:bg-night-800 border-outline-variant/30 dark:border-night-600"
                       }`}
                     >
                       {done ? (
@@ -226,7 +226,7 @@ export default function HostApplicationStatus() {
                       ) : active ? (
                         <Loader2 className="h-4 w-4 text-primary animate-spin" />
                       ) : (
-                        <Clock className="h-4 w-4 text-on-surface-variant/40 dark:text-zinc-600" />
+                        <Clock className="h-4 w-4 text-on-surface-variant/40 dark:text-night-600" />
                       )}
                     </div>
 
@@ -234,8 +234,8 @@ export default function HostApplicationStatus() {
                     <p
                       className={`text-xs font-bold leading-snug mb-0.5 ${
                         done || active
-                          ? "text-on-surface dark:text-white"
-                          : "text-on-surface-variant dark:text-zinc-500"
+                          ? "text-on-surface dark:text-night-100"
+                          : "text-on-surface-variant dark:text-night-500"
                       }`}
                     >
                       {stage.label}
@@ -245,10 +245,10 @@ export default function HostApplicationStatus() {
                     <p
                       className={`text-[10px] font-medium ${
                         active
-                          ? "text-primary dark:text-green-400 font-bold"
+                          ? "text-primary dark:text-mint-400 font-bold"
                           : done
-                            ? "text-on-surface-variant dark:text-zinc-400"
-                            : "text-on-surface-variant/60 dark:text-zinc-600"
+                            ? "text-on-surface-variant dark:text-night-400"
+                            : "text-on-surface-variant/60 dark:text-night-600"
                       }`}
                     >
                       {stage.sub}
@@ -256,8 +256,8 @@ export default function HostApplicationStatus() {
 
                     {/* active badge */}
                     {active && !failed && (
-                      <span className="mt-1.5 inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-primary dark:text-green-400 bg-primary/8 dark:bg-primary/20 px-2 py-0.5 rounded-full">
-                        <span className="w-1 h-1 rounded-full bg-primary dark:bg-green-400 animate-pulse" />
+                      <span className="mt-1.5 inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-primary dark:text-mint-400 bg-primary/8 dark:bg-mint-400/15 px-2 py-0.5 rounded-full">
+                        <span className="w-1 h-1 rounded-full bg-primary dark:bg-mint-400 animate-pulse" />
                         In Progress
                       </span>
                     )}
@@ -269,7 +269,7 @@ export default function HostApplicationStatus() {
                       className={`h-0.5 flex-1 mt-5 mx-1 transition-colors duration-500 ${
                         i < activeStage
                           ? "bg-primary"
-                          : "bg-outline-variant/25 dark:bg-zinc-700"
+                          : "bg-outline-variant/25 dark:bg-night-700"
                       }`}
                     />
                   )}
@@ -282,31 +282,31 @@ export default function HostApplicationStatus() {
         {/* ── Two-column: Status card + Assistance card ── */}
         <div className="grid grid-cols-1 md:grid-cols-[1fr_260px] gap-4 mb-6">
           {/* Status card */}
-          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-outline-variant/15 dark:border-zinc-800 shadow-sm p-6">
+          <div className="bg-white dark:bg-night-900 rounded-2xl border border-outline-variant/15 dark:border-night-800 shadow-sm p-6">
             <div className="flex items-start gap-4 mb-5">
               <div
                 className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
                   isApproved
-                    ? "bg-emerald-100 dark:bg-emerald-900/40"
+                    ? "bg-emerald-100 dark:bg-mint-900/40"
                     : isRejected
                       ? "bg-red-100 dark:bg-red-900/40"
                       : isPending
-                        ? "bg-primary/10 dark:bg-primary/20"
-                        : "bg-surface-container dark:bg-zinc-800"
+                        ? "bg-primary/10 dark:bg-mint-400/15"
+                        : "bg-surface-container dark:bg-night-800"
                 }`}
               >
                 {isApproved ? (
-                  <CheckCircle2 className="h-6 w-6 text-emerald-600 dark:text-green-400" />
+                  <CheckCircle2 className="h-6 w-6 text-emerald-600 dark:text-mint-400" />
                 ) : isRejected ? (
                   <XCircle className="h-6 w-6 text-red-600 dark:text-red-400" />
                 ) : isPending ? (
-                  <Loader2 className="h-6 w-6 text-primary dark:text-green-400 animate-spin" />
+                  <Loader2 className="h-6 w-6 text-primary dark:text-mint-400 animate-spin" />
                 ) : (
                   <FileText className="h-6 w-6 text-on-surface-variant" />
                 )}
               </div>
               <div>
-                <h2 className="font-headline font-bold text-base text-on-surface dark:text-white mb-0.5">
+                <h2 className="font-headline font-bold text-base text-on-surface dark:text-night-100 mb-0.5">
                   {isApproved
                     ? "Application Approved!"
                     : isRejected
@@ -315,7 +315,7 @@ export default function HostApplicationStatus() {
                         ? "Under Review"
                         : "Draft Saved"}
                 </h2>
-                <p className="text-sm text-on-surface-variant dark:text-zinc-400 leading-relaxed">
+                <p className="text-sm text-on-surface-variant dark:text-night-400 leading-relaxed">
                   {isApproved
                     ? "Congratulations! You're now an Endebeto Heritage Host. Start creating experiences."
                     : isRejected
@@ -340,11 +340,11 @@ export default function HostApplicationStatus() {
             )}
 
             {/* status footer */}
-            <div className="flex items-center gap-2 pt-4 border-t border-outline-variant/10 dark:border-zinc-800">
+            <div className="flex items-center gap-2 pt-4 border-t border-outline-variant/10 dark:border-night-800">
               <div
                 className={`w-2 h-2 rounded-full ${isPending ? "bg-primary animate-pulse" : isApproved ? "bg-emerald-500" : isRejected ? "bg-red-500" : "bg-zinc-400"}`}
               />
-              <span className="text-[11px] font-semibold text-on-surface-variant dark:text-zinc-400">
+              <span className="text-[11px] font-semibold text-on-surface-variant dark:text-night-400">
                 {isPending
                   ? "Currently with Curator Team"
                   : isApproved
@@ -353,14 +353,14 @@ export default function HostApplicationStatus() {
                       ? "Review Concluded"
                       : "Awaiting Submission"}
               </span>
-              <span className="ml-auto text-[11px] text-on-surface-variant/70 dark:text-zinc-500">
+              <span className="ml-auto text-[11px] text-on-surface-variant/70 dark:text-night-500">
                 Updated {updatedLabel}
               </span>
             </div>
           </div>
 
           {/* Need Assistance card */}
-          <div className="bg-primary dark:bg-[#063a28] rounded-2xl shadow-lg p-6 flex flex-col justify-between relative overflow-hidden">
+          <div className="bg-primary dark:bg-primary-container rounded-2xl shadow-lg p-6 flex flex-col justify-between relative overflow-hidden">
             <div
               className="absolute -right-6 -top-6 w-28 h-28 rounded-full opacity-10 blur-2xl"
               style={{ background: "#ffddb8" }}
@@ -385,17 +385,17 @@ export default function HostApplicationStatus() {
         </div>
 
         {/* ── What's Next section ── */}
-        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-outline-variant/15 dark:border-zinc-800 shadow-sm p-6 md:p-8 mb-6">
+        <div className="bg-white dark:bg-night-900 rounded-2xl border border-outline-variant/15 dark:border-night-800 shadow-sm p-6 md:p-8 mb-6">
           <div className="flex items-end justify-between mb-6">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary dark:text-green-400 mb-1">
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary dark:text-mint-400 mb-1">
                 The Process
               </p>
-              <h2 className="font-headline font-bold text-lg text-on-surface dark:text-white">
+              <h2 className="font-headline font-bold text-lg text-on-surface dark:text-night-100">
                 What's Next?
               </h2>
             </div>
-            <p className="text-xs text-on-surface-variant dark:text-zinc-400 max-w-[220px] text-right hidden sm:block leading-relaxed">
+            <p className="text-xs text-on-surface-variant dark:text-night-400 max-w-[220px] text-right hidden sm:block leading-relaxed">
               Here's the 4-step process every host undergoes to ensure
               authenticity.
             </p>
@@ -405,21 +405,21 @@ export default function HostApplicationStatus() {
             {PROCESS_STEPS.map(({ n, icon: Icon, title, desc }) => (
               <div
                 key={n}
-                className="flex items-start gap-4 p-4 rounded-xl bg-surface-container-low dark:bg-zinc-800/50 border border-outline-variant/10 dark:border-zinc-700/50 hover:border-primary/20 dark:hover:border-green-400/20 transition-colors group"
+                className="flex items-start gap-4 p-4 rounded-xl bg-surface-container-low dark:bg-night-800/50 border border-outline-variant/10 dark:border-night-700/50 hover:border-primary/20 dark:hover:border-mint-400/20 transition-colors group"
               >
                 <div className="shrink-0 flex flex-col items-center gap-1.5">
-                  <span className="font-headline font-black text-[11px] text-primary/50 dark:text-green-400/50 tracking-wider">
+                  <span className="font-headline font-black text-[11px] text-primary/50 dark:text-mint-400/50 tracking-wider">
                     {n}
                   </span>
-                  <div className="w-8 h-8 rounded-lg bg-primary/8 dark:bg-primary/20 flex items-center justify-center group-hover:bg-primary/15 dark:group-hover:bg-primary/30 transition-colors">
-                    <Icon className="h-4 w-4 text-primary dark:text-green-400" />
+                  <div className="w-8 h-8 rounded-lg bg-primary/8 dark:bg-mint-400/15 flex items-center justify-center group-hover:bg-primary/15 dark:group-hover:bg-mint-400/20 transition-colors">
+                    <Icon className="h-4 w-4 text-primary dark:text-mint-400" />
                   </div>
                 </div>
                 <div>
-                  <p className="font-headline font-bold text-sm text-on-surface dark:text-white mb-1">
+                  <p className="font-headline font-bold text-sm text-on-surface dark:text-night-100 mb-1">
                     {title}
                   </p>
-                  <p className="text-xs text-on-surface-variant dark:text-zinc-400 leading-relaxed">
+                  <p className="text-xs text-on-surface-variant dark:text-night-400 leading-relaxed">
                     {desc}
                   </p>
                 </div>
@@ -429,16 +429,16 @@ export default function HostApplicationStatus() {
 
           {/* Approved CTA */}
           {isApproved && (
-            <div className="mt-6 pt-6 border-t border-outline-variant/10 dark:border-zinc-800 flex flex-col sm:flex-row gap-3">
+            <div className="mt-6 pt-6 border-t border-outline-variant/10 dark:border-night-800 flex flex-col sm:flex-row gap-3">
               <Link
                 to="/host/experiences/create"
-                className="flex-1 flex items-center justify-between gap-3 p-4 bg-primary/8 dark:bg-primary/20 border border-primary/20 dark:border-primary/30 rounded-xl group hover:bg-primary/12 transition-colors"
+                className="flex-1 flex items-center justify-between gap-3 p-4 bg-primary/8 dark:bg-mint-400/15 border border-primary/20 dark:border-mint-400/30 rounded-xl group hover:bg-primary/12 transition-colors"
               >
                 <div>
-                  <p className="text-sm font-bold text-primary dark:text-green-400">
+                  <p className="text-sm font-bold text-primary dark:text-mint-400">
                     Create Your First Experience
                   </p>
-                  <p className="text-xs text-on-surface-variant dark:text-zinc-400">
+                  <p className="text-xs text-on-surface-variant dark:text-night-400">
                     List and start welcoming guests
                   </p>
                 </div>
@@ -446,13 +446,13 @@ export default function HostApplicationStatus() {
               </Link>
               <Link
                 to="/host-dashboard"
-                className="flex-1 flex items-center justify-between gap-3 p-4 bg-surface-container dark:bg-zinc-800 border border-outline-variant/20 dark:border-zinc-700 rounded-xl group hover:border-primary/30 transition-colors"
+                className="flex-1 flex items-center justify-between gap-3 p-4 bg-surface-container dark:bg-night-800 border border-outline-variant/20 dark:border-night-700 rounded-xl group hover:border-primary/30 transition-colors"
               >
                 <div>
-                  <p className="text-sm font-bold text-on-surface dark:text-white">
+                  <p className="text-sm font-bold text-on-surface dark:text-night-100">
                     Go to Dashboard
                   </p>
-                  <p className="text-xs text-on-surface-variant dark:text-zinc-400">
+                  <p className="text-xs text-on-surface-variant dark:text-night-400">
                     View earnings and bookings
                   </p>
                 </div>
@@ -462,7 +462,7 @@ export default function HostApplicationStatus() {
           )}
 
           {isRejected && (
-            <div className="mt-6 pt-6 border-t border-outline-variant/10 dark:border-zinc-800">
+            <div className="mt-6 pt-6 border-t border-outline-variant/10 dark:border-night-800">
               <button
                 type="button"
                 onClick={() => reapplyMutation.mutate()}
@@ -485,18 +485,18 @@ export default function HostApplicationStatus() {
         </div>
 
         {/* ── Bottom action bar ── */}
-        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-outline-variant/15 dark:border-zinc-800 shadow-sm px-5 md:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="bg-white dark:bg-night-900 rounded-2xl border border-outline-variant/15 dark:border-night-800 shadow-sm px-5 md:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-semibold text-on-surface dark:text-white">
+            <p className="text-sm font-semibold text-on-surface dark:text-night-100">
               Questions about your application?
             </p>
-            <p className="text-xs text-on-surface-variant dark:text-zinc-400">
+            <p className="text-xs text-on-surface-variant dark:text-night-400">
               Our team typically responds within 24 hours.
             </p>
           </div>
           <a
             href="mailto:support@endebeto.com"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-primary dark:text-green-400 hover:underline underline-offset-2 transition-colors shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-primary dark:text-mint-400 hover:underline underline-offset-2 transition-colors shrink-0"
           >
             <Mail className="h-3.5 w-3.5" /> support@endebeto.com
           </a>

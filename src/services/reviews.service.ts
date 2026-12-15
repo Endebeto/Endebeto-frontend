@@ -1,4 +1,5 @@
 import api from "@/lib/api";
+import { apiPath } from "@/lib/apiPath";
 
 export interface Review {
   _id: string;
@@ -21,11 +22,17 @@ export interface ReviewListResponse {
 
 export const reviewsService = {
   getForExperience: (experienceId: string) =>
-    api.get<ReviewListResponse>(`/experiences/${experienceId}/reviews`),
+    api.get<ReviewListResponse>(apiPath`/experiences/${experienceId}/reviews`),
+
+  /** The signed-in user's own review of this experience, or `null` (U-M7). */
+  getMine: (experienceId: string) =>
+    api.get<{ status: string; data: { data: Review | null } }>(
+      apiPath`/experiences/${experienceId}/reviews/mine`
+    ),
 
   create: (experienceId: string, payload: { review: string; rating: number }) =>
     api.post<{ status: string; data: { review: Review } }>(
-      `/experiences/${experienceId}/reviews`,
+      apiPath`/experiences/${experienceId}/reviews`,
       payload
     ),
 
@@ -36,10 +43,10 @@ export const reviewsService = {
     payload: { review: string; rating: number }
   ) =>
     api.patch<{ status: string; data: { review: Review } }>(
-      `/experiences/${experienceId}/reviews/${reviewId}`,
+      apiPath`/experiences/${experienceId}/reviews/${reviewId}`,
       payload
     ),
 
   delete: (experienceId: string, reviewId: string) =>
-    api.delete(`/experiences/${experienceId}/reviews/${reviewId}`),
+    api.delete(apiPath`/experiences/${experienceId}/reviews/${reviewId}`),
 };

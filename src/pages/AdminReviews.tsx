@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useId } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { adminService, type AdminReview } from "@/services/admin.service";
 import { adminQueryKeys } from "@/lib/adminQueryKeys";
 import { useSyncAdminHeader } from "@/hooks/useSyncAdminHeader";
+import { useModalA11y } from "@/hooks/useModalA11y";
 
 const PAGE_SIZE = 10;
 
@@ -61,12 +62,47 @@ function ConfirmDeleteModal({
   if (!open || !review || !mounted) return null;
 
   return createPortal(
+    <ConfirmDeleteDialog
+      review={review}
+      loading={loading}
+      onClose={onClose}
+      onConfirm={onConfirm}
+    />,
+    document.body,
+  );
+}
+
+/** U-H5: mounted only while open, so the focus trap and Escape listener live with the dialog. */
+function ConfirmDeleteDialog({
+  review,
+  loading,
+  onClose,
+  onConfirm,
+}: {
+  review: AdminReview;
+  loading?: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+}) {
+  const titleId = useId();
+  const descId = useId();
+  const dialogRef = useModalA11y<HTMLDivElement>({ onClose, closeDisabled: Boolean(loading) });
+
+  return (
     <div className="fixed inset-0 z-[9999] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-[#2d3133] rounded-2xl w-full max-w-md p-6 shadow-2xl">
-        <h3 className="font-headline font-extrabold text-lg text-primary mb-1">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={descId}
+        tabIndex={-1}
+        className="bg-white dark:bg-night-900 rounded-2xl w-full max-w-md p-6 shadow-2xl outline-none"
+      >
+        <h3 id={titleId} className="font-headline font-extrabold text-lg text-primary mb-1">
           Delete this review?
         </h3>
-        <p className="text-sm text-on-surface-variant mb-2">
+        <p id={descId} className="text-sm text-on-surface-variant mb-2">
           This cannot be undone.
         </p>
         <p className="text-xs text-on-surface line-clamp-3 bg-surface-container-low rounded-lg p-2 mb-6 border border-outline-variant/10">
@@ -92,8 +128,7 @@ function ConfirmDeleteModal({
           </button>
         </div>
       </div>
-    </div>,
-    document.body,
+    </div>
   );
 }
 
@@ -158,7 +193,7 @@ export default function AdminReviews() {
   return (
     <>
       <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-        <div className="shrink-0 px-4 md:px-6 py-4 border-b border-outline-variant/10 bg-white/80 dark:bg-zinc-900/80">
+        <div className="shrink-0 px-4 md:px-6 py-4 border-b border-outline-variant/10 bg-white/80 dark:bg-night-900/80">
           <h1 className="font-headline font-extrabold text-lg text-primary flex items-center gap-2">
             <MessageSquare className="h-5 w-5 text-primary shrink-0" />
             Guest reviews
@@ -180,7 +215,7 @@ export default function AdminReviews() {
               No reviews found{search ? " for this search." : "."}
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border border-outline-variant/10 bg-white dark:bg-[#2d3133] shadow-sm">
+            <div className="overflow-x-auto rounded-2xl border border-outline-variant/10 bg-white dark:bg-night-900 shadow-sm">
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-outline-variant/10 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">
@@ -200,7 +235,7 @@ export default function AdminReviews() {
                     return (
                       <tr
                         key={r._id}
-                        className="border-b border-outline-variant/5 last:border-0 hover:bg-surface-container-low/50 dark:hover:bg-zinc-800/50"
+                        className="border-b border-outline-variant/5 last:border-0 hover:bg-surface-container-low/50 dark:hover:bg-night-800/50"
                       >
                         <td className="px-4 py-3 text-xs text-on-surface-variant whitespace-nowrap">
                           {fmtDate(r.createdAt)}

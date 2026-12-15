@@ -102,7 +102,7 @@ export function ReviewPendingBanner({
           {timeLine ? <span> — {timeLine}.</span> : "."}{" "}
           <Link
             to="/my-bookings"
-            className="underline decoration-2 underline-offset-2 font-bold text-primary dark:text-primary hover:opacity-90"
+            className="underline decoration-2 underline-offset-2 font-bold text-primary dark:text-mint-400 hover:opacity-90"
           >
             My bookings
           </Link>

@@ -22,7 +22,7 @@ export function ExperienceBookingKpiStrip({
         {Array.from({ length: 5 }).map((_, i) => (
           <div
             key={i}
-            className="bg-surface dark:bg-zinc-800 rounded-xl p-3 border border-outline-variant/20 dark:border-zinc-700 h-16 animate-pulse"
+            className="bg-surface dark:bg-night-800 rounded-xl p-3 border border-outline-variant/20 dark:border-night-700 h-16 animate-pulse"
           />
         ))}
       </div>
@@ -76,19 +76,19 @@ export function ExperienceBookingKpiStrip({
       {cells.map((c) => (
         <div
           key={c.label}
-          className="bg-surface dark:bg-zinc-800 rounded-xl p-3 border border-outline-variant/20 dark:border-zinc-700"
+          className="bg-surface dark:bg-night-800 rounded-xl p-3 border border-outline-variant/20 dark:border-night-700"
         >
           <div className="flex items-center gap-1.5 mb-1">
-            <c.icon className="h-3 w-3 text-primary dark:text-green-400" />
-            <p className="text-[10px] text-on-surface-variant dark:text-zinc-400 font-medium uppercase tracking-wide">
+            <c.icon className="h-3 w-3 text-primary dark:text-mint-400" />
+            <p className="text-[10px] text-on-surface-variant dark:text-night-400 font-medium uppercase tracking-wide">
               {c.label}
             </p>
           </div>
-          <p className="text-sm font-bold text-on-surface dark:text-white">
+          <p className="text-sm font-bold text-on-surface dark:text-night-100">
             {c.value}
           </p>
           {c.sub && (
-            <p className="text-[10px] text-on-surface-variant dark:text-zinc-400 mt-0.5">
+            <p className="text-[10px] text-on-surface-variant dark:text-night-400 mt-0.5">
               {c.sub}
             </p>
           )}

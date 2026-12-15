@@ -87,7 +87,7 @@ export default function AdminUsers() {
       {admin.deleteTarget && (
         <AdminUsersConfirmDialog
           title="Delete Account"
-          message={`Permanently delete ${admin.deleteTarget.name}'s account? This action cannot be undone.`}
+          message={`Remove ${admin.deleteTarget.name}'s account? The account will be soft deleted.`}
           confirmLabel="Delete"
           confirmClass="bg-red-600"
           loading={admin.deleteMutation.isPending}

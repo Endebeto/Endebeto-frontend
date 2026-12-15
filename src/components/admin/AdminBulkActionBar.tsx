@@ -16,10 +16,10 @@ export function AdminBulkActionBar({
 
   return (
     <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 animate-in fade-in slide-in-from-bottom-4 duration-200">
-      <div className="bg-primary text-white dark:bg-[#1f2325] dark:text-on-surface rounded-2xl px-5 py-3 shadow-2xl border border-primary/20 dark:border-white/10 flex items-center gap-4">
+      <div className="bg-primary text-white rounded-2xl px-5 py-3 shadow-2xl border border-primary/20 dark:border-white/10 flex items-center gap-4">
         {/* Count badge */}
         <div className="flex items-center gap-2 pr-3 border-r border-white/20 dark:border-white/10">
-          <span className="w-6 h-6 rounded-full bg-white/20 dark:bg-primary/30 text-white dark:text-primary-200 text-xs font-bold flex items-center justify-center">
+          <span className="w-6 h-6 rounded-full bg-white/20 text-white text-xs font-bold flex items-center justify-center">
             {selectedCount}
           </span>
           <span className="text-xs font-semibold whitespace-nowrap">

@@ -4,6 +4,8 @@ import type {
   AdminHostApplication,
   AdminExperience,
 } from "@/services/admin.service";
+import type { EarningRow } from "@/services/wallet.service";
+import { toLocalDateInput } from "@/lib/localDate";
 
 const CSV_INJECTION_RE = /^[=+\-@\t\r]/;
 
@@ -22,20 +24,29 @@ export function sanitizeCsvCell(val: unknown): string {
   return s;
 }
 
+export type CsvCell = string | number | boolean | null | undefined;
+
+/**
+ * CSV text with a UTF-8 BOM (so Excel picks the right encoding), CRLF line
+ * ends, quoting, and the formula-injection guard on every cell.
+ */
+export function buildCsv(headers: string[], rows: CsvCell[][]): string {
+  const headerLine = headers.map(sanitizeCsvCell).join(",");
+  const rowLines = rows
+    .map((row) => row.map(sanitizeCsvCell).join(","))
+    .join("\r\n");
+  return `\uFEFF${headerLine}\r\n${rowLines}`;
+}
+
 /**
  * Downloads generated CSV with UTF-8 BOM so Excel opens with proper character encoding.
  */
 export function downloadCsv(
   filename: string,
   headers: string[],
-  rows: (string | number | boolean | null | undefined)[][],
+  rows: CsvCell[][],
 ) {
-  const headerLine = headers.map(sanitizeCsvCell).join(",");
-  const rowLines = rows
-    .map((row) => row.map(sanitizeCsvCell).join(","))
-    .join("\r\n");
-
-  const csvContent = `\uFEFF${headerLine}\r\n${rowLines}`;
+  const csvContent = buildCsv(headers, rows);
   const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -204,4 +215,41 @@ export function exportExperiencesCsv(
 
   const timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
   downloadCsv(`${filenamePrefix}-${timestamp}.csv`, headers, rows);
+}
+
+const centsToMajor = (cents: number) =>
+  (Number.isFinite(cents) ? cents / 100 : 0).toFixed(2);
+
+export const HOST_STATEMENT_HEADERS = [
+  "Date",
+  "Type",
+  "Status",
+  "Experience",
+  "Gross (ETB)",
+  "Platform Fee (ETB)",
+  "Net Payout (ETB)",
+];
+
+/**
+ * U-M3: rows for the host earnings statement. Amounts come straight from the
+ * API (gross / fee / net in cents), so no fee rate is assumed here.
+ */
+export function hostStatementRows(earnings: EarningRow[]): CsvCell[][] {
+  return earnings.map((e) => [
+    e.date ? toLocalDateInput(new Date(e.date)) : "",
+    e.type === "pending_credit" ? "Pending credit" : "Credit",
+    e.status === "held" ? "Held" : "Released",
+    e.booking?.experience?.title || "Hosted Experience",
+    centsToMajor(e.grossCents),
+    centsToMajor(e.feeCents),
+    centsToMajor(e.netCents),
+  ]);
+}
+
+export function exportHostStatementCsv(earnings: EarningRow[]) {
+  downloadCsv(
+    `Endebeto_Host_Statement_${toLocalDateInput()}.csv`,
+    HOST_STATEMENT_HEADERS,
+    hostStatementRows(earnings),
+  );
 }

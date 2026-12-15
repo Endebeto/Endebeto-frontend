@@ -6,7 +6,7 @@ export type ChartTooltipProps = TooltipContentProps;
 export function BarTooltipBody({ active, payload, label }: ChartTooltipProps) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl border border-outline-variant/20 bg-white dark:bg-zinc-800 px-3 py-2.5 text-xs shadow-lg max-w-[220px]">
+    <div className="rounded-xl border border-outline-variant/20 bg-white dark:bg-night-800 px-3 py-2.5 text-xs shadow-lg max-w-[220px]">
       {label != null && label !== "" ? (
         <p className="font-headline font-bold text-primary mb-1.5 border-b border-outline-variant/10 pb-1">
           {label}
@@ -29,7 +29,7 @@ export function BarTooltipBody({ active, payload, label }: ChartTooltipProps) {
 export function AreaTooltipBody({ active, payload, label }: ChartTooltipProps) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl border border-outline-variant/20 bg-white dark:bg-zinc-800 px-3 py-2.5 text-xs shadow-lg max-w-[220px]">
+    <div className="rounded-xl border border-outline-variant/20 bg-white dark:bg-night-800 px-3 py-2.5 text-xs shadow-lg max-w-[220px]">
       {label != null && label !== "" ? (
         <p className="font-headline font-bold text-primary mb-1.5 border-b border-outline-variant/10 pb-1">
           {label}
@@ -54,7 +54,7 @@ export function PieTooltipBody({ active, payload }: ChartTooltipProps) {
   const row = payload[0];
   const n = Number(row.value);
   return (
-    <div className="rounded-xl border border-outline-variant/20 bg-white dark:bg-zinc-800 px-3 py-2 text-xs shadow-lg">
+    <div className="rounded-xl border border-outline-variant/20 bg-white dark:bg-night-800 px-3 py-2 text-xs shadow-lg">
       <p className="font-bold text-on-surface">{row.name}</p>
       <p className="text-on-surface-variant">
         <span className="font-semibold tabular-nums text-primary">

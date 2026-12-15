@@ -12,8 +12,8 @@ export function WalletEarningRow({
   const isHeld = row.status === "held";
 
   return (
-    <tr className="hover:bg-surface-container-low/30 dark:hover:bg-zinc-800/30 transition-colors">
-      <td className="px-8 py-5 text-sm text-on-surface-variant dark:text-zinc-400 whitespace-nowrap">
+    <tr className="hover:bg-surface-container-low/30 dark:hover:bg-night-800/30 transition-colors">
+      <td className="px-8 py-5 text-sm text-on-surface-variant dark:text-night-400 whitespace-nowrap">
         {fmtDate(row.date)}
       </td>
 
@@ -23,21 +23,23 @@ export function WalletEarningRow({
             <img
               src={row.booking.experience.imageCover}
               alt={row.booking.experience.title}
+              loading="lazy"
+              decoding="async"
               className="w-8 h-8 rounded-lg object-cover shrink-0"
               onError={(e) => {
                 (e.target as HTMLImageElement).style.display = "none";
               }}
             />
           ) : (
-            <div className="w-8 h-8 rounded-lg bg-surface-container dark:bg-zinc-700 shrink-0" />
+            <div className="w-8 h-8 rounded-lg bg-surface-container dark:bg-night-700 shrink-0" />
           )}
-          <span className="text-xs font-semibold text-on-surface dark:text-white line-clamp-2">
+          <span className="text-xs font-semibold text-on-surface dark:text-night-100 line-clamp-2">
             {row.booking?.experience?.title ?? "—"}
           </span>
         </div>
       </td>
 
-      <td className="px-4 py-5 text-xs text-on-surface-variant dark:text-zinc-400 whitespace-nowrap">
+      <td className="px-4 py-5 text-xs text-on-surface-variant dark:text-night-400 whitespace-nowrap">
         ETB {etb(row.grossCents)}
       </td>
 
@@ -45,7 +47,7 @@ export function WalletEarningRow({
         −ETB {etb(row.feeCents)}
       </td>
 
-      <td className="px-4 py-5 text-sm font-bold text-primary dark:text-green-400 whitespace-nowrap">
+      <td className="px-4 py-5 text-sm font-bold text-primary dark:text-mint-400 whitespace-nowrap">
         ETB {etb(row.netCents)}
       </td>
 
@@ -55,7 +57,7 @@ export function WalletEarningRow({
             <Clock className="h-2.5 w-2.5" /> Held
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-secondary-container dark:bg-emerald-900/40 text-on-secondary-fixed-variant dark:text-green-400 uppercase">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-secondary-container dark:bg-mint-900/40 text-on-secondary-fixed-variant dark:text-mint-400 uppercase">
             <CheckCircle2 className="h-2.5 w-2.5" /> Released
           </span>
         )}
@@ -66,7 +68,7 @@ export function WalletEarningRow({
           <button
             type="button"
             onClick={() => onViewInvoice(row.booking!._id)}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-primary dark:hover:text-green-400 hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-600 dark:text-night-300 hover:text-primary dark:hover:text-mint-400 hover:underline cursor-pointer"
             title="View Official Ethiopian Tax Receipt"
           >
             <FileText className="h-3.5 w-3.5 text-primary" /> Receipt

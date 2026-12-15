@@ -26,6 +26,9 @@ import { hostApplicationsService } from "@/services/hostApplications.service";
 import { useAuth } from "@/context/AuthContext";
 import { getFriendlyErrorMessage } from "@/lib/errors";
 import { HOST_EXPERIENCE_CATEGORY_OPTIONS } from "@/lib/hostExperienceCategories";
+import { ACCEPTED_IMAGE_ACCEPT, validateImageFile } from "@/lib/experienceForm";
+import { HOST_SHARE_PERCENT_LABEL } from "@/lib/platformFee";
+import { isAxiosError } from "axios";
 
 /* ─── types ──────────────────────────────────────────── */
 interface Step1 {
@@ -99,7 +102,7 @@ const SIDE_CONTENT = [
       {
         icon: DollarSign,
         title: "Empowering Revenue",
-        desc: "Retain 85% of your earnings. Our modest commission is reinvested entirely into platform and community support.",
+        desc: `Retain ${HOST_SHARE_PERCENT_LABEL} of your earnings. Our modest commission is reinvested entirely into platform and community support.`,
       },
       {
         icon: ShieldCheck,
@@ -192,9 +195,9 @@ const SIDE_CONTENT = [
 
 /* ─── shared input classes ───────────────────────────── */
 const inputCls =
-  "w-full px-4 py-3 rounded-xl border border-outline-variant/35 dark:border-zinc-600 bg-white dark:bg-zinc-800 text-on-surface dark:text-white text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 placeholder:text-on-surface-variant/50 dark:placeholder:text-zinc-500 transition-all";
+  "w-full px-4 py-3 rounded-xl border border-outline-variant/35 dark:border-night-600 bg-white dark:bg-night-800 text-on-surface dark:text-night-100 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 placeholder:text-on-surface-variant/50 dark:placeholder:text-night-500 transition-all";
 const labelCls =
-  "block text-[10px] font-bold uppercase tracking-widest text-on-surface-variant dark:text-zinc-400 mb-1.5";
+  "block text-[10px] font-bold uppercase tracking-widest text-on-surface-variant dark:text-night-400 mb-1.5";
 
 /* ─── TagPicker ──────────────────────────────────────── */
 function TagPicker({
@@ -222,7 +225,7 @@ function TagPicker({
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all duration-150 ${
               active
                 ? "bg-primary text-white border-primary shadow-sm"
-                : "bg-white dark:bg-zinc-800 text-on-surface-variant dark:text-zinc-300 border-outline-variant/40 dark:border-zinc-600 hover:border-primary/50 hover:text-primary dark:hover:text-green-400"
+                : "bg-white dark:bg-night-800 text-on-surface-variant dark:text-night-300 border-outline-variant/40 dark:border-night-600 hover:border-primary/50 hover:text-primary dark:hover:text-mint-400"
             }`}
           >
             {active && <Check className="h-3 w-3 shrink-0" />}
@@ -230,6 +233,52 @@ function TagPicker({
           </button>
         );
       })}
+    </div>
+  );
+}
+
+/* ─── Review step pieces (module level so they don't remount every render) ── */
+function ReviewSection({
+  title,
+  step,
+  onEdit,
+  children,
+}: {
+  title: string;
+  step: number;
+  onEdit: (step: number) => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-xl border border-outline-variant/15 dark:border-night-700 overflow-hidden">
+      <div className="flex items-center justify-between px-5 py-3 bg-surface-container-low/60 dark:bg-night-800/50 border-b border-outline-variant/10 dark:border-night-700">
+        <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant dark:text-night-400">
+          {title}
+        </p>
+        <button
+          type="button"
+          onClick={() => onEdit(step)}
+          aria-label={`Edit ${title}`}
+          className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary dark:text-mint-400 hover:underline underline-offset-2 transition-colors"
+        >
+          <Pencil className="h-3 w-3" aria-hidden /> Edit
+        </button>
+      </div>
+      <div className="px-5 py-4 space-y-2">{children}</div>
+    </div>
+  );
+}
+
+function ReviewRow({ label, value }: { label: string; value?: string }) {
+  if (!value) return null;
+  return (
+    <div className="flex gap-3">
+      <span className="text-[11px] font-semibold text-on-surface-variant dark:text-night-500 w-28 shrink-0 pt-0.5">
+        {label}
+      </span>
+      <span className="text-sm text-on-surface dark:text-night-100 flex-1 leading-relaxed">
+        {value}
+      </span>
     </div>
   );
 }
@@ -261,14 +310,14 @@ function ImageUploadBox({
     <div>
       {label && <p className={labelCls}>{label}</p>}
       {sublabel && (
-        <p className="text-[11px] text-on-surface-variant dark:text-zinc-400 mb-2">
+        <p className="text-[11px] text-on-surface-variant dark:text-night-400 mb-2">
           {sublabel}
         </p>
       )}
 
       {previewUrl ? (
         <div
-          className={`relative rounded-xl overflow-hidden border-2 border-primary/40 dark:border-green-400/40 ${aspectCls}`}
+          className={`relative rounded-xl overflow-hidden border-2 border-primary/40 dark:border-mint-400/40 ${aspectCls}`}
         >
           <img src={previewUrl} alt="" className="w-full h-full object-cover" />
           {/* Uploaded badge */}
@@ -278,14 +327,15 @@ function ImageUploadBox({
           <button
             type="button"
             onClick={onRemove}
-            className="absolute top-2 right-2 bg-black/60 text-white rounded-full p-1 hover:bg-black/80 transition-colors"
+            aria-label={`Remove ${label ?? "photo"}`}
+            className="absolute top-2 right-2 bg-black/60 text-white rounded-full p-1.5 hover:bg-black/80 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
-            <X className="h-3 w-3" />
+            <X className="h-3 w-3" aria-hidden />
           </button>
         </div>
       ) : uploading ? (
         <div
-          className={`w-full rounded-xl border-2 border-primary/40 dark:border-green-400/40 bg-primary/[0.03] dark:bg-primary/10 flex flex-col items-center justify-center gap-2 text-primary dark:text-green-400 ${aspectCls}`}
+          className={`w-full rounded-xl border-2 border-primary/40 dark:border-mint-400/40 bg-primary/[0.03] dark:bg-mint-400/10 flex flex-col items-center justify-center gap-2 text-primary dark:text-mint-400 ${aspectCls}`}
         >
           <Loader2 className="h-5 w-5 animate-spin" />
           <span className="text-[11px] font-semibold">Uploading…</span>
@@ -297,7 +347,7 @@ function ImageUploadBox({
           className={`w-full rounded-xl border-2 border-dashed flex flex-col items-center justify-center gap-2 transition-all ${
             hasError
               ? "border-error/60 bg-error/5 dark:bg-red-900/10 text-error dark:text-red-400"
-              : "border-outline-variant/40 dark:border-zinc-600 text-on-surface-variant dark:text-zinc-500 hover:border-primary/50 hover:bg-primary/[0.03] dark:hover:bg-primary/10"
+              : "border-outline-variant/40 dark:border-night-600 text-on-surface-variant dark:text-night-500 hover:border-primary/50 hover:bg-primary/[0.03] dark:hover:bg-mint-400/10"
           } ${aspectCls}`}
         >
           <Upload className="h-5 w-5 opacity-50" />
@@ -315,14 +365,22 @@ function ImageUploadBox({
       <input
         ref={ref}
         type="file"
-        accept="image/*"
+        accept={ACCEPTED_IMAGE_ACCEPT}
         className="hidden"
+        tabIndex={-1}
+        aria-hidden
         onChange={(e) => {
           const f = e.target.files?.[0];
-          if (f) {
-            onPick(f);
-            e.target.value = "";
+          // Reset so picking the same file again (e.g. after removing it) fires.
+          e.target.value = "";
+          if (!f) return;
+          // U-M5: same limits as the backend (images only, 5 MB).
+          const problem = validateImageFile(f);
+          if (problem) {
+            toast.error(problem);
+            return;
           }
+          onPick(f);
         }}
       />
     </div>
@@ -336,6 +394,9 @@ export default function HostApply() {
   const [currentStep, setCurrentStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [checkingExisting, setCheckingExisting] = useState(true);
+  /** Loading the existing application failed with something other than 404. */
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   const [step1, setStep1] = useState<Step1>({
     fullName: "",
@@ -407,6 +468,7 @@ export default function HostApply() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      setLoadError(null);
       try {
         const res = await hostApplicationsService.getMyApplication();
         const app = res.data.data.application;
@@ -460,8 +522,15 @@ export default function HostApply() {
               : p.personalPhoto,
           }));
         }
-      } catch {
-        // no application yet — that's fine
+      } catch (err: unknown) {
+        // Only a 404 means "no application yet". Anything else (5xx, network)
+        // must not show a blank form to someone who may already have applied.
+        const status = isAxiosError(err) ? err.response?.status : undefined;
+        if (!cancelled && status !== 404) {
+          setLoadError(
+            getFriendlyErrorMessage(err, "We couldn't check your existing application."),
+          );
+        }
       } finally {
         if (!cancelled) setCheckingExisting(false);
       }
@@ -469,7 +538,7 @@ export default function HostApply() {
     return () => {
       cancelled = true;
     };
-  }, [navigate]);
+  }, [navigate, loadAttempt]);
 
   /* ── step advance with API call ── */
   const handleNext = async () => {
@@ -525,64 +594,26 @@ export default function HostApply() {
   const renderStep4 = () => {
     const doneSingle = (s: SlotState) => (s.status === "done" ? s : null);
 
-    const Section = ({
-      title,
-      step,
-      children,
-    }: {
-      title: string;
-      step: number;
-      children: React.ReactNode;
-    }) => (
-      <div className="rounded-xl border border-outline-variant/15 dark:border-zinc-700 overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-3 bg-surface-container-low/60 dark:bg-zinc-800/50 border-b border-outline-variant/10 dark:border-zinc-700">
-          <p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant dark:text-zinc-400">
-            {title}
-          </p>
-          <button
-            type="button"
-            onClick={() => setCurrentStep(step)}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary dark:text-green-400 hover:underline underline-offset-2 transition-colors"
-          >
-            <Pencil className="h-3 w-3" /> Edit
-          </button>
-        </div>
-        <div className="px-5 py-4 space-y-2">{children}</div>
-      </div>
-    );
-
-    const Row = ({ label, value }: { label: string; value?: string }) =>
-      value ? (
-        <div className="flex gap-3">
-          <span className="text-[11px] font-semibold text-on-surface-variant dark:text-zinc-500 w-28 shrink-0 pt-0.5">
-            {label}
-          </span>
-          <span className="text-sm text-on-surface dark:text-white flex-1 leading-relaxed">
-            {value}
-          </span>
-        </div>
-      ) : null;
-
     return (
       <div className="space-y-5">
         {/* Personal Info */}
-        <Section title="Personal Info" step={0}>
-          <Row label="Full Name" value={step1.fullName} />
-          <Row label="Phone" value={step1.phoneNumber} />
-          <Row label="City/Region" value={step1.cityRegion} />
+        <ReviewSection title="Personal Info" step={0} onEdit={setCurrentStep}>
+          <ReviewRow label="Full Name" value={step1.fullName} />
+          <ReviewRow label="Phone" value={step1.phoneNumber} />
+          <ReviewRow label="City/Region" value={step1.cityRegion} />
           {step1.fullAddress && (
-            <Row label="Address" value={step1.fullAddress} />
+            <ReviewRow label="Address" value={step1.fullAddress} />
           )}
           {step1.languagesSpoken.length > 0 && (
             <div className="flex gap-3">
-              <span className="text-[11px] font-semibold text-on-surface-variant dark:text-zinc-500 w-28 shrink-0 pt-1">
+              <span className="text-[11px] font-semibold text-on-surface-variant dark:text-night-500 w-28 shrink-0 pt-1">
                 Languages
               </span>
               <div className="flex flex-wrap gap-1.5 flex-1">
                 {step1.languagesSpoken.map((l) => (
                   <span
                     key={l}
-                    className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 dark:bg-primary/20 text-primary dark:text-green-400"
+                    className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 dark:bg-mint-400/15 text-primary dark:text-mint-400"
                   >
                     {l}
                   </span>
@@ -592,28 +623,28 @@ export default function HostApply() {
           )}
           {step1.aboutYou && (
             <div className="flex gap-3">
-              <span className="text-[11px] font-semibold text-on-surface-variant dark:text-zinc-500 w-28 shrink-0 pt-0.5">
+              <span className="text-[11px] font-semibold text-on-surface-variant dark:text-night-500 w-28 shrink-0 pt-0.5">
                 Your Story
               </span>
-              <p className="text-sm text-on-surface dark:text-white flex-1 leading-relaxed line-clamp-4">
+              <p className="text-sm text-on-surface dark:text-night-100 flex-1 leading-relaxed line-clamp-4">
                 {step1.aboutYou}
               </p>
             </div>
           )}
-        </Section>
+        </ReviewSection>
 
         {/* Experience Details */}
-        <Section title="Your Expertise" step={1}>
+        <ReviewSection title="Your Expertise" step={1} onEdit={setCurrentStep}>
           {step2.experienceTypes.length > 0 && (
             <div className="flex gap-3">
-              <span className="text-[11px] font-semibold text-on-surface-variant dark:text-zinc-500 w-28 shrink-0 pt-1">
+              <span className="text-[11px] font-semibold text-on-surface-variant dark:text-night-500 w-28 shrink-0 pt-1">
                 Experience Types
               </span>
               <div className="flex flex-wrap gap-1.5 flex-1">
                 {step2.experienceTypes.map((t) => (
                   <span
                     key={t}
-                    className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 dark:bg-primary/20 text-primary dark:text-green-400"
+                    className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 dark:bg-mint-400/15 text-primary dark:text-mint-400"
                   >
                     {t}
                   </span>
@@ -623,14 +654,14 @@ export default function HostApply() {
           )}
           {step2.specialties.length > 0 && (
             <div className="flex gap-3">
-              <span className="text-[11px] font-semibold text-on-surface-variant dark:text-zinc-500 w-28 shrink-0 pt-1">
+              <span className="text-[11px] font-semibold text-on-surface-variant dark:text-night-500 w-28 shrink-0 pt-1">
                 Specialties
               </span>
               <div className="flex flex-wrap gap-1.5 flex-1">
                 {step2.specialties.map((s) => (
                   <span
                     key={s}
-                    className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-on-surface-variant dark:text-zinc-300 border border-outline-variant/20 dark:border-zinc-600"
+                    className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-night-800 text-on-surface-variant dark:text-night-300 border border-outline-variant/20 dark:border-night-600"
                   >
                     {s}
                   </span>
@@ -640,18 +671,18 @@ export default function HostApply() {
           )}
           {step2.previousExperience && (
             <div className="flex gap-3">
-              <span className="text-[11px] font-semibold text-on-surface-variant dark:text-zinc-500 w-28 shrink-0 pt-0.5">
+              <span className="text-[11px] font-semibold text-on-surface-variant dark:text-night-500 w-28 shrink-0 pt-0.5">
                 Background
               </span>
-              <p className="text-sm text-on-surface dark:text-white flex-1 leading-relaxed line-clamp-3">
+              <p className="text-sm text-on-surface dark:text-night-100 flex-1 leading-relaxed line-clamp-3">
                 {step2.previousExperience}
               </p>
             </div>
           )}
-        </Section>
+        </ReviewSection>
 
         {/* Documents & Media */}
-        <Section title="Documents & Media" step={2}>
+        <ReviewSection title="Documents & Media" step={2} onEdit={setCurrentStep}>
           <div className="grid grid-cols-2 gap-3 mb-3">
             {[
               { label: "ID Front", slot: doneSingle(step3.nationalIdFront) },
@@ -659,11 +690,11 @@ export default function HostApply() {
               { label: "Your Photo", slot: doneSingle(step3.personalPhoto) },
             ].map(({ label, slot }) => (
               <div key={label}>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant dark:text-zinc-500 mb-1.5">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant dark:text-night-500 mb-1.5">
                   {label}
                 </p>
                 {slot ? (
-                  <div className="relative rounded-lg overflow-hidden aspect-[4/3] border border-primary/30 dark:border-green-500/30">
+                  <div className="relative rounded-lg overflow-hidden aspect-[4/3] border border-primary/30 dark:border-mint-500/30">
                     <img
                       src={slot.url}
                       alt={label}
@@ -674,7 +705,7 @@ export default function HostApply() {
                     </span>
                   </div>
                 ) : (
-                  <div className="aspect-[4/3] rounded-lg bg-surface-container dark:bg-zinc-800 border border-outline-variant/20 dark:border-zinc-700 flex items-center justify-center">
+                  <div className="aspect-[4/3] rounded-lg bg-surface-container dark:bg-night-800 border border-outline-variant/20 dark:border-night-700 flex items-center justify-center">
                     <span className="text-[11px] text-error font-semibold">
                       Missing
                     </span>
@@ -683,12 +714,12 @@ export default function HostApply() {
               </div>
             ))}
           </div>
-        </Section>
+        </ReviewSection>
 
         {/* Declaration */}
-        <div className="flex items-start gap-3 p-4 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200/60 dark:border-emerald-800/40 rounded-xl">
-          <Check className="h-4 w-4 text-emerald-600 dark:text-green-400 shrink-0 mt-0.5" />
-          <p className="text-xs text-emerald-700 dark:text-green-400 leading-relaxed">
+        <div className="flex items-start gap-3 p-4 bg-emerald-50 dark:bg-mint-900/20 border border-emerald-200/60 dark:border-mint-800/40 rounded-xl">
+          <Check className="h-4 w-4 text-emerald-600 dark:text-mint-400 shrink-0 mt-0.5" />
+          <p className="text-xs text-emerald-700 dark:text-mint-400 leading-relaxed">
             By submitting you confirm that all information is accurate and you
             agree to our{" "}
             <span className="font-semibold">Host Terms & Conditions</span>.
@@ -702,8 +733,45 @@ export default function HostApply() {
 
   if (checkingExisting) {
     return (
-      <div className="min-h-screen bg-surface-container-low dark:bg-zinc-950 font-body flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <div className="min-h-screen bg-surface-container-low dark:bg-night-950 font-body flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" aria-label="Loading" />
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="min-h-screen bg-surface-container-low dark:bg-night-950 font-body flex items-center justify-center p-6">
+        <div
+          role="alert"
+          className="max-w-md w-full bg-white dark:bg-night-900 rounded-2xl border border-outline-variant/15 dark:border-night-700 p-8 text-center shadow-sm"
+        >
+          <AlertCircle className="h-8 w-8 text-error mx-auto mb-3" aria-hidden />
+          <h1 className="font-headline font-bold text-lg text-on-surface dark:text-night-100 mb-2">
+            Couldn&apos;t load your application
+          </h1>
+          <p className="text-sm text-on-surface-variant dark:text-night-400 mb-6">
+            {loadError} Please try again in a moment.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <button
+              type="button"
+              onClick={() => {
+                setCheckingExisting(true);
+                setLoadAttempt((n) => n + 1);
+              }}
+              className="px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-bold hover:bg-primary/90"
+            >
+              Try again
+            </button>
+            <Link
+              to="/host/application-status"
+              className="px-5 py-2.5 rounded-xl border border-outline-variant/40 dark:border-night-600 text-sm font-semibold text-on-surface dark:text-night-100 hover:bg-surface-container-low dark:hover:bg-night-800"
+            >
+              View application status
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }
@@ -776,11 +844,11 @@ export default function HostApply() {
         <label className={labelCls}>
           Languages Spoken <span className="text-error normal-case">*</span>
         </label>
-        <div className="flex flex-wrap gap-2 p-3 rounded-xl border border-outline-variant/35 dark:border-zinc-600 bg-white dark:bg-zinc-800 min-h-[48px]">
+        <div className="flex flex-wrap gap-2 p-3 rounded-xl border border-outline-variant/35 dark:border-night-600 bg-white dark:bg-night-800 min-h-[48px]">
           {step1.languagesSpoken.map((lang) => (
             <span
               key={lang}
-              className="inline-flex items-center gap-1 bg-primary/10 dark:bg-primary/20 text-primary dark:text-green-400 text-xs font-semibold px-2.5 py-1 rounded-full"
+              className="inline-flex items-center gap-1 bg-primary/10 dark:bg-mint-400/15 text-primary dark:text-mint-400 text-xs font-semibold px-2.5 py-1 rounded-full"
             >
               {lang}
               <button
@@ -799,7 +867,7 @@ export default function HostApply() {
                 ? "e.g. Amharic, English, Oromiffa…"
                 : "Add more…"
             }
-            className="flex-1 min-w-[120px] text-sm outline-none bg-transparent text-on-surface dark:text-white placeholder:text-on-surface-variant/50 dark:placeholder:text-zinc-500"
+            className="flex-1 min-w-[120px] text-sm outline-none bg-transparent text-on-surface dark:text-night-100 placeholder:text-on-surface-variant/50 dark:placeholder:text-night-500"
             onKeyDown={(e) => {
               const val = (e.target as HTMLInputElement).value.trim();
               if ((e.key === "Enter" || e.key === ",") && val) {
@@ -829,7 +897,7 @@ export default function HostApply() {
                 key={lang}
                 type="button"
                 onClick={() => toggleLang(lang)}
-                className="text-[10px] font-semibold px-2 py-0.5 rounded-full border border-outline-variant/30 dark:border-zinc-600 text-on-surface-variant dark:text-zinc-400 hover:border-primary/50 hover:text-primary dark:hover:text-green-400 transition-colors"
+                className="text-[10px] font-semibold px-2 py-0.5 rounded-full border border-outline-variant/30 dark:border-night-600 text-on-surface-variant dark:text-night-400 hover:border-primary/50 hover:text-primary dark:hover:text-mint-400 transition-colors"
               >
                 + {lang}
               </button>
@@ -843,7 +911,7 @@ export default function HostApply() {
         <label className={labelCls}>
           Your Story (Bio) <span className="text-error normal-case">*</span>
         </label>
-        <p className="text-[11px] text-on-surface-variant dark:text-zinc-400 mb-2">
+        <p className="text-[11px] text-on-surface-variant dark:text-night-400 mb-2">
           Describe your connection to Ethiopian heritage and why you want to
           share it.
         </p>
@@ -858,7 +926,7 @@ export default function HostApply() {
         />
         <div className="flex justify-between mt-1.5">
           <p
-            className={`flex items-center gap-1 text-[11px] ${step1.aboutYou.length >= 30 ? "text-primary dark:text-green-400" : "text-on-surface-variant dark:text-zinc-500"}`}
+            className={`flex items-center gap-1 text-[11px] ${step1.aboutYou.length >= 30 ? "text-primary dark:text-mint-400" : "text-on-surface-variant dark:text-night-500"}`}
           >
             {step1.aboutYou.length >= 30 ? (
               <>
@@ -873,7 +941,7 @@ export default function HostApply() {
               <span>{30 - step1.aboutYou.length} more characters needed</span>
             )}
           </p>
-          <p className="text-[11px] text-on-surface-variant dark:text-zinc-500">
+          <p className="text-[11px] text-on-surface-variant dark:text-night-500">
             {step1.aboutYou.length} chars
           </p>
         </div>
@@ -887,7 +955,7 @@ export default function HostApply() {
         <label className={labelCls}>
           Experience Types <span className="text-error normal-case">*</span>
         </label>
-        <p className="text-xs text-on-surface-variant dark:text-zinc-400 mb-3">
+        <p className="text-xs text-on-surface-variant dark:text-night-400 mb-3">
           What kinds of experiences will you host? Select all that apply.
         </p>
         <TagPicker
@@ -896,7 +964,7 @@ export default function HostApply() {
           onChange={(v) => setStep2((p) => ({ ...p, experienceTypes: v }))}
         />
         {step2.experienceTypes.length > 0 && (
-          <p className="text-[11px] text-primary dark:text-green-400 mt-2 font-semibold">
+          <p className="text-[11px] text-primary dark:text-mint-400 mt-2 font-semibold">
             {step2.experienceTypes.length} selected
           </p>
         )}
@@ -906,7 +974,7 @@ export default function HostApply() {
         <label className={labelCls}>
           Specialties <span className="text-error normal-case">*</span>
         </label>
-        <p className="text-xs text-on-surface-variant dark:text-zinc-400 mb-3">
+        <p className="text-xs text-on-surface-variant dark:text-night-400 mb-3">
           Who do you specialise in hosting, or what sets you apart?
         </p>
         <TagPicker
@@ -915,7 +983,7 @@ export default function HostApply() {
           onChange={(v) => setStep2((p) => ({ ...p, specialties: v }))}
         />
         {step2.specialties.length > 0 && (
-          <p className="text-[11px] text-primary dark:text-green-400 mt-2 font-semibold">
+          <p className="text-[11px] text-primary dark:text-mint-400 mt-2 font-semibold">
             {step2.specialties.length} selected
           </p>
         )}
@@ -924,7 +992,7 @@ export default function HostApply() {
       <div>
         <label className={labelCls}>
           Previous Experience{" "}
-          <span className="font-normal normal-case text-on-surface-variant dark:text-zinc-500">
+          <span className="font-normal normal-case text-on-surface-variant dark:text-night-500">
             (optional)
           </span>
         </label>
@@ -943,9 +1011,9 @@ export default function HostApply() {
 
   const renderStep3 = () => (
     <div className="space-y-7">
-      <div className="flex items-start gap-3 p-4 bg-primary/8 dark:bg-primary/15 border border-primary/20 dark:border-primary/30 rounded-xl">
-        <AlertCircle className="h-4 w-4 text-primary dark:text-green-400 shrink-0 mt-0.5" />
-        <p className="text-xs text-primary/80 dark:text-green-400 leading-relaxed">
+      <div className="flex items-start gap-3 p-4 bg-primary/8 dark:bg-mint-400/10 border border-primary/20 dark:border-mint-400/30 rounded-xl">
+        <AlertCircle className="h-4 w-4 text-primary dark:text-mint-400 shrink-0 mt-0.5" />
+        <p className="text-xs text-primary/80 dark:text-mint-400 leading-relaxed">
           Each file is uploaded immediately when you select it — no waiting at
           submission. Documents are encrypted and only used for identity
           verification.
@@ -957,7 +1025,7 @@ export default function HostApply() {
           National ID / Passport{" "}
           <span className="text-error normal-case">*</span>
         </label>
-        <p className="text-xs text-on-surface-variant dark:text-zinc-400 mb-4">
+        <p className="text-xs text-on-surface-variant dark:text-night-400 mb-4">
           Upload both sides of your Ethiopian National ID or Passport.
         </p>
         <div className="grid grid-cols-2 gap-4">
@@ -980,7 +1048,7 @@ export default function HostApply() {
         <label className={labelCls}>
           Profile Photo <span className="text-error normal-case">*</span>
         </label>
-        <p className="text-xs text-on-surface-variant dark:text-zinc-400 mb-4">
+        <p className="text-xs text-on-surface-variant dark:text-night-400 mb-4">
           A clear, recent headshot. This appears on your public host profile.
         </p>
         <div className="max-w-[200px]">
@@ -997,24 +1065,24 @@ export default function HostApply() {
   );
 
   return (
-    <div className="min-h-screen bg-surface-container-low dark:bg-zinc-950 font-body">
+    <div className="min-h-screen bg-surface-container-low dark:bg-night-950 font-body">
       <Navbar />
 
       <div className="max-w-6xl mx-auto px-4 pt-20 pb-16">
         {/* Back link */}
         <Link
           to="/become-host"
-          className="inline-flex items-center gap-1.5 text-sm text-on-surface-variant dark:text-zinc-400 hover:text-primary dark:hover:text-green-400 mb-8 transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm text-on-surface-variant dark:text-night-400 hover:text-primary dark:hover:text-mint-400 mb-8 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" /> Back to Host Overview
         </Link>
 
         {/* Page title */}
         <div className="mb-8">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary dark:text-green-400 mb-1">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary dark:text-mint-400 mb-1">
             Host Application
           </p>
-          <h1 className="font-headline font-extrabold text-2xl md:text-3xl text-on-surface dark:text-white">
+          <h1 className="font-headline font-extrabold text-2xl md:text-3xl text-on-surface dark:text-night-100">
             {STEPS[currentStep].label}
           </h1>
         </div>
@@ -1035,8 +1103,8 @@ export default function HostApply() {
                       done
                         ? "bg-primary border-primary text-white"
                         : active
-                          ? "bg-white dark:bg-zinc-900 border-primary text-primary shadow-sm shadow-primary/20"
-                          : "bg-white dark:bg-zinc-800 border-outline-variant/30 dark:border-zinc-600 text-on-surface-variant dark:text-zinc-500"
+                          ? "bg-white dark:bg-night-900 border-primary text-primary shadow-sm shadow-primary/20"
+                          : "bg-white dark:bg-night-800 border-outline-variant/30 dark:border-night-600 text-on-surface-variant dark:text-night-500"
                     }`}
                   >
                     {done ? <Check className="h-3.5 w-3.5" /> : i + 1}
@@ -1044,10 +1112,10 @@ export default function HostApply() {
                   <span
                     className={`text-xs font-semibold hidden sm:block whitespace-nowrap ${
                       active
-                        ? "text-on-surface dark:text-white"
+                        ? "text-on-surface dark:text-night-100"
                         : done
-                          ? "text-primary/70 dark:text-green-400/70"
-                          : "text-on-surface-variant dark:text-zinc-500"
+                          ? "text-primary/70 dark:text-mint-400/70"
+                          : "text-on-surface-variant dark:text-night-500"
                     }`}
                   >
                     {s.short}
@@ -1055,7 +1123,7 @@ export default function HostApply() {
                 </div>
                 {i < STEPS.length - 1 && (
                   <div
-                    className={`flex-1 h-0.5 mx-3 transition-colors duration-500 ${done ? "bg-primary" : "bg-outline-variant/25 dark:bg-zinc-700"}`}
+                    className={`flex-1 h-0.5 mx-3 transition-colors duration-500 ${done ? "bg-primary" : "bg-outline-variant/25 dark:bg-night-700"}`}
                   />
                 )}
               </div>
@@ -1066,24 +1134,24 @@ export default function HostApply() {
         {/* Two-column layout */}
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start">
           {/* ── Left: form card ── */}
-          <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-outline-variant/15 dark:border-zinc-800 shadow-sm overflow-hidden">
+          <div className="bg-white dark:bg-night-900 rounded-2xl border border-outline-variant/15 dark:border-night-800 shadow-sm overflow-hidden">
             {/* card header */}
-            <div className="px-6 md:px-8 pt-7 pb-5 border-b border-outline-variant/10 dark:border-zinc-800">
+            <div className="px-6 md:px-8 pt-7 pb-5 border-b border-outline-variant/10 dark:border-night-800">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   {(() => {
                     const Icon = STEPS[currentStep].icon;
                     return (
-                      <div className="w-9 h-9 rounded-xl bg-primary/10 dark:bg-primary/20 flex items-center justify-center">
-                        <Icon className="h-4 w-4 text-primary dark:text-green-400" />
+                      <div className="w-9 h-9 rounded-xl bg-primary/10 dark:bg-mint-400/15 flex items-center justify-center">
+                        <Icon className="h-4 w-4 text-primary dark:text-mint-400" />
                       </div>
                     );
                   })()}
                   <div>
-                    <h2 className="font-headline font-bold text-base text-on-surface dark:text-white">
+                    <h2 className="font-headline font-bold text-base text-on-surface dark:text-night-100">
                       {STEPS[currentStep].label}
                     </h2>
-                    <p className="text-[11px] text-on-surface-variant dark:text-zinc-400 mt-0.5">
+                    <p className="text-[11px] text-on-surface-variant dark:text-night-400 mt-0.5">
                       Step {currentStep + 1} of {STEPS.length}
                     </p>
                   </div>
@@ -1093,7 +1161,7 @@ export default function HostApply() {
                   {STEPS.map((_, i) => (
                     <div
                       key={i}
-                      className={`h-1.5 rounded-full transition-all duration-500 ${i < currentStep ? "w-5 bg-primary" : i === currentStep ? "w-8 bg-primary" : "w-5 bg-outline-variant/25 dark:bg-zinc-700"}`}
+                      className={`h-1.5 rounded-full transition-all duration-500 ${i < currentStep ? "w-5 bg-primary" : i === currentStep ? "w-8 bg-primary" : "w-5 bg-outline-variant/25 dark:bg-night-700"}`}
                     />
                   ))}
                 </div>
@@ -1109,12 +1177,12 @@ export default function HostApply() {
             </div>
 
             {/* card footer / navigation */}
-            <div className="px-6 md:px-8 py-5 border-t border-outline-variant/10 dark:border-zinc-800 bg-surface-container-low/40 dark:bg-zinc-800/30 flex items-center justify-between gap-4">
+            <div className="px-6 md:px-8 py-5 border-t border-outline-variant/10 dark:border-night-800 bg-surface-container-low/40 dark:bg-night-800/30 flex items-center justify-between gap-4">
               <button
                 type="button"
                 onClick={() => setCurrentStep((p) => p - 1)}
                 disabled={currentStep === 0}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-outline-variant/35 dark:border-zinc-600 text-on-surface dark:text-white text-sm font-medium hover:bg-white dark:hover:bg-zinc-800 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-outline-variant/35 dark:border-night-600 text-on-surface dark:text-night-100 text-sm font-medium hover:bg-white dark:hover:bg-night-800 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
               >
                 <ArrowLeft className="h-4 w-4" />
                 {currentStep === 0
@@ -1123,7 +1191,7 @@ export default function HostApply() {
               </button>
 
               <div className="flex items-center gap-3">
-                <span className="text-[11px] text-on-surface-variant dark:text-zinc-500 hidden sm:block">
+                <span className="text-[11px] text-on-surface-variant dark:text-night-500 hidden sm:block">
                   {currentStep === 3
                     ? "Review then submit"
                     : "Progress auto-saved"}
@@ -1187,21 +1255,21 @@ export default function HostApply() {
           {/* ── Right: sticky benefit panel ── */}
           <div className="lg:sticky lg:top-20 space-y-4">
             {/* Benefits card */}
-            <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-outline-variant/15 dark:border-zinc-800 shadow-sm p-6">
-              <h3 className="font-headline font-bold text-base text-on-surface dark:text-white mb-5">
+            <div className="bg-white dark:bg-night-900 rounded-2xl border border-outline-variant/15 dark:border-night-800 shadow-sm p-6">
+              <h3 className="font-headline font-bold text-base text-on-surface dark:text-night-100 mb-5">
                 {side.heading}
               </h3>
               <div className="space-y-5">
                 {side.benefits.map(({ icon: Icon, title, desc }) => (
                   <div key={title} className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-full bg-primary/10 dark:bg-primary/20 flex items-center justify-center shrink-0 mt-0.5">
-                      <Icon className="h-3.5 w-3.5 text-primary dark:text-green-400" />
+                    <div className="w-8 h-8 rounded-full bg-primary/10 dark:bg-mint-400/15 flex items-center justify-center shrink-0 mt-0.5">
+                      <Icon className="h-3.5 w-3.5 text-primary dark:text-mint-400" />
                     </div>
                     <div>
-                      <p className="text-sm font-bold text-on-surface dark:text-white leading-snug">
+                      <p className="text-sm font-bold text-on-surface dark:text-night-100 leading-snug">
                         {title}
                       </p>
-                      <p className="text-xs text-on-surface-variant dark:text-zinc-400 mt-0.5 leading-relaxed">
+                      <p className="text-xs text-on-surface-variant dark:text-night-400 mt-0.5 leading-relaxed">
                         {desc}
                       </p>
                     </div>
@@ -1211,7 +1279,7 @@ export default function HostApply() {
             </div>
 
             {/* Heritage insight card */}
-            <div className="relative bg-primary dark:bg-[#063a28] rounded-2xl overflow-hidden p-6 shadow-lg">
+            <div className="relative bg-primary dark:bg-primary-container rounded-2xl overflow-hidden p-6 shadow-lg">
               {/* decorative blob */}
               <div
                 className="absolute -right-8 -top-8 w-36 h-36 rounded-full opacity-10 blur-2xl"

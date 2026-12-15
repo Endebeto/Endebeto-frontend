@@ -20,7 +20,7 @@ export function TopHostsCard() {
   const rows: TopHost[] = data ?? [];
 
   return (
-    <div className="bg-white dark:bg-[#2d3133] rounded-2xl border border-outline-variant/10 shadow-sm overflow-hidden">
+    <div className="bg-white dark:bg-night-900 rounded-2xl border border-outline-variant/10 shadow-sm overflow-hidden">
       <div className="px-5 py-3.5 border-b border-outline-variant/10 flex items-center gap-2">
         <Award className="h-4 w-4 text-emerald-600" />
         <h3 className="font-headline font-extrabold text-sm text-primary">
@@ -48,6 +48,7 @@ export function TopHostsCard() {
                 {i + 1}
               </span>
               <UserAvatar
+                loading="lazy"
                 name={row.name}
                 photo={row.photo}
                 className="w-10 h-10 rounded-full bg-primary/10"
