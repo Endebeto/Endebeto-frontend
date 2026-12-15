@@ -1,5 +1,4 @@
-import type { ExperienceFilters } from "@/services/experiences.service";
-import { buildExperiencesBrowseParams } from "@/services/experiences.service";
+import { isExperienceCollectionSlug } from "@/lib/experienceCollections";
 
 /** Filters and sort options stored in the browse URL. */
 export type ExperiencesBrowseUrlFilters = {
@@ -7,6 +6,7 @@ export type ExperiencesBrowseUrlFilters = {
   locationQ: string;
   /** Theme filter; empty means any. */
   category: string;
+  collection?: string;
   minPrice: number;
   maxPrice: number;
   minRating: number;
@@ -77,6 +77,9 @@ export function parseExperiencesUrlSearch(
     sortBy,
     locationQ: p.get("q")?.trim() ?? "",
     category: p.get("category")?.trim() ?? "",
+    collection: isExperienceCollectionSlug(p.get("collection"))
+      ? p.get("collection")!
+      : "",
     minPrice,
     maxPrice,
     minRating,
@@ -97,6 +100,7 @@ export function serializeExperiencesUrl(
   if (slug !== "newest") p.set("sort", slug);
   if (s.locationQ.trim()) p.set("q", s.locationQ.trim());
   if (s.category.trim()) p.set("category", s.category.trim());
+  if (s.collection) p.set("collection", s.collection);
   if (s.minPrice > 0) p.set("minPrice", String(s.minPrice));
   if (s.maxPrice > 0 && s.maxPrice < catalogMax) p.set("maxPrice", String(s.maxPrice));
   if (s.minRating > 0) p.set("rating", String(s.minRating));
@@ -120,24 +124,3 @@ export function experienceUrlStringEquals(
   return normalizeSearchParams(a) === normalizeSearchParams(b);
 }
 
-/** Map browse URL params to list request options. */
-export function buildApiParamsFromExperiencesUrl(
-  p: URLSearchParams,
-  catalogMax: number,
-  limit: number,
-): ExperienceFilters {
-  const st = parseExperiencesUrlSearch(p, catalogMax);
-  return buildExperiencesBrowseParams({
-    page: st.page,
-    limit,
-    sortBy: st.sortBy,
-    locationQ: st.locationQ,
-    category: st.category,
-    minPrice: st.minPrice,
-    maxPriceFilter: st.maxPrice,
-    catalogMaxPrice: catalogMax,
-    minRating: st.minRating,
-    dateFrom: st.dateFrom,
-    dateTo: st.dateTo,
-  });
-}

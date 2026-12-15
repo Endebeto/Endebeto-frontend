@@ -66,7 +66,7 @@ function SidebarContent({
         {!collapsed ? (
           <>
             <BrandLogo
-              to="/host-dashboard"
+              to="/"
               variant="stacked"
               className="justify-center flex-1"
               imgClassName="h-10 w-auto max-w-[7.5rem] object-contain object-center sm:h-11 sm:max-w-[8rem]"
@@ -87,7 +87,7 @@ function SidebarContent({
         ) : (
           <div className="flex flex-col items-center gap-2">
             <BrandLogo
-              to="/host-dashboard"
+              to="/"
               variant="icon"
               className="justify-center"
               imgClassName="h-8 w-auto max-w-[36px] object-contain object-center"
@@ -127,13 +127,13 @@ function SidebarContent({
                 collapsed ? "justify-center px-2 py-2.5" : "gap-3 px-3 py-2.5"
               } rounded-lg text-sm font-semibold transition-all duration-200 ${
                 isActive
-                  ? "text-primary dark:text-green-400 font-bold bg-emerald-50/70 dark:bg-emerald-900/25"
-                  : "text-on-surface-variant dark:text-zinc-400 hover:text-primary dark:hover:text-green-400 hover:bg-surface-container-low dark:hover:bg-zinc-800"
+                  ? "text-primary dark:text-mint-400 font-bold bg-emerald-50/70 dark:bg-mint-900/25"
+                  : "text-on-surface-variant dark:text-night-400 hover:text-primary dark:hover:text-mint-400 hover:bg-surface-container-low dark:hover:bg-night-800"
               }`}
             >
               <item.icon
                 className={`h-[18px] w-[18px] shrink-0 ${
-                  isActive ? "text-primary dark:text-green-400" : ""
+                  isActive ? "text-primary dark:text-mint-400" : ""
                 }`}
               />
               {!collapsed && <span>{item.label}</span>}
@@ -143,13 +143,13 @@ function SidebarContent({
       </nav>
 
       {/* Bottom */}
-      <div className="p-3 mt-auto space-y-1 border-t border-outline-variant/15 dark:border-zinc-800">
+      <div className="p-3 mt-auto space-y-1 border-t border-outline-variant/15 dark:border-night-800">
         <Link
           to="/profile"
           title="Settings"
           className={`flex items-center ${
             collapsed ? "justify-center px-2 py-2.5" : "gap-3 px-3 py-2.5"
-          } rounded-lg text-sm text-on-surface-variant dark:text-zinc-400 hover:text-primary dark:hover:text-green-400 hover:bg-surface-container-low dark:hover:bg-zinc-800 transition-colors`}
+          } rounded-lg text-sm text-on-surface-variant dark:text-night-400 hover:text-primary dark:hover:text-mint-400 hover:bg-surface-container-low dark:hover:bg-night-800 transition-colors`}
         >
           <Settings className="h-[18px] w-[18px] shrink-0" />
           {!collapsed && <span>Settings</span>}
@@ -200,8 +200,9 @@ export default function HostLayout({
   };
 
   const handleLogout = () => {
-    logout();
-    navigate("/login");
+    void logout().then((signedOut) => {
+      if (signedOut) navigate("/login");
+    });
   };
 
   useEffect(() => {
@@ -216,11 +217,11 @@ export default function HostLayout({
   }, [sidebarOpen]);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-surface dark:bg-zinc-950 text-on-surface font-body">
+    <div className="flex h-screen overflow-hidden bg-surface dark:bg-night-950 text-on-surface font-body">
       {/* ── Desktop Fixed Sidebar ── */}
       <aside
         className={cn(
-          "hidden lg:flex fixed left-0 top-0 h-screen bg-[#f7f9fb] dark:bg-zinc-900 border-r border-outline-variant/15 dark:border-zinc-800 flex-col z-50 transition-all duration-300 ease-in-out",
+          "hidden lg:flex fixed left-0 top-0 h-screen bg-[#f7f9fb] dark:bg-night-900 border-r border-outline-variant/15 dark:border-night-800 flex-col z-50 transition-all duration-300 ease-in-out",
           collapsed ? "w-[70px]" : "w-[210px]",
         )}
       >
@@ -241,7 +242,7 @@ export default function HostLayout({
         onClick={() => setSidebarOpen(false)}
       />
       <aside
-        className={`lg:hidden fixed left-0 top-0 h-screen w-64 bg-[#f7f9fb] dark:bg-zinc-900 border-r border-outline-variant/15 dark:border-zinc-800 flex flex-col z-50 transition-transform duration-300 ${
+        className={`lg:hidden fixed left-0 top-0 h-screen w-64 bg-[#f7f9fb] dark:bg-night-900 border-r border-outline-variant/15 dark:border-night-800 flex flex-col z-50 transition-transform duration-300 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -262,7 +263,7 @@ export default function HostLayout({
         )}
       >
         {/* Top bar */}
-        <header className="shrink-0 h-14 md:h-16 flex items-center justify-between px-4 md:px-8 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl border-b border-outline-variant/10 dark:border-zinc-800 shadow-[0_20px_40px_-10px_rgba(0,53,39,0.04)] z-40">
+        <header className="shrink-0 h-14 md:h-16 flex items-center justify-between px-4 md:px-8 bg-white/80 dark:bg-night-900/80 backdrop-blur-xl border-b border-outline-variant/10 dark:border-night-800 shadow-[0_20px_40px_-10px_rgba(0,53,39,0.04)] z-40">
           <div className="flex items-center gap-3">
             {/* Hamburger — mobile only */}
             <button
@@ -273,29 +274,29 @@ export default function HostLayout({
               <Menu className="h-5 w-5" />
             </button>
 
-            <span className="text-sm text-on-surface-variant dark:text-zinc-400 font-medium hidden sm:block">
+            <span className="text-sm text-on-surface-variant dark:text-night-400 font-medium hidden sm:block">
               Host Portal
             </span>
           </div>
 
           <div className="flex items-center gap-3 md:gap-6">
             {/* Icons */}
-            <div className="flex items-center gap-2 text-on-surface-variant dark:text-zinc-400">
-              <button className="p-1.5 rounded-full hover:text-primary dark:hover:text-green-400 hover:bg-surface-container dark:hover:bg-zinc-800 transition-colors">
+            <div className="flex items-center gap-2 text-on-surface-variant dark:text-night-400">
+              <button className="p-1.5 rounded-full hover:text-primary dark:hover:text-mint-400 hover:bg-surface-container dark:hover:bg-night-800 transition-colors">
                 <Bell className="h-[18px] w-[18px]" />
               </button>
-              <button className="hidden sm:flex p-1.5 rounded-full hover:text-primary dark:hover:text-green-400 hover:bg-surface-container dark:hover:bg-zinc-800 transition-colors">
+              <button className="hidden sm:flex p-1.5 rounded-full hover:text-primary dark:hover:text-mint-400 hover:bg-surface-container dark:hover:bg-night-800 transition-colors">
                 <HelpCircle className="h-[18px] w-[18px]" />
               </button>
             </div>
 
             {/* User chip */}
-            <div className="flex items-center gap-2 pl-3 md:pl-5 border-l border-outline-variant/30 dark:border-zinc-700">
+            <div className="flex items-center gap-2 pl-3 md:pl-5 border-l border-outline-variant/30 dark:border-night-700">
               <div className="text-right hidden sm:block">
-                <p className="text-xs font-bold text-on-surface dark:text-white leading-none">
+                <p className="text-xs font-bold text-on-surface dark:text-night-100 leading-none">
                   {displayName}
                 </p>
-                <p className="text-[10px] text-on-surface-variant dark:text-zinc-400 mt-0.5">
+                <p className="text-[10px] text-on-surface-variant dark:text-night-400 mt-0.5">
                   {hostTitle}
                 </p>
               </div>

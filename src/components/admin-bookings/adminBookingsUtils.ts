@@ -12,7 +12,7 @@ export const BOOKING_STATUS_CONFIG: Record<
   completed: {
     label: "Completed",
     className:
-      "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800",
+      "bg-emerald-50 text-emerald-700 dark:bg-mint-950/40 dark:text-mint-300 border-emerald-200 dark:border-mint-800",
   },
   paymentExpired: {
     label: "Payment Expired",
@@ -48,20 +48,6 @@ export function formatBookingDate(d?: string | Date | null): string {
   }
 }
 
-export function formatBookingDateOnly(d?: string | Date | null): string {
-  if (!d) return "—";
-  try {
-    const date = typeof d === "string" ? new Date(d) : d;
-    if (Number.isNaN(date.getTime())) return "—";
-    return new Intl.DateTimeFormat("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    }).format(date);
-  } catch {
-    return "—";
-  }
-}
 
 export function fmtCurrency(amount?: number): string {
   if (typeof amount !== "number" || Number.isNaN(amount)) return "0 ETB";

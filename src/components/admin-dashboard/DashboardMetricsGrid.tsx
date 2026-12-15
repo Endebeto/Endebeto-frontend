@@ -16,6 +16,7 @@ import type { PlatformStats } from "@/services/admin.service";
 import { DeltaBadge } from "@/components/admin/DeltaBadge";
 import { fmtEtb, fmtNum } from "./dashboardUtils";
 import { HeroCard, KpiTile } from "./DashboardCards";
+import { formatRatePercent, PLATFORM_FEE_RATE } from "@/lib/platformFee";
 
 export function DashboardMetricsGrid({
   stats,
@@ -45,9 +46,9 @@ export function DashboardMetricsGrid({
         </HeroCard>
 
         <HeroCard
-          label={`Platform Fees (${Math.round(
-            (stats.platformFeeRate ?? 0.15) * 100,
-          )}%)`}
+          label={`Platform Fees (${formatRatePercent(
+            stats.platformFeeRate ?? PLATFORM_FEE_RATE,
+          )})`}
           value={`${fmtEtb(stats.platformFeesCents)} ETB`}
           icon={<Banknote className="h-5 w-5" />}
           sub="Lifetime fee revenue from all paid bookings"
@@ -177,7 +178,7 @@ export function DashboardMetricsGrid({
         >
           <p className="text-[11px] text-on-surface-variant">
             Expired:{" "}
-            <span className="font-bold text-stone-600 dark:text-stone-400">
+            <span className="font-bold text-stone-600 dark:text-night-400">
               {fmtNum(stats.expiredExperiences)}
             </span>
             {" · "}

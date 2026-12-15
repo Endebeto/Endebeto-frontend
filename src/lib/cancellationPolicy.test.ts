@@ -3,7 +3,6 @@ import {
   cutoffLabel,
   freeCancelUntil,
   normalisePolicy,
-  policySummary,
 } from "./cancellationPolicy";
 
 describe("cancellation policy helpers", () => {
@@ -19,7 +18,6 @@ describe("cancellation policy helpers", () => {
   it("defaults unknown values to 24h", () => {
     expect(normalisePolicy(undefined)).toBe("24h");
     expect(normalisePolicy("3h")).toBe("24h");
-    expect(policySummary(undefined)).toMatch(/24 hours/);
   });
 
   it("labels future cutoffs and treats passed or missing ones as no free cancellation", () => {
@@ -29,5 +27,13 @@ describe("cancellation policy helpers", () => {
       "No free cancellation for this session",
     );
     expect(cutoffLabel(null, now)).toBe("No free cancellation for this session");
+  });
+
+  it("shows the cutoff in Addis Ababa time with an EAT label, whatever the browser zone", () => {
+    const now = new Date("2030-06-01T00:00:00.000Z");
+    // 22:30 UTC on 8 June is 01:30 on 9 June in Addis (UTC+3).
+    expect(cutoffLabel(new Date("2030-06-08T22:30:00.000Z"), now)).toBe(
+      "Free cancellation until Sun 9 Jun, 01:30 EAT",
+    );
   });
 });

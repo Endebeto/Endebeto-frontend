@@ -17,14 +17,17 @@ import { ReviewPendingBanner } from "@/components/ReviewPendingBanner";
 import { REVIEW_BANNER_HEIGHT_PX } from "@/components/reviewPendingBannerConstants";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/BrandLogo";
+import { PROMO_BANNER } from "@/lib/config";
 
-const Navbar = () => {
+const Navbar = ({ revealOnHover = false }: { revealOnHover?: boolean }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const isActive = (path: string) => location.pathname === path;
   const { theme, toggle } = useTheme();
   const { user, isAuthenticated, loading, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hoverRevealActive, setHoverRevealActive] = useState(true);
+  const [headerFocusActive, setHeaderFocusActive] = useState(false);
   const [reviewBannerVisible, setReviewBannerVisible] = useState(false);
   const isLanding = location.pathname === "/";
   const [navFilled, setNavFilled] = useState(!isLanding);
@@ -52,12 +55,7 @@ const Navbar = () => {
     };
   }, [menuOpen]);
 
-  const promoText = (
-    import.meta.env.VITE_PROMO_BANNER_TEXT as string | undefined
-  )?.trim();
-  const promoUrl = (
-    import.meta.env.VITE_PROMO_BANNER_URL as string | undefined
-  )?.trim();
+  const { text: promoText, url: promoUrl } = PROMO_BANNER;
   const showPromo = Boolean(promoText);
 
   /** Main nav row height — keep in sync with outer `container` min-height. */
@@ -92,9 +90,29 @@ const Navbar = () => {
     };
   }, [showPromo, reviewBannerVisible]);
 
+  useEffect(() => {
+    if (!revealOnHover || !window.matchMedia("(hover: hover)").matches) return;
+
+    const updateVisibility = (event: PointerEvent) => {
+      const headerHeight =
+        Number.parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue(
+            "--header-stack",
+          ),
+        ) || 52;
+      setHoverRevealActive(menuOpen || event.clientY <= headerHeight);
+    };
+
+    window.addEventListener("pointermove", updateVisibility, {
+      passive: true,
+    });
+    return () => window.removeEventListener("pointermove", updateVisibility);
+  }, [menuOpen, revealOnHover]);
+
   const handleSignOut = () => {
-    logout();
-    navigate("/login");
+    void logout().then((signedOut) => {
+      if (signedOut) navigate("/login");
+    });
   };
 
   /* ── nav links change based on role ── */
@@ -112,12 +130,31 @@ const Navbar = () => {
 
   return (
     <>
-      <header className="fixed top-0 z-50 w-full bg-transparent">
+      <header
+        className={cn(
+          "fixed top-0 z-50 w-full bg-transparent transition-[opacity,transform] duration-200 ease-out",
+          revealOnHover &&
+            !hoverRevealActive &&
+            !headerFocusActive &&
+            !menuOpen &&
+            "-translate-y-full opacity-0 pointer-events-none",
+        )}
+        onFocusCapture={() => setHeaderFocusActive(true)}
+        onBlurCapture={(event) => {
+          const nextTarget = event.relatedTarget;
+          if (
+            !(nextTarget instanceof Node) ||
+            !event.currentTarget.contains(nextTarget)
+          ) {
+            setHeaderFocusActive(false);
+          }
+        }}
+      >
         <nav
           className={cn(
             "w-full transition-[background-color,backdrop-filter,box-shadow,border-color] duration-300 ease-out",
             navFilled &&
-              "border-b border-white/45 bg-white/40 shadow-sm shadow-slate-900/5 backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:bg-zinc-900/70 dark:shadow-black/25",
+              "border-b border-white/45 bg-white/40 shadow-sm shadow-slate-900/5 backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:bg-night-900/70 dark:shadow-black/25",
           )}
           aria-label="Main"
         >
@@ -141,7 +178,7 @@ const Navbar = () => {
                           ? "text-primary"
                           : "text-white"
                         : navFilled
-                          ? "text-slate-900/95 hover:bg-primary/10 hover:text-primary dark:text-zinc-200 dark:hover:bg-white/10 dark:hover:text-primary"
+                          ? "text-slate-900/95 hover:bg-primary/10 hover:text-primary dark:text-night-200 dark:hover:bg-white/10 dark:hover:text-mint-400"
                           : "text-white/90 hover:bg-white/10 hover:text-white",
                     )}
                   >
@@ -163,7 +200,7 @@ const Navbar = () => {
                   className={cn(
                     "rounded-full p-2 transition-colors",
                     navFilled
-                      ? "text-slate-700 hover:bg-primary/10 hover:text-primary dark:text-zinc-200 dark:hover:bg-white/10 dark:hover:text-primary"
+                      ? "text-slate-700 hover:bg-primary/10 hover:text-primary dark:text-night-200 dark:hover:bg-white/10 dark:hover:text-mint-400"
                       : "text-white drop-shadow-sm hover:bg-white/10",
                   )}
                   aria-label="Toggle dark mode"
@@ -177,7 +214,7 @@ const Navbar = () => {
 
                 {loading ? (
                   <div
-                    className="hidden h-9 w-[7.25rem] animate-pulse rounded-xl bg-slate-200/70 dark:bg-zinc-700/70 md:block"
+                    className="hidden h-9 w-[7.25rem] animate-pulse rounded-xl bg-slate-200/70 dark:bg-night-700/70 md:block"
                     aria-busy="true"
                     aria-label="Loading account"
                   />
@@ -206,7 +243,7 @@ const Navbar = () => {
                           className={cn(
                             "max-w-[92px] truncate font-headline text-sm font-bold transition-colors",
                             navFilled
-                              ? "text-slate-800 group-hover:text-primary dark:text-zinc-200 dark:group-hover:text-primary"
+                              ? "text-slate-800 group-hover:text-primary dark:text-night-200 dark:group-hover:text-mint-400"
                               : "text-white group-hover:text-white",
                           )}
                         >
@@ -217,14 +254,13 @@ const Navbar = () => {
                       <Link
                         to="/login"
                         className={cn(
-                          "inline-flex items-center justify-center gap-1.5 rounded-full font-headline text-sm font-semibold transition-[transform,box-shadow,background-color,border-color] duration-200",
+                          "inline-flex items-center justify-center rounded-full px-2 py-2 font-headline text-sm font-semibold underline decoration-transparent underline-offset-4 transition-[color,text-decoration-color] duration-200 hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-transparent",
                           navFilled
-                            ? "bg-primary px-4 py-2 text-primary-foreground shadow-md shadow-primary/20 hover:bg-primary/92 hover:shadow-lg active:scale-[0.98]"
-                            : "border border-white/45 bg-white/15 px-4 py-2 text-white backdrop-blur-md ring-1 ring-inset ring-white/25 drop-shadow-sm hover:bg-white/25 hover:ring-white/35",
+                            ? "text-slate-700 hover:text-primary dark:text-night-200 dark:hover:text-night-50"
+                            : "text-white/90 drop-shadow-sm hover:text-white",
                         )}
                       >
-                        <LogIn className="h-[0.9375rem] w-[0.9375rem] shrink-0 opacity-95" aria-hidden />
-                        Sign In
+                        Sign in
                       </Link>
                     )}
                   </div>
@@ -235,7 +271,7 @@ const Navbar = () => {
                   className={cn(
                     "rounded-full p-2 transition-colors md:hidden",
                     navFilled
-                      ? "text-slate-700 hover:bg-primary/10 hover:text-primary dark:text-zinc-200 dark:hover:bg-white/10 dark:hover:text-primary"
+                      ? "text-slate-700 hover:bg-primary/10 hover:text-primary dark:text-night-200 dark:hover:bg-white/10 dark:hover:text-mint-400"
                       : "text-white drop-shadow-sm hover:bg-white/10",
                   )}
                   aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -285,7 +321,7 @@ const Navbar = () => {
 
         {/* Panel */}
         <div
-          className={`absolute left-0 right-0 bg-white dark:bg-zinc-900 border-b border-outline-variant/20 shadow-xl transition-transform duration-300 ${
+          className={`absolute left-0 right-0 bg-white dark:bg-night-900 border-b border-outline-variant/20 shadow-xl transition-transform duration-300 ${
             menuOpen ? "translate-y-0" : "-translate-y-4"
           }`}
           style={{ top: "var(--header-stack, 52px)" }}
@@ -310,7 +346,7 @@ const Navbar = () => {
             <div className="border-t border-outline-variant/20 mt-2 pt-2">
               {loading ? (
                 <div
-                  className="mx-4 mb-3 mt-1 h-12 animate-pulse rounded-xl bg-slate-200/70 dark:bg-zinc-700/70"
+                  className="mx-4 mb-3 mt-1 h-12 animate-pulse rounded-xl bg-slate-200/70 dark:bg-night-700/70"
                   aria-busy="true"
                   aria-label="Loading account"
                 />

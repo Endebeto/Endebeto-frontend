@@ -1,4 +1,5 @@
 import api from "@/lib/api";
+import { apiPath } from "@/lib/apiPath";
 
 export interface LoginPayload {
   email: string;
@@ -47,6 +48,7 @@ export interface User {
   hostPayoutBankName?: string;
   hostPayoutAccountName?: string;
   hostPayoutAccountNumber?: string;
+  hostPayoutAccountNumberLast4?: string | null;
   /** ISO timestamp of the host's most-recent payout request. Used client-side
    *  to compute whether the 7-day cooldown has elapsed before enabling Withdraw. */
   lastPayoutRequestAt?: string;
@@ -57,7 +59,6 @@ export interface User {
     fullAddress?: string;
     languagesSpoken?: string[];
     aboutYou?: string;
-    mediaUrls?: string[];
     faydaId?: string;
     faydaVerified?: boolean;
     faydaVerificationDate?: string;
@@ -127,11 +128,14 @@ export const authService = {
   resetPassword: (
     token: string,
     payload: { password: string; passwordConfirm: string },
-  ) => api.patch<AuthResponse>(`/users/resetPassword/${token}`, payload),
+  ) => api.patch<AuthResponse>(apiPath`/users/resetPassword/${token}`, payload),
 
   refresh: () => api.post<{ status: string }>("/users/refresh"),
 
-  verifyEmail: (token: string) => api.get(`/users/verifyEmail/${token}`),
+  // F-H1: POST only. The backend GET just redirects here so link-preview bots
+  // cannot burn the token; the user confirms with a button.
+  verifyEmail: (token: string) =>
+    api.post<{ status: string; message: string }>(apiPath`/users/verifyEmail/${token}`),
 
   resendVerificationEmail: (email: string) =>
     api.post<{ status: string; message: string }>(

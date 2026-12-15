@@ -1,4 +1,5 @@
 import api from "@/lib/api";
+import { apiPath } from "@/lib/apiPath";
 
 export interface Review {
   _id: string;
@@ -45,6 +46,8 @@ export interface Experience {
   status?: "pending" | "approved" | "rejected";
   /** When true, the listing is hidden from guests (platform suspension). */
   suspended?: boolean;
+  paused?: boolean;
+  pausedAt?: string;
   suspensionReason?: string;
   suspendedAt?: string;
   updatedAt: string;
@@ -173,7 +176,7 @@ export const experiencesService = {
   getAll: (params?: ExperienceFilters) =>
     api.get<ExperienceListResponse>("/experiences", { params }),
 
-  getOne: (id: string) => api.get<ExperienceResponse>(`/experiences/${id}`),
+  getOne: (id: string) => api.get<ExperienceResponse>(apiPath`/experiences/${id}`),
 
   getSummary: () => api.get<ExperienceListResponse>("/experiences/summary"),
 
@@ -191,17 +194,19 @@ export const experiencesService = {
     api.post<ExperienceResponse>("/experiences", data, { timeout: 120_000 }),
 
   update: (id: string, data: Partial<Experience> | FormData) =>
-    api.patch<ExperienceResponse>(`/experiences/${id}`, data, {
+    api.patch<ExperienceResponse>(apiPath`/experiences/${id}`, data, {
       timeout: data instanceof FormData ? 120_000 : 15_000,
     }),
 
   // Host/admin Stop: clears the schedule without deleting the listing or reviews.
   stop: (id: string) =>
-    api.patch<ExperienceResponse>(`/experiences/${id}/stop`),
+    api.patch<ExperienceResponse>(apiPath`/experiences/${id}/stop`),
+  resume: (id: string) =>
+    api.patch<ExperienceResponse & { data: { data: Experience; needsSchedule: boolean } }>(apiPath`/experiences/${id}/resume`),
 
-  // Permanently delete listing (only allowed if expired or stopped with no upcoming bookings)
+  // Archive listing (past bookings and invoices are retained).
   delete: (id: string) =>
-    api.delete<{ status: string; data: null }>(`/experiences/${id}`),
+    api.delete<{ status: string; data: null }>(apiPath`/experiences/${id}`),
 
   // Broadcast announcement to confirmed upcoming session guests
   broadcast: (id: string, payload: { subject: string; message: string }) =>
@@ -210,37 +215,24 @@ export const experiencesService = {
       data: {
         sentCount: number;
         message: string;
+        emailConfigured: boolean;
+        emailQueued: boolean;
         announcement?: {
           subject: string;
           message: string;
           sentAt: string;
         };
       };
-    }>(`/experiences/${id}/broadcast`, payload),
-
-  getLatestAnnouncement: () =>
-    api.get<{
-      status: string;
-      data: {
-        experienceId: string;
-        title: string;
-        slug: string;
-        announcement: {
-          subject: string;
-          message: string;
-          sentAt: string;
-        };
-      } | null;
-    }>("/experiences/latest-announcement"),
+    }>(apiPath`/experiences/${id}/broadcast`, payload),
 
   approve: (id: string) =>
-    api.patch<ExperienceResponse>(`/experiences/${id}/approve`),
+    api.patch<ExperienceResponse>(apiPath`/experiences/${id}/approve`),
 
-  reject: (id: string, reason?: string) =>
-    api.patch<ExperienceResponse>(`/experiences/${id}/reject`, { reason }),
+  reject: (id: string, reason: string) =>
+    api.patch<ExperienceResponse>(apiPath`/experiences/${id}/reject`, { reason }),
 
   updateNextOccurrence: (id: string, nextOccurrenceAt: string) =>
-    api.patch<ExperienceResponse>(`/experiences/${id}/next-occurrence`, {
+    api.patch<ExperienceResponse>(apiPath`/experiences/${id}/next-occurrence`, {
       nextOccurrenceAt,
     }),
 
@@ -248,7 +240,7 @@ export const experiencesService = {
     api.get<ExperienceListResponse>("/experiences/mine", { params }),
 
   getMyOne: (id: string) =>
-    api.get<ExperienceResponse>(`/experiences/mine/${id}`),
+    api.get<ExperienceResponse>(apiPath`/experiences/mine/${id}`),
 
   getAvailability: (id: string) =>
     api.get<{
@@ -259,7 +251,7 @@ export const experiencesService = {
         maxGuests: number;
         nextOccurrenceAt?: string;
       };
-    }>(`/bookings/availability/${id}`),
+    }>(apiPath`/bookings/availability/${id}`),
 
   // Paginated reviews for a single experience
   // GET /experiences/:experienceId/reviews?page=1&limit=5&sort=-createdAt
@@ -267,7 +259,7 @@ export const experiencesService = {
     experienceId: string,
     params: { page?: number; limit?: number },
   ) =>
-    api.get<ReviewListResponse>(`/experiences/${experienceId}/reviews`, {
+    api.get<ReviewListResponse>(apiPath`/experiences/${experienceId}/reviews`, {
       params: { sort: "-createdAt", ...params },
     }),
 
@@ -276,12 +268,12 @@ export const experiencesService = {
     api.get<{
       status: string;
       data: { host: { name?: string; email?: string; phone?: string | null } };
-    }>(`/experiences/${experienceId}/host-contact`),
+    }>(apiPath`/experiences/${experienceId}/host-contact`),
 
   /** P1-6: message the host through Endebeto (they reply by email). */
   contactHost: (experienceId: string, message: string) =>
     api.post<{ status: string; message: string }>(
-      `/experiences/${experienceId}/contact-host`,
+      apiPath`/experiences/${experienceId}/contact-host`,
       { message },
     ),
 };

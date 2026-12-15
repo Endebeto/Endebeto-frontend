@@ -8,13 +8,6 @@ import { useModalA11y } from "@/hooks/useModalA11y";
 import { getFriendlyErrorMessage } from "@/lib/errors";
 import { etb } from "@/lib/cancellationPolicy";
 
-/** True when the host may still cancel this booking with a refund (P2-4). */
-export function canHostCancel(b: Booking): boolean {
-  if (b.status !== "upcoming" || !b.paid) return false;
-  const when = b.experienceDate ? new Date(b.experienceDate).getTime() : NaN;
-  return Number.isFinite(when) && when > Date.now();
-}
-
 /**
  * P2-4: host cancels a paid booking. The guest is refunded in full and the
  * host's earnings for it are reversed.
@@ -41,7 +34,9 @@ export function HostCancelDialog({
       toast.success(res.data.message || "Booking cancelled. The guest will get a full refund.");
       queryClient.invalidateQueries({ queryKey: hostQueryKeys.bookings.all() });
       queryClient.invalidateQueries({ queryKey: hostQueryKeys.dashboard() });
-      queryClient.invalidateQueries({ queryKey: hostQueryKeys.wallet.summary() });
+      // wallet.all() covers the summary and every earnings page (the reversal
+      // row), plus withdrawals, which a host charge can block.
+      queryClient.invalidateQueries({ queryKey: hostQueryKeys.wallet.all() });
       onClose();
     },
     onError: (err: unknown) =>
@@ -63,7 +58,7 @@ export function HostCancelDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-2xl shadow-2xl border border-outline-variant/20 dark:border-zinc-700 p-6 outline-none"
+        className="bg-white dark:bg-night-900 w-full max-w-md rounded-2xl shadow-2xl border border-outline-variant/20 dark:border-night-700 p-6 outline-none"
       >
         <div className="flex items-start justify-between mb-2">
           <h3 id={titleId} className="font-headline font-extrabold text-lg text-red-700 dark:text-red-400">
@@ -74,12 +69,12 @@ export function HostCancelDialog({
             onClick={onClose}
             disabled={mutation.isPending}
             aria-label="Close"
-            className="p-1 rounded-full hover:bg-surface-container-low dark:hover:bg-zinc-800 text-on-surface-variant"
+            className="p-1 rounded-full hover:bg-surface-container-low dark:hover:bg-night-800 text-on-surface-variant"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <p className="text-xs text-on-surface-variant dark:text-zinc-400 mb-3 leading-relaxed">
+        <p className="text-xs text-on-surface-variant dark:text-night-400 mb-3 leading-relaxed">
           {guestName}&apos;s booking{title ? ` for ${title}` : ""} will be cancelled and they get a{" "}
           <strong>full refund of {etb(preview?.refundCents ?? Math.round((booking.price ?? 0) * 100))}</strong>.
           Your earnings for this booking are reversed. This can&apos;t be undone.
@@ -110,14 +105,14 @@ export function HostCancelDialog({
           rows={3}
           maxLength={500}
           placeholder="e.g. I'm unwell and can't host this session."
-          className="w-full bg-surface-container-low dark:bg-zinc-800 border border-outline-variant/30 rounded-xl px-3 py-2.5 text-sm text-on-surface dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 resize-none mb-4"
+          className="w-full bg-surface-container-low dark:bg-night-800 border border-outline-variant/30 rounded-xl px-3 py-2.5 text-sm text-on-surface dark:text-night-100 focus:outline-none focus:ring-2 focus:ring-primary/25 resize-none mb-4"
         />
         <div className="flex gap-3">
           <button
             type="button"
             onClick={onClose}
             disabled={mutation.isPending}
-            className="flex-1 py-3 rounded-xl border border-outline-variant/50 dark:border-zinc-600 text-on-surface dark:text-zinc-200 font-headline font-bold text-sm hover:bg-surface-container-low dark:hover:bg-zinc-800 disabled:opacity-50"
+            className="flex-1 py-3 rounded-xl border border-outline-variant/50 dark:border-night-600 text-on-surface dark:text-night-200 font-headline font-bold text-sm hover:bg-surface-container-low dark:hover:bg-night-800 disabled:opacity-50"
           >
             Keep booking
           </button>

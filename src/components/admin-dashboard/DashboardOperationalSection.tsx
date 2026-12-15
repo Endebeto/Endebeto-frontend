@@ -11,7 +11,7 @@ export function DashboardOperationalSection({
   return (
     <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
       {/* Host Applications Queue */}
-      <div className="bg-white dark:bg-[#2d3133] p-5 rounded-2xl border border-outline-variant/10 shadow-sm flex flex-col">
+      <div className="bg-white dark:bg-night-900 p-5 rounded-2xl border border-outline-variant/10 shadow-sm flex flex-col">
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-sm font-headline font-extrabold text-primary flex items-center gap-1.5">
             <FileText className="h-4 w-4 text-primary" /> Host applications
@@ -43,7 +43,7 @@ export function DashboardOperationalSection({
       </div>
 
       {/* Payouts */}
-      <div className="bg-white dark:bg-[#2d3133] p-5 rounded-2xl border border-outline-variant/10 shadow-sm flex flex-col">
+      <div className="bg-white dark:bg-night-900 p-5 rounded-2xl border border-outline-variant/10 shadow-sm flex flex-col">
         <div className="flex items-center justify-between mb-2">
           <h3 className="font-headline font-extrabold text-sm text-primary flex items-center gap-1.5">
             <Wallet className="h-4 w-4 text-emerald-600" /> Payouts
@@ -66,7 +66,7 @@ export function DashboardOperationalSection({
         <div className="mt-auto">
           <RouterLink
             to="/admin/payouts"
-            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 text-xs font-bold rounded-xl hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors"
+            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 bg-emerald-50 text-emerald-700 dark:bg-mint-950/40 dark:text-mint-300 text-xs font-bold rounded-xl hover:bg-emerald-100 dark:hover:bg-mint-900/50 transition-colors"
           >
             <ArrowUp className="h-3.5 w-3.5" /> Process Payouts
           </RouterLink>
@@ -74,7 +74,7 @@ export function DashboardOperationalSection({
       </div>
 
       {/* Bookings Management */}
-      <div className="bg-white dark:bg-[#2d3133] p-5 rounded-2xl border border-outline-variant/10 shadow-sm flex flex-col">
+      <div className="bg-white dark:bg-night-900 p-5 rounded-2xl border border-outline-variant/10 shadow-sm flex flex-col">
         <div className="flex items-center justify-between mb-2">
           <h3 className="font-headline font-extrabold text-sm text-primary flex items-center gap-1.5">
             <CalendarCheck className="h-4 w-4 text-blue-600" /> Bookings

@@ -23,7 +23,7 @@ import {
 } from "@/components/experience-detail/experienceDetailUtils";
 import { fmtDate, fmtTime } from "@/components/experience/ExperienceReviewCard";
 import { useAuth } from "@/context/AuthContext";
-import { bookingsService } from "@/services/bookings.service";
+import { bookingsService, type Booking } from "@/services/bookings.service";
 import { isValidChapaCheckoutUrl } from "@/lib/checkoutUrl";
 import {
   experiencesService,
@@ -31,6 +31,11 @@ import {
   type Review,
 } from "@/services/experiences.service";
 import { slotsService, type ExperienceSlot } from "@/services/slots.service";
+
+/** GET /bookings/me caps `limit` at 100. */
+const MY_BOOKINGS_PAGE_SIZE = 100;
+/** Safety stop for the already-booked check (2,000 bookings). */
+const MY_BOOKINGS_MAX_PAGES = 20;
 
 export interface ExperienceDetailVM {
   id: string;
@@ -100,11 +105,19 @@ export function useExperienceDetail(): {
   const [guests, setGuests] = useState(1);
   const [showBookingModal, setShowBookingModal] = useState(false);
 
+  // The API has no per-experience filter on /bookings/me, so read every page
+  // (100 is its max page size) rather than only the newest 100 bookings.
   const { data: myBookingsPayload } = useQuery({
     queryKey: ["my-bookings", "experience-detail", id],
     queryFn: async () => {
-      const res = await bookingsService.getMyBookings({ page: 1, limit: 100 });
-      return res.data.data;
+      const all: Booking[] = [];
+      let pages = 1;
+      for (let page = 1; page <= pages && page <= MY_BOOKINGS_MAX_PAGES; page += 1) {
+        const res = await bookingsService.getMyBookings({ page, limit: MY_BOOKINGS_PAGE_SIZE });
+        all.push(...(res.data.data ?? []));
+        pages = res.data.pages ?? 1;
+      }
+      return all;
     },
     enabled: !!id && isAuthenticated,
   });
@@ -138,6 +151,12 @@ export function useExperienceDetail(): {
   const slots = useMemo(() => slotsData?.data?.data?.slots ?? [], [slotsData]);
   const [selectedSlot, setSelectedSlot] = useState<ExperienceSlot | null>(null);
   const userManuallySelectedRef = useRef(false);
+
+  // A slot from the previous experience must not carry over when the route id changes.
+  useEffect(() => {
+    setSelectedSlot(null);
+    userManuallySelectedRef.current = false;
+  }, [id]);
 
   const bookedSlotIds = useMemo(() => {
     if (!isAuthenticated || !myBookingsPayload) return new Set<string>();
@@ -326,6 +345,7 @@ export function useExperienceDetail(): {
     hasUpcomingBookingHere,
     maxBookable,
     selectedSlot,
+    slots.length,
   ]);
 
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);

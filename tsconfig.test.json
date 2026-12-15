@@ -1,0 +1,10 @@
+{
+  // Type-checks tests together with the app code they import. Only this
+  // project sees the Vitest global types, so they can't leak into app code.
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "types": ["vite/client", "vitest/globals"]
+  },
+  "include": ["src"],
+  "exclude": []
+}

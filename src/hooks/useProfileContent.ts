@@ -142,7 +142,8 @@ export function useProfileContent(
     try {
       await authService.deleteMe(deletePassword || undefined);
       toast.success("Your account has been deactivated.");
-      logout();
+      // The account is gone server-side, so sign out locally even if the request fails.
+      await logout({ force: true });
       navigate("/", { replace: true });
     } catch (e) {
       toast.error(profileApiErrMessage(e));

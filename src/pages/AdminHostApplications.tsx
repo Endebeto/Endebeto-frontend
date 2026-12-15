@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useState, useEffect, useId } from "react";
+import { Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   FileText,
@@ -29,15 +29,17 @@ import { useSyncAdminHeader } from "@/hooks/useSyncAdminHeader";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AdminBulkActionBar } from "@/components/admin/AdminBulkActionBar";
 import { exportHostApplicationsCsv } from "@/lib/csvExport";
+import { useDebouncedUrlSearch } from "@/hooks/useDebouncedUrlSearch";
+import { useModalA11y } from "@/hooks/useModalA11y";
 
 /* ─── status styles ──────────────────────────────────────── */
 type Status = "pending" | "submitted" | "approved" | "rejected";
 
 const STATUS_STYLES: Record<Status, string> = {
-  pending: "text-amber-600 bg-amber-50",
-  submitted: "text-amber-600 bg-amber-50",
-  approved: "text-emerald-700 bg-emerald-50",
-  rejected: "text-red-600 bg-red-50",
+  pending: "text-amber-600 bg-amber-50 dark:text-amber-300 dark:bg-amber-950/40",
+  submitted: "text-amber-600 bg-amber-50 dark:text-amber-300 dark:bg-amber-950/40",
+  approved: "text-emerald-700 bg-emerald-50 dark:text-mint-300 dark:bg-mint-900/40",
+  rejected: "text-red-600 bg-red-50 dark:text-red-300 dark:bg-red-950/40",
 };
 const DOT_STYLES: Record<Status, string> = {
   pending: "bg-amber-500",
@@ -58,23 +60,40 @@ function RejectModal({
 }) {
   const [category, setCategory] = useState("Insufficient Experience");
   const [note, setNote] = useState("");
+  const titleId = useId();
+  const descId = useId();
+  const categoryId = useId();
+  const noteId = useId();
+  const dialogRef = useModalA11y<HTMLDivElement>({ onClose, closeDisabled: Boolean(loading) });
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-[#2d3133] rounded-3xl w-full max-w-lg p-8 shadow-2xl">
-        <h3 className="font-headline font-extrabold text-xl text-primary mb-1">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={descId}
+        tabIndex={-1}
+        className="bg-white dark:bg-night-900 rounded-3xl w-full max-w-lg p-8 shadow-2xl outline-none"
+      >
+        <h3 id={titleId} className="font-headline font-extrabold text-xl text-primary mb-1">
           Reject Application
         </h3>
-        <p className="text-on-surface-variant text-sm mb-6">
-          Provide a reason for rejection. This will be shared with the
-          applicant.
+        <p id={descId} className="text-on-surface-variant text-sm mb-6">
+          Provide a reason for rejection. The reason and your message are
+          emailed to the applicant and shown on their application.
         </p>
         <div className="space-y-4 mb-6">
           <div>
-            <label className="block text-[9px] font-extrabold uppercase tracking-widest text-on-surface-variant mb-2">
+            <label
+              htmlFor={categoryId}
+              className="block text-[9px] font-extrabold uppercase tracking-widest text-on-surface-variant mb-2"
+            >
               Reason Category
             </label>
             <select
+              id={categoryId}
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               className="w-full bg-surface-container-low border border-outline-variant/30 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
@@ -86,20 +105,29 @@ function RejectModal({
             </select>
           </div>
           <div>
-            <label className="block text-[9px] font-extrabold uppercase tracking-widest text-on-surface-variant mb-2">
-              Internal Note
+            {/* U-M2: this text is sent to the applicant, so it is not labelled "internal". */}
+            <label
+              htmlFor={noteId}
+              className="block text-[9px] font-extrabold uppercase tracking-widest text-on-surface-variant mb-2"
+            >
+              Message to applicant
             </label>
             <textarea
+              id={noteId}
               value={note}
               onChange={(e) => setNote(e.target.value)}
               rows={4}
-              placeholder="Detail the reasons here..."
+              placeholder="Explain what was missing and how they can reapply..."
               className="w-full bg-surface-container-low border border-outline-variant/30 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none"
             />
+            <p className="mt-1.5 text-[11px] text-on-surface-variant">
+              The applicant will see this message.
+            </p>
           </div>
         </div>
         <div className="flex gap-3 justify-end">
           <button
+            type="button"
             onClick={onClose}
             disabled={loading}
             className="px-5 py-2.5 rounded-xl font-headline font-semibold text-sm text-on-surface-variant hover:bg-surface-container transition-colors"
@@ -107,7 +135,8 @@ function RejectModal({
             Cancel
           </button>
           <button
-            onClick={() => onConfirm(`${category}${note ? ": " + note : ""}`)}
+            type="button"
+            onClick={() => onConfirm(`${category}${note.trim() ? ": " + note.trim() : ""}`)}
             disabled={loading}
             className="px-6 py-2.5 rounded-xl bg-red-600 text-white font-headline font-bold text-sm shadow-md hover:opacity-90 transition-opacity flex items-center gap-2 disabled:opacity-60"
           >
@@ -121,6 +150,57 @@ function RejectModal({
 }
 
 /* ─── photo viewer ───────────────────────────────────────── */
+function PhotoLightbox({
+  url,
+  label,
+  onClose,
+}: {
+  url: string;
+  label: string;
+  onClose: () => void;
+}) {
+  const titleId = useId();
+  const dialogRef = useModalA11y<HTMLDivElement>({ onClose });
+  return (
+    <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+      <button
+        type="button"
+        aria-label={`Close ${label}`}
+        tabIndex={-1}
+        onClick={onClose}
+        className="absolute inset-0 bg-black/80 border-0 cursor-default"
+      />
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="relative flex max-h-full max-w-full flex-col items-end gap-2 outline-none"
+      >
+        <div className="flex w-full items-center justify-between gap-3">
+          <h3 id={titleId} className="text-sm font-semibold text-white">
+            {label}
+          </h3>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={`Close ${label}`}
+            className="p-2 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+        <img
+          src={url}
+          alt={label}
+          className="max-w-full max-h-[80vh] rounded-xl"
+        />
+      </div>
+    </div>
+  );
+}
+
 function PhotoViewer({ url, label }: { url?: string; label: string }) {
   const [big, setBig] = useState(false);
   if (!url) {
@@ -137,34 +217,26 @@ function PhotoViewer({ url, label }: { url?: string; label: string }) {
   }
   return (
     <>
-      <div
-        className="group relative aspect-video bg-surface-container rounded-xl overflow-hidden cursor-pointer"
+      <button
+        type="button"
         onClick={() => setBig(true)}
+        aria-label={`Enlarge ${label}`}
+        className="group relative block w-full aspect-video bg-surface-container rounded-xl overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <img
           src={url}
           alt={label}
+          loading="lazy"
           className="absolute inset-0 w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-primary/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-          <ZoomIn className="h-5 w-5 text-white" />
-        </div>
-        <div className="absolute bottom-2 left-2 text-[9px] bg-black/50 text-white px-2 py-0.5 rounded backdrop-blur-sm">
+        <span className="absolute inset-0 bg-primary/20 flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
+          <ZoomIn className="h-5 w-5 text-white" aria-hidden="true" />
+        </span>
+        <span className="absolute bottom-2 left-2 text-[9px] bg-black/50 text-white px-2 py-0.5 rounded backdrop-blur-sm">
           {label}
-        </div>
-      </div>
-      {big && (
-        <div
-          className="fixed inset-0 z-[200] bg-black/80 flex items-center justify-center p-4"
-          onClick={() => setBig(false)}
-        >
-          <img
-            src={url}
-            alt={label}
-            className="max-w-full max-h-full rounded-xl"
-          />
-        </div>
-      )}
+        </span>
+      </button>
+      {big && <PhotoLightbox url={url} label={label} onClose={() => setBig(false)} />}
     </>
   );
 }
@@ -176,66 +248,17 @@ const PAGE_SIZE = 10;
 
 export default function AdminHostApplications() {
   const qc = useQueryClient();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const urlInitialSearch =
-    searchParams.get("search") || searchParams.get("q") || "";
   const [activeTab, setActiveTab] = useState<Tab>("pending");
   const [page, setPage] = useState(1);
-  const [searchInput, setSearchInput] = useState(urlInitialSearch);
-  const [search, setSearch] = useState(urlInitialSearch);
-  const searchEffectSkipMount = useRef(true);
+  // U-M1: debounced, URL-synced search that never strips a trailing space mid-typing.
+  const {
+    searchInput,
+    setSearchInput,
+    search,
+    searchNow: handleSearchImmediate,
+  } = useDebouncedUrlSearch({ delay: 400, onChange: () => setPage(1) });
   const [selected, setSelected] = useState<AdminHostApplication | null>(null);
   const [showReject, setShowReject] = useState(false);
-
-  useEffect(() => {
-    const urlQuery = searchParams.get("search") || searchParams.get("q") || "";
-    setSearchInput((prev) => (prev !== urlQuery ? urlQuery : prev));
-    setSearch((prev) => (prev !== urlQuery ? urlQuery : prev));
-  }, [searchParams]);
-
-  const handleSearchImmediate = (value: string) => {
-    setSearchInput(value);
-    setSearch(value);
-    setPage(1);
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        if (value.trim()) {
-          next.set("search", value.trim());
-        } else {
-          next.delete("search");
-          next.delete("q");
-        }
-        return next;
-      },
-      { replace: true },
-    );
-  };
-
-  useEffect(() => {
-    if (searchEffectSkipMount.current) {
-      searchEffectSkipMount.current = false;
-      return;
-    }
-    const t = setTimeout(() => {
-      setSearch(searchInput);
-      setPage(1);
-      setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
-          if (searchInput.trim()) {
-            next.set("search", searchInput.trim());
-          } else {
-            next.delete("search");
-            next.delete("q");
-          }
-          return next;
-        },
-        { replace: true },
-      );
-    }, 400);
-    return () => clearTimeout(t);
-  }, [searchInput, setSearchParams]);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: adminQueryKeys.hostApplications({
@@ -457,7 +480,7 @@ export default function AdminHostApplications() {
                 type="button"
                 disabled={applications.length === 0}
                 onClick={handleExportAll}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-[#2d3133] border border-outline-variant/20 hover:border-primary/40 text-xs font-semibold text-primary transition-all shadow-sm hover:shadow disabled:opacity-50 shrink-0 self-start sm:self-auto"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-night-900 border border-outline-variant/20 hover:border-primary/40 text-xs font-semibold text-primary transition-all shadow-sm hover:shadow disabled:opacity-50 shrink-0 self-start sm:self-auto"
                 title="Export applications to CSV"
               >
                 <Download className="w-3.5 h-3.5" />
@@ -499,7 +522,7 @@ export default function AdminHostApplications() {
             ) : (
               <>
                 <div
-                  className="scrollbar-hide bg-white dark:bg-[#2d3133] rounded-2xl shadow-sm border border-outline-variant/10"
+                  className="scrollbar-hide bg-white dark:bg-night-900 rounded-2xl shadow-sm border border-outline-variant/10"
                   style={{ overflowX: "auto", scrollbarWidth: "none" }}
                 >
                   <table className="w-full min-w-[560px] text-left">
@@ -565,8 +588,8 @@ export default function AdminHostApplications() {
                                 selected?._id === app._id
                                   ? "bg-primary/5"
                                   : selectedIds.has(app._id)
-                                    ? "bg-primary/5 dark:bg-primary/10"
-                                    : "hover:bg-primary/3 dark:hover:bg-primary/5"
+                                    ? "bg-primary/5 dark:bg-mint-400/10"
+                                    : "hover:bg-primary/3 dark:hover:bg-mint-400/5"
                               }`}
                             >
                               <td
@@ -589,6 +612,7 @@ export default function AdminHostApplications() {
                               <td className="px-5 py-4">
                                 <div className="flex items-center gap-3">
                                   <UserAvatar
+                                    loading="lazy"
                                     name={app.user?.name ?? "User"}
                                     photo={app.user?.photo}
                                     className="w-9 h-9 rounded-full bg-secondary-container"
@@ -688,7 +712,7 @@ export default function AdminHostApplications() {
 
         {/* ── Detail panel ── */}
         {selected ? (
-          <aside className="w-[420px] shrink-0 border-l border-outline-variant/15 bg-white dark:bg-[#2d3133] flex flex-col overflow-y-auto shadow-2xl">
+          <aside className="w-[420px] shrink-0 border-l border-outline-variant/15 bg-white dark:bg-night-900 flex flex-col overflow-y-auto shadow-2xl">
             <div className="flex items-center justify-between p-5 pb-0">
               <button
                 onClick={() => setSelected(null)}
@@ -719,7 +743,7 @@ export default function AdminHostApplications() {
                 </div>
               )}
               {selected.status === "approved" && (
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full">
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 dark:text-mint-300 dark:bg-mint-900/40 px-3 py-1.5 rounded-full">
                   <Check
                     className="h-3.5 w-3.5 shrink-0"
                     strokeWidth={2.5}
@@ -832,7 +856,7 @@ export default function AdminHostApplications() {
                 <p className="text-[9px] font-extrabold uppercase tracking-widest text-on-surface-variant mb-3">
                   Contact & location
                 </p>
-                <div className="bg-surface-container-low dark:bg-zinc-800/40 rounded-xl p-4 space-y-3 text-sm text-on-surface">
+                <div className="bg-surface-container-low dark:bg-night-800/40 rounded-xl p-4 space-y-3 text-sm text-on-surface">
                   {selected.personalInfo?.phoneNumber ? (
                     <div>
                       <p className="text-[10px] text-on-surface-variant font-medium mb-0.5">

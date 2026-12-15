@@ -6,7 +6,6 @@ import {
   Compass,
   FileText,
   CreditCard,
-  Bell,
   Search,
   Menu,
   X,
@@ -94,7 +93,7 @@ function SidebarContent({
         {!collapsed ? (
           <>
             <BrandLogo
-              to="/admin"
+              to="/"
               variant="stacked"
               className="justify-center flex-1"
               imgClassName="h-10 w-auto max-w-[7.5rem] object-contain object-center drop-shadow-[0_2px_14px_rgba(0,0,0,0.42)] sm:h-11 sm:max-w-[8rem]"
@@ -115,7 +114,7 @@ function SidebarContent({
         ) : (
           <div className="flex flex-col items-center gap-2">
             <BrandLogo
-              to="/admin"
+              to="/"
               variant="icon"
               className="justify-center"
               imgClassName="h-8 w-auto max-w-[36px] object-contain object-center drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)]"
@@ -256,7 +255,7 @@ export default function AdminLayout({
       {/* ── Desktop Fixed Sidebar ── */}
       <aside
         className={cn(
-          "hidden lg:flex fixed left-0 top-0 h-screen bg-primary flex-col z-50 shadow-[8px_0_32px_-4px_rgba(0,53,39,0.3)] transition-all duration-300 ease-in-out",
+          "hidden lg:flex fixed left-0 top-0 h-screen bg-primary dark:bg-mint-950 flex-col z-50 shadow-[8px_0_32px_-4px_rgba(0,53,39,0.3)] transition-all duration-300 ease-in-out",
           collapsed ? "w-[70px] p-3" : "w-[210px] p-4",
         )}
       >
@@ -278,7 +277,7 @@ export default function AdminLayout({
       />
       {/* Drawer panel */}
       <aside
-        className={`lg:hidden fixed left-0 top-0 h-screen w-[240px] bg-primary flex flex-col p-4 z-50 shadow-[8px_0_32px_-4px_rgba(0,53,39,0.3)] transition-transform duration-300 ${
+        className={`lg:hidden fixed left-0 top-0 h-screen w-[240px] bg-primary dark:bg-mint-950 flex flex-col p-4 z-50 shadow-[8px_0_32px_-4px_rgba(0,53,39,0.3)] transition-transform duration-300 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -301,7 +300,7 @@ export default function AdminLayout({
         )}
       >
         {/* Top bar */}
-        <header className="shrink-0 min-h-14 flex items-center justify-between gap-3 px-4 md:px-6 py-2 bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xl border-b border-outline-variant/15 z-40 shadow-sm shadow-black/[0.03]">
+        <header className="shrink-0 min-h-14 flex items-center justify-between gap-3 px-4 md:px-6 py-2 bg-white/90 dark:bg-night-900/90 backdrop-blur-xl border-b border-outline-variant/15 z-40 shadow-sm shadow-black/[0.03]">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             {/* Hamburger — mobile only */}
             <button
@@ -315,7 +314,7 @@ export default function AdminLayout({
 
             {/* Compact logo — mobile / tablet when drawer hidden */}
             <Link
-              to="/admin"
+              to="/"
               className="lg:hidden shrink-0 rounded-xl px-1.5 py-1 hover:bg-surface-container/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
               aria-label="Admin dashboard home"
             >
@@ -360,22 +359,15 @@ export default function AdminLayout({
               <span>Marketplace</span>
             </Link>
 
-            {/* Notifications */}
-            <button
-              type="button"
-              className="relative p-2 rounded-xl text-on-surface-variant hover:bg-surface-container transition-colors"
-              aria-label="Notifications"
-            >
-              <Bell className="h-4 w-4" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary ring-2 ring-white dark:ring-zinc-900" />
-            </button>
+            {/* U-M8: the notifications bell (with its always-on unread dot) had no
+                action. Restore it together with a real admin notifications feed. */}
 
             {/* Admin identity pill */}
             <div
               className="flex items-center gap-2 pl-2 sm:pl-3 border-l border-outline-variant/15"
               title={user?.email || displayName}
             >
-              <div className="w-8 h-8 rounded-full bg-primary/10 text-primary dark:bg-primary/20 font-headline font-bold text-xs flex items-center justify-center shrink-0 ring-1 ring-primary/15">
+              <div className="w-8 h-8 rounded-full bg-primary/10 text-primary dark:bg-mint-400/15 font-headline font-bold text-xs flex items-center justify-center shrink-0 ring-1 ring-primary/15">
                 {initials}
               </div>
               <div className="hidden md:flex flex-col min-w-0 max-w-[130px] lg:max-w-[160px] text-left">
@@ -391,7 +383,7 @@ export default function AdminLayout({
         </header>
 
         {/* Scrollable page body */}
-        <main className="flex-1 overflow-y-auto bg-surface-container-lowest dark:bg-zinc-950 p-4 md:p-6 lg:p-8">
+        <main className="flex-1 overflow-y-auto bg-surface-container-lowest dark:bg-night-950 p-4 md:p-6 lg:p-8">
           <div className="max-w-7xl mx-auto w-full">{children}</div>
         </main>
       </div>

@@ -5,10 +5,17 @@ import { useAuth } from "@/context/AuthContext";
 import { hostQueryKeys } from "@/lib/hostQueryKeys";
 import {
   walletService,
+  type EarningRow,
   type WithdrawalRequest,
 } from "@/services/wallet.service";
 import { PAGE_SIZE } from "@/components/host-wallet/walletFormatters";
-import { toLocalDateInput } from "@/lib/localDate";
+import { exportHostStatementCsv } from "@/lib/csvExport";
+import { getFriendlyErrorMessage } from "@/lib/errors";
+
+/** The earnings endpoint caps `limit` at 50. */
+const STATEMENT_PAGE_SIZE = 50;
+/** Safety stop: 200 pages × 50 rows = 10,000 ledger rows. */
+const STATEMENT_MAX_PAGES = 200;
 
 export type HostWalletTab = "earnings" | "withdrawals";
 
@@ -134,43 +141,35 @@ export function useHostWallet() {
     });
   };
 
-  const exportEarningsCSV = () => {
-    if (!earnings.length) {
-      toast.error("No earnings records to export.");
-      return;
+  const [exportingStatement, setExportingStatement] = useState(false);
+
+  /**
+   * U-M3: export the whole ledger, not just the page on screen. Pages are
+   * fetched at the API maximum and the file is built with lib/csvExport
+   * (Blob download + formula-injection guard). Fee amounts come from the API.
+   */
+  const exportEarningsCSV = async () => {
+    if (exportingStatement) return;
+    setExportingStatement(true);
+    try {
+      const all: EarningRow[] = [];
+      let pages = 1;
+      for (let page = 1; page <= pages && page <= STATEMENT_MAX_PAGES; page += 1) {
+        const res = await walletService.getEarnings({ page, limit: STATEMENT_PAGE_SIZE });
+        all.push(...(res.data?.data?.earnings ?? []));
+        pages = res.data?.pages ?? 1;
+      }
+      if (!all.length) {
+        toast.error("No earnings records to export.");
+        return;
+      }
+      exportHostStatementCsv(all);
+      toast.success("Statement CSV exported successfully.");
+    } catch (err) {
+      toast.error(getFriendlyErrorMessage(err, "Could not export the statement. Please try again."));
+    } finally {
+      setExportingStatement(false);
     }
-    const headers = [
-      "Date",
-      "Type",
-      "Status",
-      "Experience",
-      "Gross (ETB)",
-      "Platform Fee 15% (ETB)",
-      "Net Payout (ETB)",
-    ];
-    const rows = earnings.map((e) => [
-      new Date(e.date).toLocaleDateString("en-US"),
-      e.type,
-      e.status,
-      `"${(e.booking?.experience?.title || "Hosted Experience").replace(/"/g, '""')}"`,
-      (e.grossCents / 100).toFixed(2),
-      (e.feeCents / 100).toFixed(2),
-      (e.netCents / 100).toFixed(2),
-    ]);
-    const csvContent =
-      "data:text/csv;charset=utf-8,\uFEFF" +
-      [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute(
-      "download",
-      `Endebeto_Host_Statement_${toLocalDateInput()}.csv`,
-    );
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    toast.success("Statement CSV exported successfully.");
   };
 
   const legalHostName = (
@@ -223,5 +222,6 @@ export function useHostWallet() {
     resetWithdrawalPaging,
     scrollToStatement,
     exportEarningsCSV,
+    exportingStatement,
   };
 }

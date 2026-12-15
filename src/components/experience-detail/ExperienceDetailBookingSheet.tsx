@@ -1,7 +1,9 @@
-import { AlertCircle, Loader2, X } from "lucide-react";
+import { useId } from "react";
+import { Loader2, Users, X } from "lucide-react";
 import { ExperienceSlotSelector } from "@/components/experience-detail/ExperienceSlotSelector";
 import type { ExperienceDetailVM } from "@/hooks/useExperienceDetail";
 import { CancellationNotice } from "@/components/experience-detail/CancellationNotice";
+import { useModalA11y } from "@/hooks/useModalA11y";
 
 export function ExperienceDetailBookingSheet({ vm }: { vm: ExperienceDetailVM }) {
   const {
@@ -23,15 +25,35 @@ export function ExperienceDetailBookingSheet({ vm }: { vm: ExperienceDetailVM })
     totalGuestPrice,
   } = vm;
 
+  // U-H5: dialog semantics, focus trap and Escape (not while checkout is starting).
+  const titleId = useId();
+  const closeSheet = () => setShowBookingModal(false);
+  const dialogRef = useModalA11y<HTMLDivElement>({
+    onClose: closeSheet,
+    closeDisabled: checkoutLoading,
+  });
+
   return (
     <div className="lg:hidden fixed inset-0 z-[60] flex items-end">
       <button
         type="button"
         className="absolute inset-0 bg-black/50 backdrop-blur-sm border-0 cursor-default"
         aria-label="Close booking sheet"
-        onClick={() => setShowBookingModal(false)}
+        tabIndex={-1}
+        onClick={closeSheet}
       />
-      <div className="relative w-full bg-white dark:bg-zinc-900 rounded-t-3xl p-5 shadow-2xl max-h-[85vh] overflow-y-auto">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="relative flex max-h-[85vh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl dark:bg-night-900 outline-none"
+      >
+        <h2 id={titleId} className="sr-only">
+          Book {exp.title}
+        </h2>
+        <div className="min-h-0 flex-1 overflow-y-auto p-5 pb-3 scrollbar-hide">
         <div className="w-10 h-1 bg-outline-variant/40 rounded-full mx-auto mb-5" />
         <div className="flex justify-between items-start mb-4">
           <div>
@@ -42,10 +64,11 @@ export function ExperienceDetailBookingSheet({ vm }: { vm: ExperienceDetailVM })
           </div>
           <button
             type="button"
-            onClick={() => setShowBookingModal(false)}
+            onClick={closeSheet}
+            aria-label="Close booking sheet"
             className="p-1.5 rounded-full hover:bg-surface-container"
           >
-            <X className="h-4 w-4 text-on-surface-variant" />
+            <X className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
           </button>
         </div>
 
@@ -69,9 +92,19 @@ export function ExperienceDetailBookingSheet({ vm }: { vm: ExperienceDetailVM })
           </div>
         ) : null}
 
-        <div className="flex items-center gap-2 p-2.5 bg-tertiary-fixed/30 rounded-xl mb-4 text-xs font-medium text-on-tertiary-fixed-variant">
-          <AlertCircle className="h-3.5 w-3.5 shrink-0" /> Limited spots
-          available
+        <div className="mb-4 flex items-center gap-2 rounded-xl border border-outline-variant/20 bg-surface-container-low/60 px-3 py-2.5 text-xs text-on-surface-variant dark:border-night-800 dark:bg-night-800/40 dark:text-night-300">
+          <Users className="h-4 w-4 shrink-0 text-primary dark:text-mint-400" />
+          {selectedSlot ? (
+            maxBookable > 0 ? (
+              <span><strong className="font-bold text-on-surface dark:text-night-100">{maxBookable} {maxBookable === 1 ? "spot" : "spots"}</strong> left for this session</span>
+            ) : (
+              <span>This session is full</span>
+            )
+          ) : slots.length > 0 ? (
+            <span>Choose a date to see session availability</span>
+          ) : (
+            <span>Available for up to {maxBookable} {maxBookable === 1 ? "guest" : "guests"}</span>
+          )}
         </div>
         <div className="flex items-center justify-between mb-4 px-1">
           <span className="text-xs font-bold text-on-surface-variant">Guests</span>
@@ -80,11 +113,12 @@ export function ExperienceDetailBookingSheet({ vm }: { vm: ExperienceDetailVM })
               type="button"
               disabled={hasUpcomingBookingHere || maxBookable === 0 || guests <= 1}
               onClick={() => setGuests((g) => Math.max(1, g - 1))}
+              aria-label="Remove a guest"
               className="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center text-primary font-bold hover:bg-primary hover:text-white transition-colors disabled:opacity-40 disabled:pointer-events-none"
             >
               −
             </button>
-            <span className="font-headline font-bold w-4 text-center text-sm">
+            <span className="font-headline font-bold w-4 text-center text-sm" aria-live="polite">
               {guests}
             </span>
             <button
@@ -93,6 +127,7 @@ export function ExperienceDetailBookingSheet({ vm }: { vm: ExperienceDetailVM })
                 hasUpcomingBookingHere || maxBookable === 0 || guests >= maxBookable
               }
               onClick={() => setGuests((g) => Math.min(maxBookable, g + 1))}
+              aria-label="Add a guest"
               className="w-7 h-7 rounded-full bg-surface-container flex items-center justify-center text-primary font-bold hover:bg-primary hover:text-white transition-colors disabled:opacity-40 disabled:pointer-events-none"
             >
               +
@@ -134,19 +169,22 @@ export function ExperienceDetailBookingSheet({ vm }: { vm: ExperienceDetailVM })
           policy={exp.cancellationPolicy}
           sessionStart={selectedSlot?.startTime ?? exp.nextOccurrenceAt}
         />
-        <button
-          type="button"
-          disabled={checkoutLoading || hasUpcomingBookingHere || maxBookable === 0}
-          onClick={() => void startCheckout()}
-          className="w-full py-3 bg-primary text-white rounded-xl font-headline font-bold text-sm shadow-md disabled:opacity-60 inline-flex items-center justify-center gap-2"
-        >
-          {checkoutLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-          {hasUpcomingBookingHere ? "Booked for this date" : "Pay with Chapa"}
-        </button>
-        <p className="text-center text-[10px] text-on-surface-variant mt-2">
-          Opens secure checkout. After payment you’ll land on My Bookings to
-          confirm your booking.
-        </p>
+        </div>
+        <div className="shrink-0 border-t border-outline-variant/20 bg-white px-5 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 shadow-[0_-8px_20px_rgba(0,0,0,0.06)] dark:border-night-800 dark:bg-night-900">
+          <button
+            type="button"
+            disabled={checkoutLoading || hasUpcomingBookingHere || maxBookable === 0}
+            onClick={() => void startCheckout()}
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary py-3 font-headline text-sm font-bold text-white shadow-md transition-colors hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60 dark:focus-visible:ring-offset-night-900"
+          >
+            {checkoutLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+            {hasUpcomingBookingHere ? "Booked for this date" : "Pay with Chapa"}
+          </button>
+          <p className="mt-2 text-center text-[10px] text-on-surface-variant dark:text-night-400">
+            Opens secure checkout. After payment you’ll land on My Bookings to
+            confirm your booking.
+          </p>
+        </div>
       </div>
     </div>
   );

@@ -31,7 +31,7 @@ export function AdminUsersActionMenu({
   onReinstateHostListings: (u: AdminUser) => void;
 }) {
   return (
-    <div className="absolute right-4 top-full mt-1 z-50 w-52 bg-white dark:bg-[#2d3133] rounded-xl shadow-xl border border-outline-variant/20 py-1 overflow-hidden">
+    <div className="absolute right-4 top-full mt-1 z-50 w-52 bg-white dark:bg-night-900 rounded-xl shadow-xl border border-outline-variant/20 py-1 overflow-hidden">
       <Link
         to={`/admin/bookings?search=${encodeURIComponent(user.email)}`}
         onClick={onClose}
@@ -89,7 +89,7 @@ export function AdminUsersActionMenu({
               onReinstateHostListings(user);
               onClose();
             }}
-            className="flex items-center gap-2.5 w-full px-3 py-2.5 text-xs font-semibold text-emerald-700 dark:text-green-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors"
+            className="flex items-center gap-2.5 w-full px-3 py-2.5 text-xs font-semibold text-emerald-700 dark:text-mint-400 hover:bg-emerald-50 dark:hover:bg-mint-950/30 transition-colors"
           >
             <Unlock className="h-3.5 w-3.5" /> Reinstate host listings
           </button>

@@ -39,9 +39,9 @@ const ACTION_MAP: Record<string, ActionConfig> = {
   },
   "user.reinstate": {
     label: "Reinstated User",
-    badgeClass: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900/50",
+    badgeClass: "bg-emerald-50 text-emerald-700 dark:bg-mint-950/40 dark:text-mint-400 border-emerald-200 dark:border-mint-900/50",
     icon: UserCheck,
-    iconClass: "text-emerald-600 dark:text-emerald-400",
+    iconClass: "text-emerald-600 dark:text-mint-400",
   },
   "user.suspend_host_listings": {
     label: "Hold Listings",
@@ -51,15 +51,15 @@ const ACTION_MAP: Record<string, ActionConfig> = {
   },
   "user.reinstate_host_listings": {
     label: "Restore Listings",
-    badgeClass: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900/50",
+    badgeClass: "bg-emerald-50 text-emerald-700 dark:bg-mint-950/40 dark:text-mint-400 border-emerald-200 dark:border-mint-900/50",
     icon: ShieldCheck,
-    iconClass: "text-emerald-600 dark:text-emerald-400",
+    iconClass: "text-emerald-600 dark:text-mint-400",
   },
   "host_application.approve": {
     label: "Approved Host",
-    badgeClass: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900/50",
+    badgeClass: "bg-emerald-50 text-emerald-700 dark:bg-mint-950/40 dark:text-mint-400 border-emerald-200 dark:border-mint-900/50",
     icon: CheckCircle2,
-    iconClass: "text-emerald-600 dark:text-emerald-400",
+    iconClass: "text-emerald-600 dark:text-mint-400",
   },
   "host_application.reject": {
     label: "Rejected Host",
@@ -75,9 +75,9 @@ const ACTION_MAP: Record<string, ActionConfig> = {
   },
   "payout.mark_paid": {
     label: "Disbursed Payout",
-    badgeClass: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900/50",
+    badgeClass: "bg-emerald-50 text-emerald-700 dark:bg-mint-950/40 dark:text-mint-400 border-emerald-200 dark:border-mint-900/50",
     icon: CheckCheck,
-    iconClass: "text-emerald-600 dark:text-emerald-400",
+    iconClass: "text-emerald-600 dark:text-mint-400",
   },
   "payout.mark_failed": {
     label: "Failed Payout",
@@ -87,9 +87,9 @@ const ACTION_MAP: Record<string, ActionConfig> = {
   },
   "payout.reveal_account": {
     label: "Account Revealed",
-    badgeClass: "bg-slate-100 text-slate-700 dark:bg-slate-800/60 dark:text-slate-300 border-slate-200 dark:border-slate-700",
+    badgeClass: "bg-slate-100 text-slate-700 dark:bg-night-800/60 dark:text-night-300 border-slate-200 dark:border-night-700",
     icon: Eye,
-    iconClass: "text-slate-600 dark:text-slate-400",
+    iconClass: "text-slate-600 dark:text-night-400",
   },
   "experience.suspend": {
     label: "Suspended Listing",
@@ -99,9 +99,9 @@ const ACTION_MAP: Record<string, ActionConfig> = {
   },
   "experience.reinstate": {
     label: "Reinstated Listing",
-    badgeClass: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900/50",
+    badgeClass: "bg-emerald-50 text-emerald-700 dark:bg-mint-950/40 dark:text-mint-400 border-emerald-200 dark:border-mint-900/50",
     icon: PlayCircle,
-    iconClass: "text-emerald-600 dark:text-emerald-400",
+    iconClass: "text-emerald-600 dark:text-mint-400",
   },
   "booking.cancel": {
     label: "Cancelled Booking",
@@ -166,7 +166,7 @@ export function AdminActivityFeed() {
   });
 
   return (
-    <div className="bg-white dark:bg-[#2d3133] rounded-2xl border border-outline-variant/10 shadow-sm overflow-hidden flex flex-col">
+    <div className="bg-white dark:bg-night-900 rounded-2xl border border-outline-variant/10 shadow-sm overflow-hidden flex flex-col">
       {/* Header */}
       <div className="p-5 border-b border-outline-variant/10 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
@@ -179,7 +179,7 @@ export function AdminActivityFeed() {
                 Live Audit &amp; Activity Feed
               </h3>
               {/* Option 1: Live heartbeat status indicator */}
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/40">
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-mint-950/40 text-emerald-700 dark:text-mint-300 border border-emerald-200 dark:border-mint-800/40">
                 <span className="relative flex h-1.5 w-1.5">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
@@ -252,11 +252,12 @@ export function AdminActivityFeed() {
                 {/* Admin Avatar */}
                 <div className="relative flex-shrink-0">
                   <UserAvatar
+                    loading="lazy"
                     name={item.admin?.name || "Admin"}
                     photo={item.admin?.photo}
                     className="w-9 h-9 rounded-xl bg-surface-container-high text-xs font-bold"
                   />
-                  <div className="absolute -bottom-1 -right-1 bg-white dark:bg-[#2d3133] rounded-full p-0.5 shadow-sm">
+                  <div className="absolute -bottom-1 -right-1 bg-white dark:bg-night-900 rounded-full p-0.5 shadow-sm">
                     <ActionIcon className={`h-3 w-3 ${config.iconClass}`} />
                   </div>
                 </div>

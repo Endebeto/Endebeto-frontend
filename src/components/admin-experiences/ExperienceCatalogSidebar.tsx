@@ -47,17 +47,17 @@ export function ExperienceCatalogSidebar({
 
   return (
     <div
-      className={`flex flex-col border-r border-outline-variant/10 dark:border-zinc-700 bg-white dark:bg-zinc-900 transition-all duration-200 ${
+      className={`flex flex-col border-r border-outline-variant/10 dark:border-night-700 bg-white dark:bg-night-900 transition-all duration-200 ${
         selected ? "w-[400px] shrink-0" : "flex-1"
       }`}
     >
       <div className="shrink-0 px-5 pt-5 pb-0">
         <div className="flex items-start justify-between gap-3 mb-4">
           <div>
-            <h1 className="font-headline font-extrabold text-lg text-on-surface dark:text-white">
+            <h1 className="font-headline font-extrabold text-lg text-on-surface dark:text-night-100">
               Experience Management
             </h1>
-            <p className="text-xs text-on-surface-variant dark:text-zinc-400 mt-0.5">
+            <p className="text-xs text-on-surface-variant dark:text-night-400 mt-0.5">
               Live and suspended listings are approved experiences. Suspend to
               hide a listing from guests until issues are resolved.
             </p>
@@ -80,7 +80,7 @@ export function ExperienceCatalogSidebar({
           </button>
         </div>
 
-        <div className="flex gap-1 border-b border-outline-variant/10 dark:border-zinc-700 overflow-x-auto">
+        <div className="flex gap-1 border-b border-outline-variant/10 dark:border-night-700 overflow-x-auto">
           {CATALOG_TAB_ITEMS.map((t) => (
             <button
               key={t.key}
@@ -88,13 +88,13 @@ export function ExperienceCatalogSidebar({
               onClick={() => onTabChange(t.key)}
               className={`relative flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold transition-colors shrink-0 ${
                 tab === t.key
-                  ? "text-primary dark:text-green-400"
-                  : "text-on-surface-variant dark:text-zinc-400 hover:text-on-surface dark:hover:text-white"
+                  ? "text-primary dark:text-mint-400"
+                  : "text-on-surface-variant dark:text-night-400 hover:text-on-surface dark:hover:text-night-50"
               }`}
             >
               {t.label}
               {tab === t.key && (
-                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary dark:bg-green-400 rounded-t-full" />
+                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary dark:bg-mint-400 rounded-t-full" />
               )}
             </button>
           ))}
@@ -113,13 +113,13 @@ export function ExperienceCatalogSidebar({
           </div>
         ) : experiences.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
-            <div className="w-12 h-12 rounded-full bg-surface dark:bg-zinc-800 flex items-center justify-center mb-3">
-              <Eye className="h-5 w-5 text-on-surface-variant dark:text-zinc-500" />
+            <div className="w-12 h-12 rounded-full bg-surface dark:bg-night-800 flex items-center justify-center mb-3">
+              <Eye className="h-5 w-5 text-on-surface-variant dark:text-night-500" />
             </div>
-            <p className="text-sm font-semibold text-on-surface dark:text-white mb-1">
+            <p className="text-sm font-semibold text-on-surface dark:text-night-100 mb-1">
               No {emptyLabel} listings
             </p>
-            <p className="text-xs text-on-surface-variant dark:text-zinc-400">
+            <p className="text-xs text-on-surface-variant dark:text-night-400">
               {search.trim()
                 ? "Try a different search."
                 : "Nothing in this tab yet."}
@@ -142,7 +142,7 @@ export function ExperienceCatalogSidebar({
       </div>
 
       {catalogTotal > 0 && (
-        <div className="shrink-0 flex items-center justify-between gap-3 px-4 py-3 border-t border-outline-variant/10 dark:border-zinc-700 text-xs text-on-surface-variant dark:text-zinc-400">
+        <div className="shrink-0 flex items-center justify-between gap-3 px-4 py-3 border-t border-outline-variant/10 dark:border-night-700 text-xs text-on-surface-variant dark:text-night-400">
           <span>
             {catalogTotal} listing{catalogTotal === 1 ? "" : "s"}
             {catalogPages > 1 && ` · Page ${catalogPage} of ${catalogPages}`}
@@ -153,7 +153,7 @@ export function ExperienceCatalogSidebar({
                 type="button"
                 disabled={catalogPage <= 1 || isLoading}
                 onClick={() => onPageChange((p) => Math.max(1, p - 1))}
-                className="p-1.5 rounded-lg border border-outline-variant/20 disabled:opacity-40 hover:bg-surface dark:hover:bg-zinc-800"
+                className="p-1.5 rounded-lg border border-outline-variant/20 disabled:opacity-40 hover:bg-surface dark:hover:bg-night-800"
                 aria-label="Previous page"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -164,7 +164,7 @@ export function ExperienceCatalogSidebar({
                 onClick={() =>
                   onPageChange((p) => Math.min(catalogPages, p + 1))
                 }
-                className="p-1.5 rounded-lg border border-outline-variant/20 disabled:opacity-40 hover:bg-surface dark:hover:bg-zinc-800"
+                className="p-1.5 rounded-lg border border-outline-variant/20 disabled:opacity-40 hover:bg-surface dark:hover:bg-night-800"
                 aria-label="Next page"
               >
                 <ChevronRight className="h-4 w-4" />

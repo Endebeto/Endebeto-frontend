@@ -23,6 +23,7 @@ import {
 import { UserAvatar } from "@/components/UserAvatar";
 import { adminService, type AdminUser } from "@/services/admin.service";
 import { useModalA11y } from "@/hooks/useModalA11y";
+import { getFriendlyErrorMessage } from "@/lib/errors";
 
 export function AdminUserDrawer({
   user,
@@ -32,6 +33,9 @@ export function AdminUserDrawer({
   onClose: () => void;
 }) {
   const [mounted, setMounted] = useState(false);
+  const [revealedAccount, setRevealedAccount] = useState<string | null>(null);
+  const [revealing, setRevealing] = useState(false);
+  const [revealError, setRevealError] = useState<string | null>(null);
   useEffect(() => setMounted(true), []);
 
   const { data: auditData, isLoading: auditLoading } = useQuery({
@@ -65,7 +69,7 @@ export function AdminUserDrawer({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="w-96 h-full ml-auto relative bg-white dark:bg-[#2d3133] shadow-2xl flex flex-col overflow-y-auto outline-none">
+        className="w-96 h-full ml-auto relative bg-white dark:bg-night-900 shadow-2xl flex flex-col overflow-y-auto outline-none">
         <div className="flex items-center justify-between p-5 border-b border-outline-variant/10">
           <h3 id={titleId} className="font-headline font-extrabold text-base text-primary">
             User Details
@@ -117,6 +121,20 @@ export function AdminUserDrawer({
           </div>
         </div>
         <div className="px-6 py-5 space-y-4">
+          {user.hostPayoutAccountNumber && (
+            <section className="rounded-xl border border-outline-variant/20 p-3 space-y-2">
+              <p className="text-xs font-bold">Payout account</p>
+              <p className="text-sm font-mono">{revealedAccount || user.hostPayoutAccountNumber}</p>
+              {!revealedAccount && <button type="button" disabled={revealing} onClick={async () => {
+                setRevealing(true); setRevealError(null);
+                try { const result = await adminService.revealPayoutAccount(user._id); setRevealedAccount(result.data.data.accountNumber); }
+                catch (error) { setRevealError(getFriendlyErrorMessage(error, "Could not reveal payout account.")); }
+                finally { setRevealing(false); }
+              }} className="text-xs font-semibold text-primary underline">{revealing ? "Loading…" : "Reveal"}</button>}
+              <p className="text-[11px] text-on-surface-variant">Viewing the full number is logged.</p>
+              {revealError && <p role="alert" className="text-xs text-red-600">{revealError}</p>}
+            </section>
+          )}
           {[
             { label: "Login method", value: loginMethodLabel(user) },
             { label: "Verified", value: user.isVerified ? "Yes" : "No" },

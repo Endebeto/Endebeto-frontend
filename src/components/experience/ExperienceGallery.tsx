@@ -1,9 +1,10 @@
-import { useState, useEffect, useCallback } from "react";
-import { ChevronLeft, ChevronRight, X, Plus } from "lucide-react";
+import { useState, useEffect, useCallback, useId } from "react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useModalA11y } from "@/hooks/useModalA11y";
 
 /* ─── helpers ─────────────────────────────────────────────── */
 
-const GALLERY_PREVIEW_MAX = 4;
+const GALLERY_PREVIEW_MAX = 5;
 
 /** Cover first, then gallery URLs, deduped in order */
 export function buildGalleryUrls(imageCover: string, images?: string[]) {
@@ -17,43 +18,41 @@ export function buildGalleryUrls(imageCover: string, images?: string[]) {
   return out;
 }
 
-/** Up to 4 thumbnails; when total > 4, last tile shows 4th image + "+N" (N = not shown on page) */
+/** Up to five cover-page photos. The lightbox keeps access to the full gallery. */
 export function getGalleryPreviewSlots(urls: string[]) {
-  if (urls.length === 0) return [];
-  const len = Math.min(GALLERY_PREVIEW_MAX, urls.length);
-  const slots: { imageIndex: number; src: string; moreCount: number }[] = [];
-  for (let i = 0; i < len; i++) {
-    const isLastSlot = i === GALLERY_PREVIEW_MAX - 1;
-    const moreCount =
-      isLastSlot && urls.length > GALLERY_PREVIEW_MAX ? urls.length - GALLERY_PREVIEW_MAX : 0;
-    slots.push({ imageIndex: i, src: urls[i], moreCount });
-  }
-  return slots;
+  return urls
+    .slice(0, GALLERY_PREVIEW_MAX)
+    .map((src, imageIndex) => ({ imageIndex, src }));
 }
 
-/* ─── GalleryMoreOverlay ──────────────────────────────────── */
+interface ExperiencePhotoFrameProps {
+  src: string;
+  alt?: string;
+  loading?: "eager" | "lazy";
+}
 
-export function GalleryMoreOverlay({ moreCount, compact }: { moreCount: number; compact?: boolean }) {
-  if (moreCount <= 0) return null;
+/** Keeps the complete photo visible over a blurred fill when aspect ratios differ. */
+export function ExperiencePhotoFrame({
+  src,
+  alt = "",
+  loading = "lazy",
+}: ExperiencePhotoFrameProps) {
   return (
-    <div className="absolute inset-0 bg-black/55 flex flex-col items-center justify-center gap-0.5 sm:gap-1 backdrop-blur-[2px]">
-      <div
-        className={`flex items-center justify-center rounded-full bg-white/20 border border-white/50 text-white shadow-lg ${
-          compact ? "w-9 h-9" : "w-11 h-11 sm:w-12 sm:h-12"
-        }`}
-      >
-        <Plus className={compact ? "h-4 w-4 stroke-[2.5]" : "h-5 w-5 sm:h-6 sm:w-6 stroke-[2.5]"} />
-      </div>
-      <span
-        className={`text-white font-headline font-extrabold leading-none ${
-          compact ? "text-sm" : "text-base sm:text-lg"
-        }`}
-      >
-        +{moreCount}
-      </span>
-      <span className="text-white/80 text-[8px] sm:text-[9px] uppercase tracking-widest font-bold">
-        photos
-      </span>
+    <div className="relative isolate h-full w-full overflow-hidden bg-surface-container dark:bg-night-900">
+      <img
+        src={src}
+        alt=""
+        aria-hidden="true"
+        loading={loading}
+        className="absolute inset-0 h-full w-full scale-110 object-cover blur-md"
+      />
+      <div aria-hidden="true" className="absolute inset-0 bg-black/15" />
+      <img
+        src={src}
+        alt={alt}
+        loading={loading}
+        className="relative z-[1] h-full w-full object-contain"
+      />
     </div>
   );
 }
@@ -78,9 +77,12 @@ export function GalleryLightbox({ images, index, title, onClose }: GalleryLightb
     setI((x) => (x < images.length - 1 ? x + 1 : 0));
   }, [images.length]);
 
+  // U-H5: focus trap, focus return and Escape come from the shared hook.
+  const titleId = useId();
+  const dialogRef = useModalA11y<HTMLDivElement>({ onClose });
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { e.preventDefault(); onClose(); }
       if (e.key === "ArrowLeft") { e.preventDefault(); goPrev(); }
       if (e.key === "ArrowRight") { e.preventDefault(); goNext(); }
     };
@@ -98,35 +100,39 @@ export function GalleryLightbox({ images, index, title, onClose }: GalleryLightb
   const safe = Math.min(Math.max(i, 0), images.length - 1);
 
   return (
-    <div
-      className="fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-5"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Photo gallery"
-    >
+    <div className="fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-5">
       <button
         type="button"
         aria-label="Close gallery"
+        tabIndex={-1}
         className="absolute inset-0 bg-black/80 backdrop-blur-sm"
         onClick={onClose}
       />
-      <div className="relative z-10 flex flex-col w-full max-w-3xl max-h-[min(88vh,820px)] rounded-2xl overflow-hidden bg-zinc-950 border border-white/15 shadow-2xl pointer-events-auto">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="relative z-10 flex flex-col w-full max-w-3xl max-h-[min(88vh,820px)] rounded-2xl overflow-hidden bg-zinc-950 border border-white/15 shadow-2xl pointer-events-auto outline-none"
+      >
         <div className="flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 shrink-0 border-b border-white/10 bg-black/40">
-          <p className="text-white/90 text-xs sm:text-sm font-headline font-semibold truncate min-w-0">
+          <h2 id={titleId} className="text-white/90 text-xs sm:text-sm font-headline font-semibold truncate min-w-0">
+            <span className="sr-only">Photo gallery: </span>
             {title}
             <span className="text-white/45 font-normal ml-2 whitespace-nowrap">
               {safe + 1} / {images.length}
             </span>
-          </p>
+          </h2>
           <div className="flex items-center gap-1 shrink-0">
             <span className="hidden sm:inline text-[10px] text-white/40 mr-1">← →</span>
             <button
               type="button"
               onClick={onClose}
               className="p-2 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
-              aria-label="Close"
+              aria-label="Close gallery"
             >
-              <X className="h-5 w-5" />
+              <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
         </div>

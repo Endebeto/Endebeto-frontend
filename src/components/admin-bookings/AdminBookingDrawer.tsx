@@ -23,6 +23,7 @@ import {
   formatBookingDate,
 } from "./adminBookingsUtils";
 import { useModalA11y } from "@/hooks/useModalA11y";
+import { formatSessionDateTime } from "@/lib/sessionTime";
 
 interface AdminBookingDrawerProps {
   booking: AdminPlatformBooking;
@@ -80,9 +81,9 @@ export function AdminBookingDrawer({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="w-full max-w-lg h-full ml-auto relative bg-white dark:bg-[#2d3133] shadow-2xl flex flex-col overflow-y-auto outline-none">
+        className="w-full max-w-lg h-full ml-auto relative bg-white dark:bg-night-900 shadow-2xl flex flex-col overflow-y-auto outline-none">
         {/* Drawer Header */}
-        <div className="flex items-center justify-between p-5 border-b border-outline-variant/10 sticky top-0 bg-white/95 dark:bg-[#2d3133]/95 backdrop-blur-md z-10">
+        <div className="flex items-center justify-between p-5 border-b border-outline-variant/10 sticky top-0 bg-white/95 dark:bg-night-900/95 backdrop-blur-md z-10">
           <div>
             <span className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
               Booking Overview
@@ -104,7 +105,7 @@ export function AdminBookingDrawer({
         {/* Content */}
         <div className="p-6 space-y-6 flex-1">
           {/* Status & Payment Banner */}
-          <div className="bg-surface-container-low dark:bg-zinc-800/60 p-4 rounded-2xl border border-outline-variant/10 flex items-center justify-between gap-3">
+          <div className="bg-surface-container-low dark:bg-night-800/60 p-4 rounded-2xl border border-outline-variant/10 flex items-center justify-between gap-3">
             <div>
               <p className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wide">
                 Reservation Status
@@ -118,7 +119,7 @@ export function AdminBookingDrawer({
                 <span
                   className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md ${
                     booking.paid
-                      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
+                      ? "bg-emerald-50 text-emerald-700 dark:bg-mint-950/40 dark:text-mint-300"
                       : "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
                   }`}
                 >
@@ -150,7 +151,7 @@ export function AdminBookingDrawer({
             <h4 className="text-xs font-bold text-on-surface-variant uppercase tracking-wider">
               Experience Details
             </h4>
-            <div className="bg-white dark:bg-zinc-800/40 border border-outline-variant/10 rounded-2xl p-4 flex gap-3.5">
+            <div className="bg-white dark:bg-night-800/40 border border-outline-variant/10 rounded-2xl p-4 flex gap-3.5">
               {booking.experience?.imageCover ? (
                 <img
                   src={booking.experience.imageCover}
@@ -175,9 +176,9 @@ export function AdminBookingDrawer({
                 <div className="flex items-center gap-1.5 text-xs text-on-surface-variant mt-0.5">
                   <Calendar className="h-3.5 w-3.5 text-primary flex-shrink-0" />
                   <span>
-                    {formatBookingDate(
-                      booking.experienceDate || booking.createdAt,
-                    )}
+                    {booking.experienceDate
+                      ? formatSessionDateTime(booking.experienceDate)
+                      : formatBookingDate(booking.createdAt)}
                   </span>
                 </div>
               </div>
@@ -195,7 +196,7 @@ export function AdminBookingDrawer({
                 </Link>
                 <span className="text-outline-variant">•</span>
                 <Link
-                  to={`/experiences/${booking.experience.slug || booking.experience._id}`}
+                  to={`/experiences/${booking.experience._id}`}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 text-xs font-bold text-on-surface-variant hover:text-primary hover:underline"
@@ -223,7 +224,7 @@ export function AdminBookingDrawer({
                 </Link>
               )}
             </div>
-            <div className="bg-white dark:bg-zinc-800/40 border border-outline-variant/10 rounded-2xl p-4 space-y-3">
+            <div className="bg-white dark:bg-night-800/40 border border-outline-variant/10 rounded-2xl p-4 space-y-3">
               <div className="flex items-center gap-3">
                 <UserAvatar
                   name={booking.user?.name || "Guest"}
@@ -297,7 +298,7 @@ export function AdminBookingDrawer({
                 )}
               </div>
             </div>
-            <div className="bg-white dark:bg-zinc-800/40 border border-outline-variant/10 rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div className="bg-white dark:bg-night-800/40 border border-outline-variant/10 rounded-2xl p-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <UserAvatar
                   name={booking.experience?.host?.name || "Host"}
@@ -331,7 +332,7 @@ export function AdminBookingDrawer({
             <h4 className="text-xs font-bold text-on-surface-variant uppercase tracking-wider">
               Transaction Metadata
             </h4>
-            <div className="bg-surface-container-low dark:bg-zinc-800/40 rounded-2xl p-4 divide-y divide-outline-variant/10 text-xs">
+            <div className="bg-surface-container-low dark:bg-night-800/40 rounded-2xl p-4 divide-y divide-outline-variant/10 text-xs">
               <div className="flex items-center justify-between py-2 first:pt-0">
                 <span className="text-on-surface-variant">Chapa Reference</span>
                 <div className="flex items-center gap-1.5 font-mono font-bold text-primary">
@@ -401,7 +402,7 @@ export function AdminBookingDrawer({
         </div>
 
         {/* Drawer Footer Actions */}
-        <div className="p-5 border-t border-outline-variant/10 bg-white dark:bg-[#2d3133] sticky bottom-0 flex items-center justify-between gap-3">
+        <div className="p-5 border-t border-outline-variant/10 bg-white dark:bg-night-900 sticky bottom-0 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={onClose}

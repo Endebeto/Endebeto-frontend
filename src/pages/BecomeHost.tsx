@@ -16,6 +16,7 @@ import Footer from "@/components/Footer";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { HOST_SHARE_PERCENT_LABEL } from "@/lib/platformFee";
 
 const benefits = [
   {
@@ -150,7 +151,7 @@ export default function BecomeHost() {
                 Share a story,
                 <br />
                 preserve a{" "}
-                <span className="italic text-primary-container dark:text-primary">
+                <span className="italic text-primary-container dark:text-mint-400">
                   legacy
                 </span>
                 .
@@ -210,7 +211,7 @@ export default function BecomeHost() {
         </section>
 
         {/* ── Benefits: cultural guardianship ───────────── */}
-        <section className="overflow-hidden bg-surface-container py-16 dark:bg-zinc-900/50 md:py-20">
+        <section className="overflow-hidden bg-surface-container py-16 dark:bg-night-900/50 md:py-20">
           <div className="mx-auto max-w-[1280px] px-6 md:px-12 lg:px-16">
             <div
               ref={benefitsReveal.ref}
@@ -244,11 +245,11 @@ export default function BecomeHost() {
                 <div
                   key={b.title}
                   className={cn(
-                    "group rounded-2xl border border-outline-variant/25 bg-card p-8 transition-all hover:shadow-xl dark:border-zinc-700 dark:bg-zinc-950 md:p-10",
+                    "group rounded-2xl border border-outline-variant/25 bg-card p-8 transition-all hover:shadow-xl dark:border-night-700 dark:bg-night-950 md:p-10",
                     b.offset && "md:translate-y-8",
                   )}
                 >
-                  <div className="mb-8 flex h-14 w-14 items-center justify-center rounded-2xl bg-surface-container transition-colors group-hover:bg-primary-container group-hover:text-primary-foreground dark:bg-zinc-800">
+                  <div className="mb-8 flex h-14 w-14 items-center justify-center rounded-2xl bg-surface-container transition-colors group-hover:bg-primary-container group-hover:text-primary-foreground dark:bg-night-800">
                     <b.icon className="h-7 w-7 text-primary group-hover:text-primary-foreground" />
                   </div>
                   <h3 className="mb-4 font-headline text-2xl font-semibold text-primary md:text-[1.75rem]">
@@ -267,7 +268,7 @@ export default function BecomeHost() {
         <section
           ref={earningsReveal.ref}
           className={cn(
-            "bg-primary py-16 md:py-20",
+            "bg-primary py-16 dark:bg-primary-container md:py-20",
             "reveal",
             earningsReveal.isVisible && "visible",
           )}
@@ -289,7 +290,7 @@ export default function BecomeHost() {
               </p>
               <ul className="space-y-3">
                 {[
-                  "You keep 85% of every booking",
+                  `You keep ${HOST_SHARE_PERCENT_LABEL} of every booking`,
                   "Instant ETB payouts to any Ethiopian bank",
                   "No monthly fees, only a small platform commission",
                   "Earn from every guest spot, not just one booking",
@@ -371,7 +372,7 @@ export default function BecomeHost() {
                     <p className="mb-8 text-lg leading-relaxed text-muted-foreground">
                       {ch.body}
                     </p>
-                    <div className="flex items-center gap-3 font-headline font-bold text-primary-container dark:text-primary">
+                    <div className="flex items-center gap-3 font-headline font-bold text-primary-container dark:text-mint-400">
                       <ch.hintIcon className="h-6 w-6 shrink-0" />
                       <span>{ch.hint}</span>
                     </div>
@@ -437,7 +438,7 @@ export default function BecomeHost() {
         </section>
 
         {/* ── Final invitation ────────────────────────── */}
-        <section className="border-t border-outline-variant/30 bg-surface-container py-16 dark:border-zinc-800 dark:bg-zinc-900/40 md:py-20">
+        <section className="border-t border-outline-variant/30 bg-surface-container py-16 dark:border-night-800 dark:bg-night-900/40 md:py-20">
           <div
             ref={finalReveal.ref}
             className={cn(

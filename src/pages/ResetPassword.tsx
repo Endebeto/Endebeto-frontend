@@ -72,7 +72,7 @@ export default function ResetPassword() {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
       {/* ── Form side ── */}
-      <div className="flex flex-col justify-center px-8 py-12 lg:px-16 bg-background dark:bg-zinc-950">
+      <div className="flex flex-col justify-center px-8 py-12 lg:px-16 bg-background dark:bg-night-950">
         <BrandLogo />
 
         <div className="mt-10 max-w-sm w-full">
@@ -80,15 +80,15 @@ export default function ResetPassword() {
             <>
               <Link
                 to="/login"
-                className="inline-flex items-center gap-1.5 text-xs text-on-surface-variant dark:text-zinc-400 hover:text-primary dark:hover:text-green-400 mb-8 transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs text-on-surface-variant dark:text-night-400 hover:text-primary dark:hover:text-mint-400 mb-8 transition-colors"
               >
                 <ArrowLeft className="h-3.5 w-3.5" /> Back to login
               </Link>
 
-              <h1 className="font-headline font-extrabold text-2xl text-primary dark:text-green-400 mb-1">
+              <h1 className="font-headline font-extrabold text-2xl text-primary dark:text-mint-400 mb-1">
                 Set a new password
               </h1>
-              <p className="text-on-surface-variant dark:text-zinc-400 text-sm mb-8 leading-relaxed">
+              <p className="text-on-surface-variant dark:text-night-400 text-sm mb-8 leading-relaxed">
                 Your new password must be at least 8 characters and different
                 from your old one.
               </p>
@@ -105,7 +105,7 @@ export default function ResetPassword() {
               <form onSubmit={handleSubmit} className="space-y-4">
                 {/* new password */}
                 <div>
-                  <label className="block text-xs font-semibold text-on-surface dark:text-white mb-1.5">
+                  <label className="block text-xs font-semibold text-on-surface dark:text-night-100 mb-1.5">
                     New Password
                   </label>
                   <div className="relative">
@@ -115,12 +115,12 @@ export default function ResetPassword() {
                       placeholder="At least 8 characters"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full px-4 py-3 pr-11 bg-surface-container-low dark:bg-zinc-800 border border-outline-variant/30 dark:border-zinc-600 rounded-xl text-sm text-on-surface dark:text-white placeholder:text-on-surface-variant/50 dark:placeholder:text-zinc-500 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                      className="w-full px-4 py-3 pr-11 bg-surface-container-low dark:bg-night-800 border border-outline-variant/30 dark:border-night-600 rounded-xl text-sm text-on-surface dark:text-night-100 placeholder:text-on-surface-variant/50 dark:placeholder:text-night-500 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPw((v) => !v)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary dark:hover:text-green-400 transition-colors"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary dark:hover:text-mint-400 transition-colors"
                     >
                       {showPw ? (
                         <EyeOff className="h-4 w-4" />
@@ -140,7 +140,7 @@ export default function ResetPassword() {
                             className={`h-1 flex-1 rounded-full transition-all duration-300 ${
                               i <= strength.score
                                 ? strength.color
-                                : "bg-outline-variant/20 dark:bg-zinc-700"
+                                : "bg-outline-variant/20 dark:bg-night-700"
                             }`}
                           />
                         ))}
@@ -166,7 +166,7 @@ export default function ResetPassword() {
 
                 {/* confirm password */}
                 <div>
-                  <label className="block text-xs font-semibold text-on-surface dark:text-white mb-1.5">
+                  <label className="block text-xs font-semibold text-on-surface dark:text-night-100 mb-1.5">
                     Confirm New Password
                   </label>
                   <div className="relative">
@@ -176,16 +176,16 @@ export default function ResetPassword() {
                       placeholder="Re-enter your new password"
                       value={confirm}
                       onChange={(e) => setConfirm(e.target.value)}
-                      className={`w-full px-4 py-3 pr-11 bg-surface-container-low dark:bg-zinc-800 border rounded-xl text-sm text-on-surface dark:text-white placeholder:text-on-surface-variant/50 dark:placeholder:text-zinc-500 outline-none focus:ring-2 transition-all ${
+                      className={`w-full px-4 py-3 pr-11 bg-surface-container-low dark:bg-night-800 border rounded-xl text-sm text-on-surface dark:text-night-100 placeholder:text-on-surface-variant/50 dark:placeholder:text-night-500 outline-none focus:ring-2 transition-all ${
                         mismatch
                           ? "border-red-400 focus:ring-red-400/20 focus:border-red-400"
-                          : "border-outline-variant/30 dark:border-zinc-600 focus:border-primary focus:ring-primary/20"
+                          : "border-outline-variant/30 dark:border-night-600 focus:border-primary focus:ring-primary/20"
                       }`}
                     />
                     <button
                       type="button"
                       onClick={() => setShowCfm((v) => !v)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary dark:hover:text-green-400 transition-colors"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary dark:hover:text-mint-400 transition-colors"
                     >
                       {showCfm ? (
                         <EyeOff className="h-4 w-4" />
@@ -225,13 +225,13 @@ export default function ResetPassword() {
           ) : (
             /* ── Success state ── */
             <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-secondary-container/50 dark:bg-emerald-900/40 flex items-center justify-center mx-auto mb-5">
-                <CheckCircle2 className="h-8 w-8 text-primary dark:text-green-400" />
+              <div className="w-16 h-16 rounded-full bg-secondary-container/50 dark:bg-mint-900/40 flex items-center justify-center mx-auto mb-5">
+                <CheckCircle2 className="h-8 w-8 text-primary dark:text-mint-400" />
               </div>
-              <h2 className="font-headline font-extrabold text-xl text-primary dark:text-green-400 mb-2">
+              <h2 className="font-headline font-extrabold text-xl text-primary dark:text-mint-400 mb-2">
                 Password updated!
               </h2>
-              <p className="text-sm text-on-surface-variant dark:text-zinc-400 leading-relaxed mb-8">
+              <p className="text-sm text-on-surface-variant dark:text-night-400 leading-relaxed mb-8">
                 Your password has been reset successfully. You can now sign in
                 with your new password.
               </p>

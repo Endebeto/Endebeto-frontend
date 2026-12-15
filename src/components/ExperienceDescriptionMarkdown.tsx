@@ -31,16 +31,16 @@ export function ExperienceDescriptionMarkdown({ markdown, className }: Props) {
     <div
       className={cn(
         "experience-description-markdown prose prose-sm max-w-none",
-        "prose-headings:font-headline prose-headings:font-bold prose-headings:text-on-surface dark:prose-headings:text-zinc-100 prose-headings:scroll-mt-24",
-        "prose-p:text-on-surface-variant dark:prose-p:text-zinc-400 prose-p:leading-relaxed prose-p:my-2 first:prose-p:mt-0 last:prose-p:mb-0",
-        "prose-strong:text-on-surface dark:prose-strong:text-white prose-strong:font-bold",
-        "prose-em:text-on-surface-variant dark:prose-em:text-zinc-300",
-        "prose-ul:text-on-surface-variant dark:prose-ul:text-zinc-400 prose-ul:my-2 prose-li:my-0.5",
-        "prose-ol:text-on-surface-variant dark:prose-ol:text-zinc-400 prose-ol:my-2",
-        "prose-li:marker:text-primary dark:prose-li:marker:text-green-400",
-        "prose-hr:border-outline-variant/30 dark:prose-hr:border-zinc-700",
-        "prose-blockquote:border-l-primary prose-blockquote:text-on-surface-variant dark:prose-blockquote:text-zinc-400",
-        "prose-code:text-primary dark:prose-code:text-green-400 prose-code:bg-surface-container-low dark:prose-code:bg-zinc-800 prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-[0.85em] prose-code:before:content-none prose-code:after:content-none",
+        "prose-headings:font-headline prose-headings:font-bold prose-headings:text-on-surface dark:prose-headings:text-night-100 prose-headings:scroll-mt-24",
+        "prose-p:text-on-surface-variant dark:prose-p:text-night-400 prose-p:leading-relaxed prose-p:my-2 first:prose-p:mt-0 last:prose-p:mb-0",
+        "prose-strong:text-on-surface dark:prose-strong:text-night-100 prose-strong:font-bold",
+        "prose-em:text-on-surface-variant dark:prose-em:text-night-300",
+        "prose-ul:text-on-surface-variant dark:prose-ul:text-night-400 prose-ul:my-2 prose-li:my-0.5",
+        "prose-ol:text-on-surface-variant dark:prose-ol:text-night-400 prose-ol:my-2",
+        "prose-li:marker:text-primary dark:prose-li:marker:text-mint-400",
+        "prose-hr:border-outline-variant/30 dark:prose-hr:border-night-700",
+        "prose-blockquote:border-l-primary prose-blockquote:text-on-surface-variant dark:prose-blockquote:text-night-400",
+        "prose-code:text-primary dark:prose-code:text-mint-400 prose-code:bg-surface-container-low dark:prose-code:bg-night-800 prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-[0.85em] prose-code:before:content-none prose-code:after:content-none",
         className,
       )}
     >

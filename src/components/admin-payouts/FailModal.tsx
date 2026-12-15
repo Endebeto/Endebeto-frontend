@@ -26,7 +26,7 @@ export function FailModal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="bg-white dark:bg-zinc-900 w-full max-w-md rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden border border-outline-variant/20 dark:border-zinc-700 outline-none">
+        className="bg-white dark:bg-night-900 w-full max-w-md rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden border border-outline-variant/20 dark:border-night-700 outline-none">
         <div className="shrink-0 flex items-start justify-between px-6 pt-6 pb-2">
           <h3 id={titleId} className="font-headline font-extrabold text-lg text-red-700 dark:text-red-400">
             Mark Payout as Failed
@@ -35,15 +35,15 @@ export function FailModal({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="p-1 rounded-full hover:bg-surface-container-low dark:hover:bg-zinc-800 text-on-surface-variant"
+            className="p-1 rounded-full hover:bg-surface-container-low dark:hover:bg-night-800 text-on-surface-variant"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
         <div className="flex-1 overflow-y-auto px-6 pb-4">
-          <p className="text-xs text-on-surface-variant dark:text-zinc-400 mb-4">
+          <p className="text-xs text-on-surface-variant dark:text-night-400 mb-4">
             Specify the reason for failure for{" "}
-            <strong className="text-on-surface dark:text-zinc-200">
+            <strong className="text-on-surface dark:text-night-200">
               {wr.host?.name}
             </strong>
             . This will be visible to the host.
@@ -56,7 +56,7 @@ export function FailModal({
               <select
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                className="w-full bg-surface-container-low dark:bg-zinc-800 border border-outline-variant/30 rounded-xl px-3 py-2.5 text-sm text-on-surface dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25"
+                className="w-full bg-surface-container-low dark:bg-night-800 border border-outline-variant/30 rounded-xl px-3 py-2.5 text-sm text-on-surface dark:text-night-100 focus:outline-none focus:ring-2 focus:ring-primary/25"
               >
                 <option>Invalid Account Number</option>
                 <option>Bank Rejection (Insufficient Funds)</option>
@@ -74,17 +74,17 @@ export function FailModal({
                 onChange={(e) => setNote(e.target.value)}
                 rows={3}
                 placeholder="Details for the audit log..."
-                className="w-full bg-surface-container-low dark:bg-zinc-800 border border-outline-variant/30 rounded-xl px-3 py-2.5 text-sm text-on-surface dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/25 resize-none"
+                className="w-full bg-surface-container-low dark:bg-night-800 border border-outline-variant/30 rounded-xl px-3 py-2.5 text-sm text-on-surface dark:text-night-100 focus:outline-none focus:ring-2 focus:ring-primary/25 resize-none"
               />
             </div>
           </div>
         </div>
-        <div className="shrink-0 flex gap-3 px-6 py-4 border-t border-outline-variant/15 dark:border-zinc-700 bg-white dark:bg-zinc-900">
+        <div className="shrink-0 flex gap-3 px-6 py-4 border-t border-outline-variant/15 dark:border-night-700 bg-white dark:bg-night-900">
           <button
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="flex-1 py-3 rounded-xl border border-outline-variant/50 dark:border-zinc-600 text-on-surface dark:text-zinc-200 font-headline font-bold text-sm hover:bg-surface-container-low dark:hover:bg-zinc-800 transition-colors disabled:opacity-50"
+            className="flex-1 py-3 rounded-xl border border-outline-variant/50 dark:border-night-600 text-on-surface dark:text-night-200 font-headline font-bold text-sm hover:bg-surface-container-low dark:hover:bg-night-800 transition-colors disabled:opacity-50"
           >
             Cancel
           </button>

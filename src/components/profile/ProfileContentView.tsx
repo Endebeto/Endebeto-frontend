@@ -4,7 +4,6 @@ import {
   Bell,
   BookOpen,
   Camera,
-  Compass,
   Eye,
   EyeOff,
   Key,
@@ -22,11 +21,13 @@ import {
 import {
   bookingExperienceTitle,
   formatBookingDate,
+  SHOW_UNBUILT_ACCOUNT_FEATURES,
   type ProfileTab,
 } from "@/components/profile/profileUtils";
 import { UserAvatar } from "@/components/UserAvatar";
 import type { UseProfileContentReturn } from "@/hooks/useProfileContent";
 import { API_BASE_URL } from "@/lib/config";
+import { formatSessionDateTime } from "@/lib/sessionTime";
 import type { User as AuthUser } from "@/services/auth.service";
 
 export function ProfileContentView({
@@ -76,11 +77,19 @@ export function ProfileContentView({
     setDeletePassword,
   } = c;
 
+  const hasProfileChanges = Boolean(
+    user &&
+      (name.trim() !== user.name ||
+        phone.trim() !== (user.phone ?? "") ||
+        (user.hostStatus === "approved" &&
+          hostStory.trim() !== (user.hostStory ?? ""))),
+  );
+
   return (
     <div className="space-y-6">
       {activeTab === "personal" && (
         <>
-          <section className="bg-white dark:bg-[#2d3133] rounded-2xl p-6 shadow-sm">
+          <section className="rounded-[1.4rem] border border-[#e3e1d5] bg-white p-6 shadow-[0_12px_32px_rgba(49,53,38,0.06)] dark:border-white/10 dark:bg-night-900">
             <div className="flex justify-between items-start mb-6">
               <div>
                 <h2 className="font-headline font-extrabold text-xl text-primary mb-0.5">
@@ -90,10 +99,6 @@ export function ProfileContentView({
                   Update your photo and personal details.
                 </p>
               </div>
-              <span className="bg-tertiary-container text-on-tertiary-container text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full flex items-center gap-1">
-                <Compass className="h-3 w-3 shrink-0" aria-hidden />
-                Traveler
-              </span>
             </div>
 
             <input
@@ -152,14 +157,14 @@ export function ProfileContentView({
                     autoComplete="email"
                     aria-readonly="true"
                     title="Email cannot be changed"
-                    className="w-full text-sm bg-surface-container-high/80 dark:bg-zinc-800/80 border-none rounded-xl px-3 py-2.5 text-on-surface-variant cursor-default"
+                    className="w-full text-sm bg-surface-container-high/80 dark:bg-night-800/80 border-none rounded-xl px-3 py-2.5 text-on-surface-variant cursor-default"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-on-surface-variant mb-1.5">
                     WhatsApp / Phone
                     {user?.hostStatus === "approved" && (
-                      <span className="ml-1.5 text-[10px] font-normal text-primary dark:text-green-400">
+                      <span className="ml-1.5 text-[10px] font-normal text-primary dark:text-mint-400">
                         — shown to guests after they book
                       </span>
                     )}
@@ -205,20 +210,22 @@ export function ProfileContentView({
               </div>
             </div>
 
-            <div className="flex justify-end mt-5">
-              <button
-                type="button"
-                disabled={savingProfile}
-                onClick={handleSaveProfile}
-                className="bg-primary text-white font-headline font-bold text-sm px-5 py-2.5 rounded-xl hover:scale-[0.99] transition-transform shadow-md shadow-primary/20 disabled:opacity-60 inline-flex items-center gap-2"
-              >
-                {savingProfile && <Loader2 className="h-4 w-4 animate-spin" />}
-                Save Changes
-              </button>
-            </div>
+            {hasProfileChanges && (
+              <div className="flex justify-end mt-5">
+                <button
+                  type="button"
+                  disabled={savingProfile}
+                  onClick={handleSaveProfile}
+                  className="bg-primary text-white font-headline font-bold text-sm px-5 py-2.5 rounded-xl hover:scale-[0.99] transition-transform shadow-md shadow-primary/20 disabled:opacity-60 inline-flex items-center gap-2"
+                >
+                  {savingProfile && <Loader2 className="h-4 w-4 animate-spin" />}
+                  Save Changes
+                </button>
+              </div>
+            )}
           </section>
 
-          <section className="bg-white dark:bg-[#2d3133] rounded-2xl p-6 shadow-sm">
+          <section className="rounded-[1.4rem] border border-[#e3e1d5] bg-white p-6 shadow-[0_12px_32px_rgba(49,53,38,0.06)] dark:border-white/10 dark:bg-night-900">
             <h2 className="font-headline font-extrabold text-lg text-primary mb-4">
               Linked Accounts
             </h2>
@@ -235,7 +242,7 @@ export function ProfileContentView({
             </p>
             <div className="flex flex-wrap gap-3">
               {googleLinked ? (
-                <div className="flex items-center gap-2.5 border border-emerald-200 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-900/20 px-4 py-2.5 rounded-xl text-sm font-headline font-semibold text-on-surface">
+                <div className="flex items-center gap-2.5 border border-emerald-200 dark:border-mint-800 bg-emerald-50/50 dark:bg-mint-900/20 px-4 py-2.5 rounded-xl text-sm font-headline font-semibold text-on-surface">
                   <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24">
                     <path
                       fill="#4285F4"
@@ -353,17 +360,17 @@ export function ProfileContentView({
 
       {activeTab === "security" && (
         <>
-          <section className="bg-white dark:bg-[#2d3133] rounded-2xl p-6 shadow-sm">
+          <section className="rounded-[1.4rem] border border-[#e3e1d5] bg-white p-6 shadow-[0_12px_32px_rgba(49,53,38,0.06)] dark:border-white/10 dark:bg-night-900">
             <div className="flex items-center gap-2 mb-5">
               <Key className="h-4 w-4 text-on-tertiary-container" />
               <h2 className="font-headline font-extrabold text-lg text-primary">
                 Change Password
               </h2>
             </div>
+            <p className="text-xs text-on-surface-variant mb-4">Signing out ends your session on every device.</p>
             {!canChangePassword ? (
               <p className="text-sm text-on-surface-variant max-w-md">
-                Passwords can only be changed when you sign in with email and password.
-                If you use Google or another linked account, manage access there instead.
+                You sign in with Google; use Forgot password to set a password.
               </p>
             ) : (
               <div className="space-y-3 max-w-sm">
@@ -415,7 +422,7 @@ export function ProfileContentView({
                   type="button"
                   disabled={savingPassword}
                   onClick={handleUpdatePassword}
-                  className="bg-primary text-white font-headline font-bold text-sm px-5 py-2.5 rounded-xl hover:scale-[0.99] transition-transform shadow-md shadow-primary/20 disabled:opacity-60 inline-flex items-center gap-2"
+                  className="bg-[#bc6039] text-white font-headline font-bold text-sm px-5 py-2.5 rounded-full hover:bg-[#a94e2e] transition-colors shadow-sm disabled:opacity-60 inline-flex items-center gap-2"
                 >
                   {savingPassword && <Loader2 className="h-4 w-4 animate-spin" />}
                   Update Password
@@ -424,7 +431,10 @@ export function ProfileContentView({
             )}
           </section>
 
-          <section className="bg-white dark:bg-[#2d3133] rounded-2xl p-6 shadow-sm relative overflow-hidden">
+          {/* U-M8: hidden until two-factor sign-in and device management exist. */}
+          {SHOW_UNBUILT_ACCOUNT_FEATURES && (
+          <>
+          <section className="rounded-[1.4rem] border border-[#e3e1d5] bg-white p-6 shadow-[0_12px_32px_rgba(49,53,38,0.06)] relative overflow-hidden dark:border-white/10 dark:bg-night-900">
             <div
               className="absolute inset-0 bg-background/40 dark:bg-black/20 pointer-events-none z-[1]"
               aria-hidden
@@ -447,7 +457,7 @@ export function ProfileContentView({
             </div>
           </section>
 
-          <section className="bg-white dark:bg-[#2d3133] rounded-2xl p-6 shadow-sm relative overflow-hidden">
+          <section className="rounded-[1.4rem] border border-[#e3e1d5] bg-white p-6 shadow-[0_12px_32px_rgba(49,53,38,0.06)] relative overflow-hidden dark:border-white/10 dark:bg-night-900">
             <div
               className="absolute inset-0 bg-background/40 dark:bg-black/20 pointer-events-none z-[1]"
               aria-hidden
@@ -461,20 +471,20 @@ export function ProfileContentView({
                 </h2>
               </div>
               <p className="text-xs text-on-surface-variant opacity-55 pointer-events-none select-none mb-2">
-                See where you&apos;re signed in and sign out elsewhere when we add this.
+                Manage active sessions and sign out of other devices.
               </p>
               <div className="space-y-3 opacity-50 pointer-events-none select-none">
                 <div className="flex items-center justify-between p-3 bg-surface-container-low rounded-xl">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 bg-white dark:bg-zinc-700 rounded-lg flex items-center justify-center shadow-sm">
+                    <div className="w-8 h-8 bg-white dark:bg-night-700 rounded-lg flex items-center justify-center shadow-sm">
                       <Laptop className="h-4 w-4 text-primary" />
                     </div>
                     <div>
                       <p className="font-headline font-bold text-sm text-primary">
-                        This device — preview
+                        This device
                       </p>
                       <p className="text-[11px] text-on-surface-variant">
-                        Device list coming soon
+                        Device management is unavailable.
                       </p>
                     </div>
                   </div>
@@ -485,11 +495,13 @@ export function ProfileContentView({
               </div>
             </div>
           </section>
+          </>
+          )}
         </>
       )}
 
-      {activeTab === "notifications" && (
-        <section className="bg-white dark:bg-[#2d3133] rounded-2xl p-6 shadow-sm relative overflow-hidden">
+      {SHOW_UNBUILT_ACCOUNT_FEATURES && activeTab === "notifications" && (
+        <section className="rounded-[1.4rem] border border-[#e3e1d5] bg-white p-6 shadow-[0_12px_32px_rgba(49,53,38,0.06)] relative overflow-hidden dark:border-white/10 dark:bg-night-900">
           <div
             className="absolute inset-0 bg-background/35 dark:bg-black/15 pointer-events-none z-[1]"
             aria-hidden
@@ -500,8 +512,7 @@ export function ProfileContentView({
             </h2>
             <ProfileComingSoonBanner className="mb-5" />
             <p className="text-xs text-on-surface-variant mb-4 opacity-70">
-              Choose how we reach you about bookings, messages, and updates. Controls below
-              are a preview only.
+              Notification settings are unavailable right now.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pointer-events-none select-none opacity-55">
               {[
@@ -545,13 +556,13 @@ export function ProfileContentView({
       )}
 
       {activeTab === "bookings" && (
-        <section className="bg-white dark:bg-[#2d3133] rounded-2xl p-6 shadow-sm">
+        <section className="rounded-[1.4rem] border border-[#e3e1d5] bg-white p-6 shadow-[0_12px_32px_rgba(49,53,38,0.06)] dark:border-white/10 dark:bg-night-900">
           <div className="flex items-center justify-between mb-5 gap-4">
             <div>
               <h2 className="font-headline font-extrabold text-xl text-primary mb-0.5">
                 My Bookings
               </h2>
-              <p className="text-on-surface-variant dark:text-zinc-400 text-xs">
+              <p className="text-on-surface-variant dark:text-night-400 text-xs">
                 {previewTotal === 0
                   ? "No bookings yet."
                   : `${previewTotal} total — showing recent below.`}
@@ -560,7 +571,7 @@ export function ProfileContentView({
             {previewTotal > 0 && (
               <Link
                 to="/my-bookings"
-                className="text-xs font-bold text-primary dark:text-green-400 hover:underline underline-offset-4 shrink-0"
+                className="text-xs font-bold text-primary dark:text-mint-400 hover:underline underline-offset-4 shrink-0"
               >
                 View All
               </Link>
@@ -589,24 +600,27 @@ export function ProfileContentView({
                   b.status === "upcoming"
                     ? "bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300"
                     : b.status === "completed"
-                      ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-green-400"
+                      ? "bg-emerald-50 text-emerald-700 dark:bg-mint-900/30 dark:text-mint-400"
                       : b.status === "cancelled"
                         ? "bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300"
-                        : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400";
+                        : "bg-zinc-100 text-zinc-600 dark:bg-night-800 dark:text-night-400";
                 return (
                   <div
                     key={b._id}
-                    className="flex items-center gap-4 p-4 bg-surface-container-low dark:bg-zinc-800 rounded-xl"
+                    className="flex items-center gap-4 p-4 bg-surface-container-low dark:bg-night-800 rounded-xl"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-primary/10 dark:bg-primary/20 flex items-center justify-center shrink-0">
-                      <BookOpen className="h-4 w-4 text-primary dark:text-green-400" />
+                    <div className="w-10 h-10 rounded-xl bg-primary/10 dark:bg-mint-400/15 flex items-center justify-center shrink-0">
+                      <BookOpen className="h-4 w-4 text-primary dark:text-mint-400" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-on-surface dark:text-white truncate">
+                      <p className="text-sm font-semibold text-on-surface dark:text-night-100 truncate">
                         {bookingExperienceTitle(b)}
                       </p>
-                      <p className="text-xs text-on-surface-variant dark:text-zinc-400">
-                        {formatBookingDate(b.experienceDate ?? b.createdAt)} · {b.quantity}{" "}
+                      <p className="text-xs text-on-surface-variant dark:text-night-400">
+                        {b.experienceDate
+                          ? formatSessionDateTime(b.experienceDate)
+                          : formatBookingDate(b.createdAt)}{" "}
+                        · {b.quantity}{" "}
                         guest
                         {b.quantity > 1 ? "s" : ""}
                       </p>
@@ -617,7 +631,7 @@ export function ProfileContentView({
                       >
                         {b.status}
                       </span>
-                      <span className="text-xs font-bold text-primary dark:text-green-400">
+                      <span className="text-xs font-bold text-primary dark:text-mint-400">
                         ETB{" "}
                         {typeof b.price === "number" ? b.price.toLocaleString() : b.price}
                       </span>
@@ -632,7 +646,7 @@ export function ProfileContentView({
             <div className="mt-4 text-center">
               <Link
                 to="/my-bookings"
-                className="inline-flex items-center gap-2 text-sm font-bold text-primary dark:text-green-400 hover:underline underline-offset-4"
+                className="inline-flex items-center gap-2 text-sm font-bold text-primary dark:text-mint-400 hover:underline underline-offset-4"
               >
                 View all bookings →
               </Link>

@@ -6,16 +6,16 @@ import {
   Routes,
   useLocation,
   useNavigate,
+  useParams,
 } from "react-router-dom";
 import AdminRouteLayout from "@/components/AdminRouteLayout";
 import HostRouteLayout from "@/components/HostRouteLayout";
 import { Toaster as Sonner } from "@/components/ui/sonner";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/hooks/useTheme";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { RouteMeta } from "@/components/RouteMeta";
+import { isObjectId } from "@/lib/apiPath";
 
 const Index = lazy(() => import("./pages/Index"));
 const Experiences = lazy(() => import("./pages/Experiences"));
@@ -134,12 +134,29 @@ function ProtectedRoute({
   return <>{children}</>;
 }
 
+/**
+ * F-M1: a route param that is sent to the API as a document id must be a
+ * Mongo ObjectId. Anything else (slugs, "..", encoded slashes) gets the 404
+ * page instead of being turned into an API request.
+ */
+function RequireObjectIdParam({ children }: { children: React.ReactNode }) {
+  const { id } = useParams<{ id: string }>();
+  return isObjectId(id) ? <>{children}</> : <NotFound />;
+}
+
 const AppRoutes = () => (
   <Routes>
     {/* Public */}
     <Route path="/" element={<Index />} />
     <Route path="/experiences" element={<Experiences />} />
-    <Route path="/experiences/:id" element={<ExperienceDetail />} />
+    <Route
+      path="/experiences/:id"
+      element={
+        <RequireObjectIdParam>
+          <ExperienceDetail />
+        </RequireObjectIdParam>
+      }
+    />
     <Route path="/login" element={<Login />} />
     <Route path="/signup" element={<Signup />} />
     <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -207,7 +224,11 @@ const AppRoutes = () => (
       />
       <Route
         path="/host/experiences/:id/edit"
-        element={<HostEditExperience />}
+        element={
+          <RequireObjectIdParam>
+            <HostEditExperience />
+          </RequireObjectIdParam>
+        }
       />
       <Route path="/host/bookings" element={<HostBookings />} />
     </Route>
@@ -236,26 +257,18 @@ const AppRoutes = () => (
 
 const App = () => (
   <ThemeProvider>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter
-        future={{
-          v7_startTransition: true,
-          v7_relativeSplatPath: true,
-        }}
-      >
-        <AuthProvider>
-          <RouteMeta />
-          <AuthExpiredRedirect />
-          <ErrorBoundary scope="Application">
-            <Suspense fallback={<RouteFallback />}>
-              <AppRoutes />
-            </Suspense>
-          </ErrorBoundary>
-        </AuthProvider>
-      </BrowserRouter>
-    </TooltipProvider>
+    <Sonner />
+    <BrowserRouter>
+      <AuthProvider>
+        <RouteMeta />
+        <AuthExpiredRedirect />
+        <ErrorBoundary scope="Application">
+          <Suspense fallback={<RouteFallback />}>
+            <AppRoutes />
+          </Suspense>
+        </ErrorBoundary>
+      </AuthProvider>
+    </BrowserRouter>
   </ThemeProvider>
 );
 

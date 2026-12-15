@@ -1,4 +1,5 @@
 import type { PlatformStats } from "@/services/admin.service";
+import { PLATFORM_FEE_RATE } from "@/lib/platformFee";
 
 export function fmtNum(n: number) {
   if (!Number.isFinite(n)) return "0";
@@ -14,11 +15,6 @@ export function fmtEtb(cents: number) {
   if (Math.abs(etb) >= 1_000_000) return `${(etb / 1_000_000).toFixed(1)}M`;
   if (Math.abs(etb) >= 1_000) return `${(etb / 1_000).toFixed(1)}k`;
   return etb.toFixed(0);
-}
-
-export function fmtEtbFull(cents: number) {
-  const etb = (cents ?? 0) / 100;
-  return etb.toLocaleString(undefined, { maximumFractionDigits: 0 });
 }
 
 /** Chart series values are already ETB (API cents were divided by 100 in the row builder). */
@@ -91,7 +87,7 @@ export const EMPTY_STATS: PlatformStats = {
   reviewsCurr: 0,
   avgPlatformRating: 0,
 
-  platformFeeRate: 0.15,
+  platformFeeRate: PLATFORM_FEE_RATE,
   compareWindow: "rolling30",
   windows: {
     curr: { start: "", end: "" },

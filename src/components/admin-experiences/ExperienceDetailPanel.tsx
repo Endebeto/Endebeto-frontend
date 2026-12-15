@@ -35,6 +35,7 @@ import {
 import { ExperienceDescriptionMarkdown } from "@/components/ExperienceDescriptionMarkdown";
 import { adminQueryKeys } from "@/lib/adminQueryKeys";
 import { adminService, type AdminExperience } from "@/services/admin.service";
+import { formatSessionDateTime } from "@/lib/sessionTime";
 
 export function ExperienceDetailPanel({
   exp,
@@ -84,10 +85,10 @@ export function ExperienceDetailPanel({
 
   return (
     <div className="flex flex-col h-full">
-      <div className="shrink-0 flex items-center justify-between px-5 py-4 border-b border-outline-variant/10 dark:border-zinc-700">
+      <div className="shrink-0 flex items-center justify-between px-5 py-4 border-b border-outline-variant/10 dark:border-night-700">
         <div className="flex items-center gap-2">
           <Eye className="h-4 w-4 text-primary" />
-          <span className="font-headline font-bold text-sm text-on-surface dark:text-white">
+          <span className="font-headline font-bold text-sm text-on-surface dark:text-night-100">
             Listing detail
           </span>
         </div>
@@ -105,7 +106,7 @@ export function ExperienceDetailPanel({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-full hover:bg-surface dark:hover:bg-zinc-800 text-on-surface-variant transition-colors"
+            className="p-1.5 rounded-full hover:bg-surface dark:hover:bg-night-800 text-on-surface-variant transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
@@ -113,9 +114,10 @@ export function ExperienceDetailPanel({
       </div>
 
       <div className="flex-1 overflow-y-auto p-5 space-y-5">
-        <div className="relative rounded-xl overflow-hidden aspect-video bg-surface-container dark:bg-zinc-800">
+        <div className="relative rounded-xl overflow-hidden aspect-video bg-surface-container dark:bg-night-800">
           {exp.imageCover && exp.imageCover !== "__draft__" ? (
             <img
+              loading="lazy"
               src={exp.imageCover}
               alt={exp.title}
               className="w-full h-full object-cover"
@@ -140,9 +142,10 @@ export function ExperienceDetailPanel({
             {images.map((img, i) => (
               <div
                 key={i}
-                className="w-16 h-12 rounded-lg overflow-hidden border border-outline-variant/20 dark:border-zinc-700 shrink-0"
+                className="w-16 h-12 rounded-lg overflow-hidden border border-outline-variant/20 dark:border-night-700 shrink-0"
               >
                 <img
+                  loading="lazy"
                   src={img}
                   alt=""
                   className="w-full h-full object-cover"
@@ -156,7 +159,7 @@ export function ExperienceDetailPanel({
         )}
 
         <div>
-          <h2 className="font-headline font-extrabold text-lg text-on-surface dark:text-white leading-tight mb-3">
+          <h2 className="font-headline font-extrabold text-lg text-on-surface dark:text-night-100 leading-tight mb-3">
             {exp.title}
           </h2>
           <AdminExperienceHostCard exp={detailExp} />
@@ -164,7 +167,7 @@ export function ExperienceDetailPanel({
 
         <div>
           <div className="flex items-center justify-between mb-2">
-            <p className="text-xs font-semibold text-on-surface-variant dark:text-zinc-400 uppercase tracking-wide">
+            <p className="text-xs font-semibold text-on-surface-variant dark:text-night-400 uppercase tracking-wide">
               Booking KPIs
             </p>
             <Link
@@ -226,7 +229,7 @@ export function ExperienceDetailPanel({
               icon: Calendar,
               label: "Next date",
               value: exp.nextOccurrenceAt
-                ? new Date(exp.nextOccurrenceAt).toLocaleDateString()
+                ? formatSessionDateTime(exp.nextOccurrenceAt)
                 : "Not set",
             },
             {
@@ -237,16 +240,16 @@ export function ExperienceDetailPanel({
           ].map((s) => (
             <div
               key={s.label}
-              className="bg-surface dark:bg-zinc-800 rounded-xl p-3 border border-outline-variant/20 dark:border-zinc-700 flex items-start gap-2.5"
+              className="bg-surface dark:bg-night-800 rounded-xl p-3 border border-outline-variant/20 dark:border-night-700 flex items-start gap-2.5"
             >
-              <div className="w-7 h-7 rounded-lg bg-primary/10 dark:bg-primary/20 flex items-center justify-center shrink-0">
-                <s.icon className="h-3.5 w-3.5 text-primary dark:text-green-400" />
+              <div className="w-7 h-7 rounded-lg bg-primary/10 dark:bg-mint-400/15 flex items-center justify-center shrink-0">
+                <s.icon className="h-3.5 w-3.5 text-primary dark:text-mint-400" />
               </div>
               <div>
-                <p className="text-[10px] text-on-surface-variant dark:text-zinc-400 font-medium uppercase tracking-wide">
+                <p className="text-[10px] text-on-surface-variant dark:text-night-400 font-medium uppercase tracking-wide">
                   {s.label}
                 </p>
-                <p className="text-xs font-semibold text-on-surface dark:text-white mt-0.5">
+                <p className="text-xs font-semibold text-on-surface dark:text-night-100 mt-0.5">
                   {s.value}
                 </p>
               </div>
@@ -263,15 +266,15 @@ export function ExperienceDetailPanel({
                   className={`h-3.5 w-3.5 ${
                     s <= Math.round(exp.ratingsAverage ?? 0)
                       ? "fill-amber-400 text-amber-400"
-                      : "text-outline-variant dark:text-zinc-600"
+                      : "text-outline-variant dark:text-night-600"
                   }`}
                 />
               ))}
             </div>
-            <span className="text-xs font-semibold text-on-surface dark:text-white">
+            <span className="text-xs font-semibold text-on-surface dark:text-night-100">
               {(exp.ratingsAverage ?? 0).toFixed(1)}
             </span>
-            <span className="text-xs text-on-surface-variant dark:text-zinc-400">
+            <span className="text-xs text-on-surface-variant dark:text-night-400">
               ({exp.ratingsQuantity} reviews)
             </span>
           </div>
@@ -279,10 +282,10 @@ export function ExperienceDetailPanel({
 
         {exp.summary && exp.summary !== "__draft__" && (
           <div>
-            <p className="text-xs font-semibold text-on-surface-variant dark:text-zinc-400 uppercase tracking-wide mb-1.5">
+            <p className="text-xs font-semibold text-on-surface-variant dark:text-night-400 uppercase tracking-wide mb-1.5">
               Summary
             </p>
-            <p className="text-sm text-on-surface dark:text-zinc-200 leading-relaxed">
+            <p className="text-sm text-on-surface dark:text-night-200 leading-relaxed">
               {exp.summary}
             </p>
           </div>
@@ -290,7 +293,7 @@ export function ExperienceDetailPanel({
 
         {exp.description && exp.description !== "__draft__" && (
           <div>
-            <p className="text-xs font-semibold text-on-surface-variant dark:text-zinc-400 uppercase tracking-wide mb-1.5">
+            <p className="text-xs font-semibold text-on-surface-variant dark:text-night-400 uppercase tracking-wide mb-1.5">
               Description
             </p>
             <ExperienceDescriptionMarkdown
@@ -327,7 +330,7 @@ export function ExperienceDetailPanel({
                 type="button"
                 disabled={reinstatePending}
                 onClick={onReinstate}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-600 text-emerald-700 dark:text-green-400 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-emerald-900/20 disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-600 text-emerald-700 dark:text-mint-400 text-xs font-bold hover:bg-emerald-50 dark:hover:bg-mint-900/20 disabled:opacity-50"
               >
                 {reinstatePending ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -340,7 +343,7 @@ export function ExperienceDetailPanel({
           </div>
         )}
 
-        <p className="text-[11px] text-on-surface-variant dark:text-zinc-500 leading-relaxed border-t border-outline-variant/10 pt-4">
+        <p className="text-[11px] text-on-surface-variant dark:text-night-500 leading-relaxed border-t border-outline-variant/10 pt-4">
           Suspending hides a listing from guests; hosts keep access and should
           fix issues described above.
         </p>

@@ -53,7 +53,7 @@ export function DashboardChartsGrid({
   return (
     <>
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="bg-white dark:bg-[#2d3133] rounded-2xl border border-outline-variant/10 p-4 md:p-5 shadow-sm lg:col-span-2">
+        <div className="bg-white dark:bg-night-900 rounded-2xl border border-outline-variant/10 p-4 md:p-5 shadow-sm lg:col-span-2">
           <div className="mb-3 flex items-start justify-between gap-3 flex-wrap">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
@@ -87,7 +87,7 @@ export function DashboardChartsGrid({
                   onClick={() => setRevenueSeries(opt.id)}
                   className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wide transition-colors ${
                     revenueSeries === opt.id
-                      ? "bg-white dark:bg-[#3a4042] text-primary shadow-sm"
+                      ? "bg-white dark:bg-night-700 text-primary shadow-sm"
                       : "text-on-surface-variant hover:text-primary"
                   }`}
                 >
@@ -167,7 +167,7 @@ export function DashboardChartsGrid({
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#2d3133] rounded-2xl border border-outline-variant/10 p-4 md:p-5 shadow-sm">
+        <div className="bg-white dark:bg-night-900 rounded-2xl border border-outline-variant/10 p-4 md:p-5 shadow-sm">
           <div className="mb-3">
             <h2 className="font-headline font-extrabold text-sm text-primary">
               Experience listings
@@ -230,7 +230,7 @@ export function DashboardChartsGrid({
         </div>
       </section>
 
-      <section className="bg-white dark:bg-[#2d3133] rounded-2xl border border-outline-variant/10 p-4 md:p-5 shadow-sm">
+      <section className="bg-white dark:bg-night-900 rounded-2xl border border-outline-variant/10 p-4 md:p-5 shadow-sm">
         <div className="mb-3">
           <div className="flex items-center gap-2">
             <BarChart3 className="h-5 w-5 text-primary" />

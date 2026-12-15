@@ -1,4 +1,5 @@
 import api from "@/lib/api";
+import { apiPath } from "@/lib/apiPath";
 
 /* ─── Platform Stats ─────────────────────────────────────── */
 export type CompareWindow = "rolling30" | "month";
@@ -366,6 +367,8 @@ export interface AdminUser {
     name?: string;
     email?: string;
   } | null;
+  hostPayoutAccountNumber?: string | null;
+  hostPayoutAccountNumberLast4?: string | null;
 }
 
 /* ─── Withdrawals ────────────────────────────────────────── */
@@ -463,7 +466,7 @@ export const adminService = {
       data: { data: AdminReview[] };
     }>("/admin/reviews", { params }),
 
-  deleteReview: (id: string) => api.delete(`/reviews/${id}`),
+  deleteReview: (id: string) => api.delete(apiPath`/reviews/${id}`),
 
   /* Host Applications */
   getHostApplicationCounts: () =>
@@ -489,13 +492,13 @@ export const adminService = {
       data: { applications: AdminHostApplication[] };
     }>("/host-applications/admin/all", { params }),
   approveHostApplication: (id: string, notes?: string) =>
-    api.patch(`/host-applications/${id}/approve`, { notes }),
+    api.patch(apiPath`/host-applications/${id}/approve`, { notes }),
   rejectHostApplication: (id: string, reason: string) =>
-    api.patch(`/host-applications/${id}/reject`, { rejectionReason: reason }),
+    api.patch(apiPath`/host-applications/${id}/reject`, { rejectionReason: reason }),
 
-  /** Admin catalog: filter = live | expired | suspended | draft */
+  /** Admin catalog: filter = live | expired | suspended | archived */
   getAdminCatalog: (
-    filter: "live" | "expired" | "suspended" | "draft",
+    filter: "live" | "expired" | "suspended" | "archived",
     params?: { page?: number; limit?: number; search?: string },
   ) =>
     api.get<{
@@ -515,7 +518,7 @@ export const adminService = {
         data: AdminExperience;
         notifications: SuspendExperienceNotifications;
       };
-    }>(`/experiences/${id}/suspend`, { reason }),
+    }>(apiPath`/experiences/${id}/suspend`, { reason }),
 
   reinstateExperience: (id: string) =>
     api.patch<{
@@ -528,7 +531,7 @@ export const adminService = {
           emailQueued?: boolean;
         };
       };
-    }>(`/experiences/${id}/reinstate`),
+    }>(apiPath`/experiences/${id}/reinstate`),
 
   getAdminExperienceDetail: (id: string) =>
     api.get<{
@@ -537,7 +540,7 @@ export const adminService = {
         experience: AdminExperience;
         bookingStats: AdminExperienceBookingStats;
       };
-    }>(`/experiences/${id}/admin-detail`),
+    }>(apiPath`/experiences/${id}/admin-detail`),
 
   getAdminExperienceBookings: (
     id: string,
@@ -550,7 +553,7 @@ export const adminService = {
       page: number;
       pages: number;
       data: AdminBooking[];
-    }>(`/experiences/${id}/admin-bookings`, { params }),
+    }>(apiPath`/experiences/${id}/admin-bookings`, { params }),
 
   /* Users */
   /** Backend factory.getAll: `data: { data: User[] }` */
@@ -559,7 +562,7 @@ export const adminService = {
     limit?: number;
     search?: string;
     role?: string;
-    status?: "all" | "active" | "suspended";
+    status?: "all" | "active" | "suspended" | "deleted";
   }) =>
     api.get<{
       status: string;
@@ -567,7 +570,7 @@ export const adminService = {
       data: { data: AdminUser[] };
     }>("/users", { params }),
   updateUser: (id: string, data: Partial<{ role: string; active: boolean }>) =>
-    api.patch(`/users/${id}`, data),
+    api.patch(apiPath`/users/${id}`, data),
   suspendUser: (id: string, reason?: string) =>
     api.patch<{
       status: string;
@@ -579,7 +582,7 @@ export const adminService = {
           emailQueued?: boolean;
         };
       };
-    }>(`/users/${id}/suspend`, { reason }),
+    }>(apiPath`/users/${id}/suspend`, { reason }),
   reinstateUser: (id: string) =>
     api.patch<{
       status: string;
@@ -591,7 +594,7 @@ export const adminService = {
           emailQueued?: boolean;
         };
       };
-    }>(`/users/${id}/reinstate`),
+    }>(apiPath`/users/${id}/reinstate`),
 
   suspendHostListings: (id: string, reason?: string) =>
     api.patch<{
@@ -604,7 +607,7 @@ export const adminService = {
           emailQueued?: boolean;
         };
       };
-    }>(`/users/${id}/suspend-host-listings`, { reason }),
+    }>(apiPath`/users/${id}/suspend-host-listings`, { reason }),
 
   reinstateHostListings: (id: string) =>
     api.patch<{
@@ -617,9 +620,11 @@ export const adminService = {
           emailQueued?: boolean;
         };
       };
-    }>(`/users/${id}/reinstate-host-listings`),
+    }>(apiPath`/users/${id}/reinstate-host-listings`),
 
-  deleteUser: (id: string) => api.delete(`/users/${id}`),
+  deleteUser: (id: string) => api.delete(apiPath`/users/${id}`),
+  revealPayoutAccount: (id: string) =>
+    api.get<{ status: string; data: { userId: string; name: string; bankName: string | null; accountName: string | null; accountNumber: string } }>(apiPath`/users/${id}/payout-account/reveal`),
 
   /* Withdrawals / Payouts */
   getWithdrawals: (params?: {
@@ -659,14 +664,14 @@ export const adminService = {
     resolution: "refunded" | "booking_created" | "dismissed",
     note: string,
   ) =>
-    api.patch(`/admin/payment-incidents/${id}/resolve`, { resolution, note }),
+    api.patch(apiPath`/admin/payment-incidents/${id}/resolve`, { resolution, note }),
 
   markWithdrawalPaid: (id: string, paymentReceiptUrl: string) =>
-    api.post(`/admin/payouts/withdrawals/${id}/mark-paid`, {
+    api.post(apiPath`/admin/payouts/withdrawals/${id}/mark-paid`, {
       paymentReceiptUrl: paymentReceiptUrl.trim(),
     }),
   markWithdrawalFailed: (id: string, reason?: string) =>
-    api.post(`/admin/payouts/withdrawals/${id}/mark-failed`, { reason }),
+    api.post(apiPath`/admin/payouts/withdrawals/${id}/mark-failed`, { reason }),
   exportPayouts: () =>
     api.post<{
       status: string;
@@ -686,7 +691,7 @@ export const adminService = {
         accountName: string | null;
         accountNumber: string | null;
       };
-    }>(`/admin/payouts/withdrawals/${id}/reveal`),
+    }>(apiPath`/admin/payouts/withdrawals/${id}/reveal`),
 
   /* Platform-Wide Bookings */
   getAllBookings: (params?: {
@@ -702,7 +707,7 @@ export const adminService = {
       status: string;
       message: string;
       data: { booking: AdminPlatformBooking };
-    }>(`/bookings/${id}/cancel`),
+    }>(apiPath`/bookings/${id}/cancel`),
 
   /* Audit Logs & Real-Time Activity Feed */
   getAuditLogs: (params?: {

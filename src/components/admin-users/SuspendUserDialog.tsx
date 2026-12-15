@@ -30,7 +30,7 @@ export function SuspendUserDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="bg-white dark:bg-[#2d3133] rounded-2xl w-full max-w-md p-6 shadow-2xl pointer-events-auto outline-none">
+        className="bg-white dark:bg-night-900 rounded-2xl w-full max-w-md p-6 shadow-2xl pointer-events-auto outline-none">
         <div className="flex items-center gap-3 mb-4">
           <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center">
             <Ban className="h-5 w-5 text-amber-700 dark:text-amber-400" />
@@ -57,7 +57,7 @@ export function SuspendUserDialog({
           onChange={(e) => setReason(e.target.value.slice(0, 500))}
           rows={3}
           placeholder="e.g. Repeated violations of our community guidelines."
-          className="w-full bg-white dark:bg-zinc-800 border border-outline-variant/40 dark:border-zinc-600 rounded-xl px-4 py-3 text-sm text-on-surface dark:text-white outline-none focus:ring-2 focus:ring-primary/20 resize-none mb-1"
+          className="w-full bg-white dark:bg-night-800 border border-outline-variant/40 dark:border-night-600 rounded-xl px-4 py-3 text-sm text-on-surface dark:text-night-100 outline-none focus:ring-2 focus:ring-primary/20 resize-none mb-1"
         />
         <p className="text-[10px] text-on-surface-variant text-right mb-5">
           {reason.length}/500

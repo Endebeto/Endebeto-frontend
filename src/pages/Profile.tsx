@@ -43,15 +43,21 @@ export default function Profile() {
   );
 
   const handleSignOut = () => {
-    logout();
-    navigate("/login");
+    void logout().then((signedOut) => {
+      if (signedOut) navigate("/login");
+    });
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="profile-page min-h-screen bg-[#faf9f5] text-[#292d25] dark:bg-night-950 dark:text-night-100">
       <Navbar />
 
-      <main className="pt-14 pb-16 max-w-6xl mx-auto">
+      <main className="mx-auto max-w-7xl px-4 pb-16 pt-[calc(var(--header-stack)+1.5rem)] sm:px-6 lg:px-8">
+        <header className="mb-7 md:mb-9">
+          <p className="mb-2 font-headline text-[11px] font-bold uppercase tracking-[0.2em] text-[#68705c] dark:text-accent">Your account</p>
+          <h1 className="font-headline text-3xl font-extrabold tracking-tight text-primary dark:text-night-100 sm:text-4xl">Profile & settings</h1>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-on-surface-variant dark:text-night-300">Manage your personal details, bookings, and account access.</p>
+        </header>
         <div className="md:hidden">
           {mobileView === "menu" && (
             <ProfileMobileMenu
@@ -66,7 +72,7 @@ export default function Profile() {
           )}
 
           {mobileView !== "menu" && (
-            <div className="px-4 pt-4 pb-10 space-y-4">
+            <div className="pb-10 space-y-4">
               <button
                 type="button"
                 onClick={() => setMobileView("menu")}
@@ -80,7 +86,7 @@ export default function Profile() {
           )}
         </div>
 
-        <div className="hidden md:flex flex-row gap-6 px-4 pt-6">
+        <div className="hidden md:flex flex-row items-start gap-6">
           <ProfileDesktopSidebar
             displayName={displayName}
             userPhoto={user?.photo}

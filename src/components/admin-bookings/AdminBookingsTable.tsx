@@ -28,6 +28,7 @@ import {
   fmtCurrency,
   formatBookingDate,
 } from "./adminBookingsUtils";
+import { formatSessionDateTime } from "@/lib/sessionTime";
 
 interface AdminBookingsTableProps {
   bookings: AdminPlatformBooking[];
@@ -143,7 +144,7 @@ export function AdminBookingsTable({
     <div className="space-y-4">
       {/* Controls Bar: Status Filter Tabs & Search */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1 p-1 bg-surface-container-low dark:bg-[#232729] rounded-xl w-fit">
+        <div className="flex flex-wrap gap-1 p-1 bg-surface-container-low dark:bg-night-850 rounded-xl w-fit">
           {STATUS_TABS.map(({ key, label }) => (
             <button
               key={key}
@@ -151,7 +152,7 @@ export function AdminBookingsTable({
               onClick={() => onStatusChange(key)}
               className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                 statusFilter === key
-                  ? "bg-white dark:bg-zinc-800 text-primary shadow-sm"
+                  ? "bg-white dark:bg-night-800 text-primary shadow-sm"
                   : "text-on-surface-variant hover:text-primary"
               }`}
             >
@@ -177,7 +178,7 @@ export function AdminBookingsTable({
                   }
                 }
               }}
-              className="w-full pl-9 pr-8 py-2 text-xs rounded-xl bg-white dark:bg-[#2d3133] border border-outline-variant/20 focus:outline-none focus:ring-2 focus:ring-primary/20 text-on-surface placeholder:text-on-surface-variant/50"
+              className="w-full pl-9 pr-8 py-2 text-xs rounded-xl bg-white dark:bg-night-900 border border-outline-variant/20 focus:outline-none focus:ring-2 focus:ring-primary/20 text-on-surface placeholder:text-on-surface-variant/50"
             />
             {search && (
               <button
@@ -194,7 +195,7 @@ export function AdminBookingsTable({
             type="button"
             disabled={isExportingAll || totalBookings === 0}
             onClick={handleExportAll}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-[#2d3133] border border-outline-variant/20 hover:border-primary/40 text-xs font-semibold text-primary transition-all shadow-sm hover:shadow disabled:opacity-50 shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-night-900 border border-outline-variant/20 hover:border-primary/40 text-xs font-semibold text-primary transition-all shadow-sm hover:shadow disabled:opacity-50 shrink-0"
             title="Export all matching reservations to CSV"
           >
             {isExportingAll ? (
@@ -208,7 +209,7 @@ export function AdminBookingsTable({
       </div>
 
       {/* Main Table Card */}
-      <div className="bg-white dark:bg-[#2d3133] rounded-3xl border border-outline-variant/10 shadow-sm overflow-hidden">
+      <div className="bg-white dark:bg-night-900 rounded-3xl border border-outline-variant/10 shadow-sm overflow-hidden">
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-3">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -230,7 +231,7 @@ export function AdminBookingsTable({
           </div>
         ) : bookings.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
-            <div className="w-16 h-16 bg-surface-container-low dark:bg-zinc-800 rounded-full flex items-center justify-center mb-4 text-outline-variant">
+            <div className="w-16 h-16 bg-surface-container-low dark:bg-night-800 rounded-full flex items-center justify-center mb-4 text-outline-variant">
               <CalendarCheck className="h-7 w-7" />
             </div>
             <p className="font-headline font-bold text-base text-primary mb-1">
@@ -256,7 +257,7 @@ export function AdminBookingsTable({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-outline-variant/10 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider bg-surface-container-low/50 dark:bg-zinc-800/40">
+                  <tr className="border-b border-outline-variant/10 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider bg-surface-container-low/50 dark:bg-night-800/40">
                     <th className="py-3.5 pl-5 pr-2 w-10">
                       <Checkbox
                         checked={
@@ -299,9 +300,9 @@ export function AdminBookingsTable({
                       <tr
                         key={b._id}
                         onClick={() => onSelectBooking(b)}
-                        className={`hover:bg-surface-container-low/60 dark:hover:bg-zinc-800/30 transition-colors cursor-pointer group ${
+                        className={`hover:bg-surface-container-low/60 dark:hover:bg-night-800/30 transition-colors cursor-pointer group ${
                           selectedIds.has(b._id)
-                            ? "bg-primary/5 dark:bg-primary/10"
+                            ? "bg-primary/5 dark:bg-mint-400/10"
                             : ""
                         }`}
                       >
@@ -351,7 +352,9 @@ export function AdminBookingsTable({
                         {/* Occurrence Date */}
                         <td className="py-3.5 px-5 whitespace-nowrap">
                           <p className="font-semibold text-on-surface">
-                            {formatBookingDate(b.experienceDate || b.createdAt)}
+                            {b.experienceDate
+                              ? formatSessionDateTime(b.experienceDate)
+                              : formatBookingDate(b.createdAt)}
                           </p>
                           <p className="text-[10px] text-on-surface-variant/70">
                             Booked {formatBookingDate(b.createdAt)}
@@ -363,6 +366,7 @@ export function AdminBookingsTable({
                           <div className="flex items-center gap-2.5">
                             {b.experience?.imageCover ? (
                               <img
+                                loading="lazy"
                                 src={b.experience.imageCover}
                                 alt=""
                                 className="w-9 h-9 rounded-lg object-cover flex-shrink-0 bg-surface-container"
@@ -398,6 +402,7 @@ export function AdminBookingsTable({
                               title="Inspect guest in Users"
                             >
                               <UserAvatar
+                                loading="lazy"
                                 name={b.user?.name || "Guest"}
                                 photo={b.user?.photo}
                                 className="w-7 h-7 rounded-full flex-shrink-0"

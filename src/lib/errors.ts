@@ -89,14 +89,6 @@ export function getFriendlyErrorMessage(
 }
 
 /**
- * Lightweight helper used by legacy per-page `apiErrMessage` functions
- * to preserve their signature while centralising the logic.
- */
-export function apiErrMessage(error: unknown, fallback?: string): string {
-  return getFriendlyErrorMessage(error, fallback);
-}
-
-/**
  * When `protect` / `refreshToken` / login blocks an inactive account, the API
  * returns 403 with a known message. Used by the Axios interceptor to force a
  * client-side session reset (same as expired JWT) without treating every 403 as logout.

@@ -21,8 +21,8 @@ export function CancellationNotice({
     <div
       className={`mb-3 flex items-start gap-2 rounded-xl px-3 py-2 text-xs ${
         free
-          ? "bg-emerald-50 text-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200"
-          : "bg-surface-container-low text-on-surface-variant dark:bg-zinc-800 dark:text-zinc-300"
+          ? "bg-emerald-50 text-emerald-900 dark:bg-mint-950/30 dark:text-mint-200"
+          : "bg-surface-container-low text-on-surface-variant dark:bg-night-800 dark:text-night-300"
       }`}
     >
       <Icon className="h-4 w-4 shrink-0 mt-0.5" />

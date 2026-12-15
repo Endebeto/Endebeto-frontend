@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -10,26 +9,16 @@ import { useAuth } from "@/context/AuthContext";
 import { getFriendlyErrorMessage } from "@/lib/errors";
 import { adminQueryKeys } from "@/lib/adminQueryKeys";
 import { adminService, type AdminUser } from "@/services/admin.service";
+import { useDebouncedUrlSearch } from "@/hooks/useDebouncedUrlSearch";
 
 export function useAdminUsers() {
   const qc = useQueryClient();
   const { user: currentUser } = useAuth();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const initialSearch =
-    searchParams.get("search") || searchParams.get("q") || "";
-  const [search, setSearch] = useState(initialSearch);
   const [page, setPage] = useState(1);
-
-  useEffect(() => {
-    const urlQuery = searchParams.get("search") || searchParams.get("q") || "";
-    setSearch((prev) => {
-      if (prev !== urlQuery) {
-        setPage(1);
-        return urlQuery;
-      }
-      return prev;
-    });
-  }, [searchParams]);
+  // U-M1: debounced, URL-synced search that never rewrites what is being typed.
+  const { searchInput, setSearchInput, search, searchNow } = useDebouncedUrlSearch({
+    onChange: () => setPage(1),
+  });
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [drawerUser, setDrawerUser] = useState<AdminUser | null>(null);
@@ -126,7 +115,7 @@ export function useAdminUsers() {
       qc.invalidateQueries({ queryKey: adminQueryKeys.auditLogsPrefix });
       setDeleteTarget(null);
     },
-    onError: () => toast.error("Failed to delete user"),
+    onError: (err: unknown) => toast.error(getFriendlyErrorMessage(err, "Failed to delete user")),
   });
 
   const suspendHostListingsMutation = useMutation({
@@ -185,34 +174,13 @@ export function useAdminUsers() {
     },
   });
 
-  const onSearch = useCallback(
-    (v: string) => {
-      setSearch(v);
-      setPage(1);
-      setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
-          const trimmed = v.trim();
-          if (trimmed) {
-            next.set("search", trimmed);
-          } else {
-            next.delete("search");
-            next.delete("q");
-          }
-          return next;
-        },
-        { replace: true },
-      );
-    },
-    [setSearchParams],
-  );
-
   return {
     currentUser,
-    search,
-    setSearch,
-    onSearch,
-    onSearchImmediate: onSearch,
+    /** What the admin typed (input value). */
+    search: searchInput,
+    setSearch: searchNow,
+    onSearch: setSearchInput,
+    onSearchImmediate: searchNow,
     page,
     setPage,
     statusFilter,

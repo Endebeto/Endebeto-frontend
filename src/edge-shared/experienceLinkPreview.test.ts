@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   extractExperienceMongoIdFromPath,
   resolveExperienceMetaFetchUrl,
+  tryOgResponseForExperiencePreview,
 } from "./experienceLinkPreview";
 
 describe("experienceLinkPreview", () => {
@@ -41,6 +42,32 @@ describe("experienceLinkPreview", () => {
         { viteApiUrl: "https://api.example.com/api/v1" },
       ),
     ).toBe("https://api.example.com/api/v1/experiences/507f191e810c19729de860ea");
+  });
+
+  it("bot-only preview HTML is private and varies by User-Agent", async () => {
+    const id = "507f191e810c19729de860ea";
+    const fetchMock = vi.fn(async () =>
+      new Response(JSON.stringify({ data: { data: { title: "Coffee", summary: "Brew" } } }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const res = await tryOgResponseForExperiencePreview({
+        pageUrlStr: `https://app.example.com/experiences/${id}`,
+        mongoId: id,
+        metaApiEnv: "https://api.example.com/api/v1",
+        viteApiEnv: undefined,
+        defaultDescription: "d",
+        defaultOgFallbackPath: "/imgs/hero.jpg",
+      });
+      expect(res).not.toBeNull();
+      expect(res!.headers.get("Vary")).toBe("User-Agent");
+      expect(res!.headers.get("Cache-Control")).toMatch(/^private/);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("resolveExperienceMetaFetchUrl returns null when no env bases", () => {

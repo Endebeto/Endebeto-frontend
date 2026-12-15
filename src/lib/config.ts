@@ -28,3 +28,20 @@ if (import.meta.env.PROD && /\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(apiUrl 
  */
 export const API_BASE_URL =
   import.meta.env.PROD ? apiUrl!.trim() : apiUrl?.trim() || "/api/v1";
+
+function optionalEnv(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+/** Optional sitewide promo strip under the main nav (Navbar). Empty = hidden. */
+export const PROMO_BANNER = {
+  text: optionalEnv(import.meta.env.VITE_PROMO_BANNER_TEXT),
+  url: optionalEnv(import.meta.env.VITE_PROMO_BANNER_URL),
+};
+
+/** Footer social links. Each icon is hidden when its URL is empty. */
+export const SOCIAL_LINKS = {
+  website: optionalEnv(import.meta.env.VITE_SOCIAL_WEBSITE),
+  instagram: optionalEnv(import.meta.env.VITE_SOCIAL_INSTAGRAM),
+  linkedin: optionalEnv(import.meta.env.VITE_SOCIAL_LINKEDIN),
+};

@@ -15,6 +15,8 @@ type UserAvatarProps = {
   /** Passed to <img> */
   imgClassName?: string;
   alt?: string;
+  /** "lazy" for avatars in long lists and tables. */
+  loading?: "lazy" | "eager";
 };
 
 /**
@@ -28,6 +30,7 @@ export function UserAvatar({
   initialsClassName = "",
   imgClassName = "w-full h-full object-cover",
   alt,
+  loading,
 }: UserAvatarProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const src =
@@ -50,6 +53,7 @@ export function UserAvatar({
           /** Google (and some OAuth) CDNs omit or block images when a referrer is sent from another origin */
           referrerPolicy="no-referrer"
           decoding="async"
+          loading={loading}
           onError={() => setImgFailed(true)}
         />
       ) : (

@@ -4,6 +4,7 @@ import {
   isPreviewCrawlerUserAgent,
   tryOgResponseForExperiencePreview,
 } from "./src/edge-shared/experienceLinkPreview";
+import { handleCspReport } from "./src/edge-shared/cspReport";
 
 /** Same-origin API proxy (Netlify: public/_redirects; Vercel: this middleware). */
 function getSpaProxyOrigin(): string {
@@ -39,11 +40,16 @@ const DEFAULT_PREVIEW_DESC = "Book authentic heritage experiences on Endebeto.";
 const OG_FALLBACK_IMAGE_PATH = "/imgs/hero.jpg";
 
 export const config = {
-  matcher: ["/experiences/:id", "/api/:path*", "/sitemap.xml"],
+  matcher: ["/experiences/:id", "/api/:path*", "/sitemap.xml", "/csp-report"],
 };
 
 export default async function middleware(request: Request): Promise<Response> {
   const url = new URL(request.url);
+  // F-M4: CSP violation reports (report-uri / report-to point here).
+  if (url.pathname === "/csp-report") {
+    return handleCspReport(request);
+  }
+
   const proxyOrigin = getSpaProxyOrigin();
 
   if (

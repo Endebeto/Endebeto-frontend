@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { metaForPath } from "./RouteMeta";
+import { metaForPath } from "@/lib/routeMeta";
 
 describe("metaForPath (P2-23)", () => {
   it("indexes public pages with their own titles", () => {

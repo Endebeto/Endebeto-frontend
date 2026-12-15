@@ -22,7 +22,7 @@ export const PAYOUT_STATUS_STYLES: Record<
     label: "Failed",
   },
   canceled: {
-    pill: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400",
+    pill: "bg-zinc-100 text-zinc-600 dark:bg-night-800 dark:text-night-400",
     dot: "bg-zinc-400",
     label: "Cancelled",
   },
@@ -55,12 +55,8 @@ export function payoutInitials(name: string) {
   );
 }
 
-export function fmtETB(cents: number) {
-  return (cents / 100).toLocaleString("en-ET", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-}
+/** Amount without the currency label, e.g. "1,234.50". One implementation in lib/money. */
+export { formatEtbAmount as fmtETB } from "@/lib/money";
 
 export function bankDetailsForPayout(wr: AdminWithdrawal): {
   bank: string;

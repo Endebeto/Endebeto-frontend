@@ -10,8 +10,9 @@
     />
     <meta name="author" content="Endebeto" />
     <link rel="icon" type="image/svg+xml" href="/logo-icon.svg" />
-    <!-- First hero slide: faster LCP and quicker paint when returning to the landing page -->
-    <link rel="preload" as="image" href="/imgs/hero.jpg" fetchpriority="high" />
+    <!-- First hero slide (Index.tsx heroSlides[0]): faster LCP on the landing page. The 58 kB
+         WebP is cheap enough to fetch on other routes too. -->
+    <link rel="preload" as="image" type="image/webp" href="/imgs/hero.webp" fetchpriority="high" />
 
     <meta
       property="og:title"
@@ -22,6 +23,7 @@
       content="Discover and book authentic heritage experiences across Ethiopia. Connect with local curators and explore the soul of the highlands."
     />
     <meta property="og:type" content="website" />
+    <!-- Made absolute at build time from SITE_URL (vite.config.ts). JPEG for crawler support. -->
     <meta property="og:image" content="/imgs/hero.jpg" />
 
     <meta name="twitter:card" content="summary_large_image" />

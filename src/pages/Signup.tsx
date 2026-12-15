@@ -122,7 +122,7 @@ const Signup = () => {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                className="w-full text-sm border border-outline-variant/50 rounded-xl px-3 py-2.5 bg-white dark:bg-[#2d3133] focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
+                className="w-full text-sm border border-outline-variant/50 rounded-xl px-3 py-2.5 bg-white dark:bg-night-900 focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
               />
             </div>
 
@@ -140,7 +140,7 @@ const Signup = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full text-sm border border-outline-variant/50 rounded-xl px-3 py-2.5 bg-white dark:bg-[#2d3133] focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
+                className="w-full text-sm border border-outline-variant/50 rounded-xl px-3 py-2.5 bg-white dark:bg-night-900 focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
               />
             </div>
 
@@ -159,7 +159,7 @@ const Signup = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full text-sm border border-outline-variant/50 rounded-xl px-3 py-2.5 pr-10 bg-white dark:bg-[#2d3133] focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
+                  className="w-full text-sm border border-outline-variant/50 rounded-xl px-3 py-2.5 pr-10 bg-white dark:bg-night-900 focus:outline-none focus:ring-2 focus:ring-primary/25 transition-all"
                 />
                 <button
                   type="button"
@@ -195,7 +195,7 @@ const Signup = () => {
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
                   required
-                  className={`w-full text-sm border rounded-xl px-3 py-2.5 pr-10 bg-white dark:bg-[#2d3133] focus:outline-none focus:ring-2 transition-all ${
+                  className={`w-full text-sm border rounded-xl px-3 py-2.5 pr-10 bg-white dark:bg-night-900 focus:outline-none focus:ring-2 transition-all ${
                     confirm.length > 0
                       ? passwordsMatch
                         ? "border-green-400 focus:ring-green-300"

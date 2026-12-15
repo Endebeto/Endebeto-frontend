@@ -20,7 +20,7 @@ export function HeroCard({
       className={`rounded-2xl p-5 flex flex-col gap-2 shadow-sm ${
         tone === "dark"
           ? "bg-primary text-white shadow-xl shadow-primary/20"
-          : "bg-white dark:bg-[#2d3133] border border-outline-variant/10"
+          : "bg-white dark:bg-night-900 border border-outline-variant/10"
       }`}
     >
       <div className="flex items-center justify-between">
@@ -72,7 +72,7 @@ export function KpiTile({
   children?: ReactNode;
 }) {
   return (
-    <div className="p-4 rounded-2xl bg-white dark:bg-[#2d3133] border border-outline-variant/10 shadow-sm flex flex-col gap-1.5">
+    <div className="p-4 rounded-2xl bg-white dark:bg-night-900 border border-outline-variant/10 shadow-sm flex flex-col gap-1.5">
       <div className="flex items-center justify-between">
         <span className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
           {label}

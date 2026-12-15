@@ -1,6 +1,6 @@
 import type { AdminUser } from "@/services/admin.service";
 
-export type StatusFilter = "all" | "active" | "suspended";
+export type StatusFilter = "all" | "active" | "suspended" | "deleted";
 
 export type AdminUserRole = "admin" | "host" | "user";
 
@@ -10,6 +10,7 @@ export const STATUS_TABS: { key: StatusFilter; label: string }[] = [
   { key: "all", label: "All Users" },
   { key: "active", label: "Active" },
   { key: "suspended", label: "Suspended" },
+  { key: "deleted", label: "Deleted" },
 ];
 
 export const ROLE_BADGE: Record<AdminUserRole, string> = {
